@@ -16,9 +16,9 @@ namespace VisionViewers
             {
                 Name = "plcResultMultiplier", Width = 230, Minimum = -1000000000m, Maximum = 1000000000m,
                 DecimalPlaces = 4, Value = 100, ThousandsSeparator = true,
-                BackColor = Color.FromArgb(18, 26, 38), ForeColor = Color.WhiteSmoke
+                BackColor = VisionViewers.StudioTheme.Input, ForeColor = Color.WhiteSmoke
             };
-            plcMultiplierHint = new Label { AutoSize = true, ForeColor = Color.FromArgb(160, 181, 202) };
+            plcMultiplierHint = new Label { AutoSize = true, ForeColor = VisionViewers.StudioTheme.Muted };
             layout.Controls.AddRange(new Control[] { plcMultiplierLabel, plcMultiplierEditor, plcMultiplierHint });
         }
 
@@ -273,7 +273,7 @@ namespace VisionViewers
             // settingsSubtitle
             // 
             this.settingsSubtitle.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.settingsSubtitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(160)))), ((int)(((byte)(181)))), ((int)(((byte)(202)))));
+            this.settingsSubtitle.ForeColor = VisionViewers.StudioTheme.Muted;
             this.settingsSubtitle.Location = new System.Drawing.Point(3, 38);
             this.settingsSubtitle.Name = "settingsSubtitle";
             this.settingsSubtitle.Size = new System.Drawing.Size(1010, 30);
@@ -300,7 +300,7 @@ namespace VisionViewers
             // 
             // visionViewPage
             // 
-            this.visionViewPage.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(14)))), ((int)(((byte)(20)))), ((int)(((byte)(29)))));
+            this.visionViewPage.BackColor = VisionViewers.StudioTheme.Background;
             this.visionViewPage.Controls.Add(this.solutionLayout);
             this.visionViewPage.ForeColor = System.Drawing.Color.WhiteSmoke;
             this.visionViewPage.Location = new System.Drawing.Point(4, 40);
@@ -354,7 +354,7 @@ namespace VisionViewers
             // solutionSubtitle
             // 
             this.solutionSubtitle.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.solutionSubtitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(160)))), ((int)(((byte)(181)))), ((int)(((byte)(202)))));
+            this.solutionSubtitle.ForeColor = VisionViewers.StudioTheme.Muted;
             this.solutionSubtitle.Location = new System.Drawing.Point(3, 33);
             this.solutionSubtitle.Name = "solutionSubtitle";
             this.solutionSubtitle.Size = new System.Drawing.Size(972, 26);
@@ -379,7 +379,7 @@ namespace VisionViewers
             // 
             // solutionListGroup
             // 
-            this.solutionListGroup.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(33)))), ((int)(((byte)(46)))));
+            this.solutionListGroup.BackColor = VisionViewers.StudioTheme.Surface;
             this.solutionListGroup.ColumnCount = 2;
             this.solutionListGroup.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.solutionListGroup.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
@@ -426,7 +426,7 @@ namespace VisionViewers
             // 
             // visionViewList
             // 
-            this.visionViewList.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(18)))), ((int)(((byte)(26)))), ((int)(((byte)(38)))));
+            this.visionViewList.BackColor = VisionViewers.StudioTheme.Input;
             this.visionViewList.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.visionViewList.Dock = System.Windows.Forms.DockStyle.Fill;
             this.visionViewList.Font = new System.Drawing.Font("Segoe UI", 10F);
@@ -443,10 +443,10 @@ namespace VisionViewers
             // 
             this.addVisionViewButton.Anchor = System.Windows.Forms.AnchorStyles.Right;
             this.addVisionViewButton.AutoSize = true;
-            this.addVisionViewButton.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(188)))), ((int)(((byte)(180)))));
-            this.addVisionViewButton.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(188)))), ((int)(((byte)(180)))));
+            this.addVisionViewButton.BackColor = VisionViewers.StudioTheme.Action;
+            this.addVisionViewButton.FlatAppearance.BorderColor = VisionViewers.StudioTheme.Action;
             this.addVisionViewButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.addVisionViewButton.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(8)))), ((int)(((byte)(23)))), ((int)(((byte)(28)))));
+            this.addVisionViewButton.ForeColor = VisionViewers.StudioTheme.Text;
             this.addVisionViewButton.Location = new System.Drawing.Point(130, 13);
             this.addVisionViewButton.MinimumSize = new System.Drawing.Size(82, 31);
             this.addVisionViewButton.Name = "addVisionViewButton";
@@ -475,7 +475,7 @@ namespace VisionViewers
             // 
             // solutionDetailGroup
             // 
-            this.solutionDetailGroup.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(33)))), ((int)(((byte)(46)))));
+            this.solutionDetailGroup.BackColor = VisionViewers.StudioTheme.Surface;
             this.solutionDetailGroup.ColumnCount = 2;
             this.solutionDetailGroup.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.solutionDetailGroup.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
@@ -569,7 +569,7 @@ namespace VisionViewers
             // visionViewName
             // 
             this.visionViewName.AccessibleName = "VisionView name";
-            this.visionViewName.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(18)))), ((int)(((byte)(26)))), ((int)(((byte)(38)))));
+            this.visionViewName.BackColor = VisionViewers.StudioTheme.Input;
             this.visionViewName.Dock = System.Windows.Forms.DockStyle.Top;
             this.visionViewName.ForeColor = System.Drawing.Color.WhiteSmoke;
             this.visionViewName.Location = new System.Drawing.Point(0, 21);
@@ -609,7 +609,7 @@ namespace VisionViewers
             // visionViewFlow
             // 
             this.visionViewFlow.AccessibleName = "VisionView path";
-            this.visionViewFlow.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(18)))), ((int)(((byte)(26)))), ((int)(((byte)(38)))));
+            this.visionViewFlow.BackColor = VisionViewers.StudioTheme.Input;
             this.visionViewFlow.Dock = System.Windows.Forms.DockStyle.Top;
             this.visionViewFlow.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.visionViewFlow.ForeColor = System.Drawing.Color.WhiteSmoke;
@@ -648,7 +648,7 @@ namespace VisionViewers
             // visionViewPlc
             // 
             this.visionViewPlc.AccessibleName = "PLC";
-            this.visionViewPlc.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(18)))), ((int)(((byte)(26)))), ((int)(((byte)(38)))));
+            this.visionViewPlc.BackColor = VisionViewers.StudioTheme.Input;
             this.visionViewPlc.Dock = System.Windows.Forms.DockStyle.Top;
             this.visionViewPlc.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.visionViewPlc.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -688,7 +688,7 @@ namespace VisionViewers
             // visionViewController
             // 
             this.visionViewController.AccessibleName = "Light controller";
-            this.visionViewController.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(18)))), ((int)(((byte)(26)))), ((int)(((byte)(38)))));
+            this.visionViewController.BackColor = VisionViewers.StudioTheme.Input;
             this.visionViewController.Dock = System.Windows.Forms.DockStyle.Top;
             this.visionViewController.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.visionViewController.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -728,7 +728,7 @@ namespace VisionViewers
             // 
             // visionViewTriggerAddress
             // 
-            this.visionViewTriggerAddress.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(18)))), ((int)(((byte)(26)))), ((int)(((byte)(38)))));
+            this.visionViewTriggerAddress.BackColor = VisionViewers.StudioTheme.Input;
             this.visionViewTriggerAddress.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.visionViewTriggerAddress.Dock = System.Windows.Forms.DockStyle.Top;
             this.visionViewTriggerAddress.ForeColor = System.Drawing.Color.WhiteSmoke;
@@ -743,10 +743,10 @@ namespace VisionViewers
             // 
             this.deleteVisionViewButton.Anchor = System.Windows.Forms.AnchorStyles.Right;
             this.deleteVisionViewButton.AutoSize = true;
-            this.deleteVisionViewButton.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(33)))), ((int)(((byte)(46)))));
-            this.deleteVisionViewButton.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(58)))), ((int)(((byte)(76)))), ((int)(((byte)(96)))));
+            this.deleteVisionViewButton.BackColor = VisionViewers.StudioTheme.Surface;
+            this.deleteVisionViewButton.FlatAppearance.BorderColor = VisionViewers.StudioTheme.Border;
             this.deleteVisionViewButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.deleteVisionViewButton.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(166)))), ((int)(((byte)(161)))));
+            this.deleteVisionViewButton.ForeColor = VisionViewers.StudioTheme.Danger;
             this.deleteVisionViewButton.Location = new System.Drawing.Point(557, 13);
             this.deleteVisionViewButton.MinimumSize = new System.Drawing.Size(82, 31);
             this.deleteVisionViewButton.Name = "deleteVisionViewButton";
@@ -758,7 +758,7 @@ namespace VisionViewers
             // 
             // plcMappingGroup
             // 
-            this.plcMappingGroup.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(33)))), ((int)(((byte)(46)))));
+            this.plcMappingGroup.BackColor = VisionViewers.StudioTheme.Surface;
             this.plcMappingGroup.ColumnCount = 2;
             this.plcMappingGroup.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.plcMappingGroup.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
@@ -807,14 +807,14 @@ namespace VisionViewers
             this.plcMappings.AllowUserToAddRows = false;
             this.plcMappings.AllowUserToDeleteRows = false;
             this.plcMappings.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.plcMappings.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(18)))), ((int)(((byte)(26)))), ((int)(((byte)(38)))));
+            this.plcMappings.BackgroundColor = VisionViewers.StudioTheme.Input;
             this.plcMappings.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.plcMappings.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
             this.plcMappings.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
-            dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(39)))), ((int)(((byte)(53)))), ((int)(((byte)(70)))));
+            dataGridViewCellStyle1.BackColor = VisionViewers.StudioTheme.Raised;
             dataGridViewCellStyle1.Font = new System.Drawing.Font("Segoe UI", 9F);
             dataGridViewCellStyle1.ForeColor = System.Drawing.Color.WhiteSmoke;
-            dataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(39)))), ((int)(((byte)(53)))), ((int)(((byte)(70)))));
+            dataGridViewCellStyle1.SelectionBackColor = VisionViewers.StudioTheme.Raised;
             dataGridViewCellStyle1.SelectionForeColor = System.Drawing.Color.WhiteSmoke;
             this.plcMappings.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             this.plcMappings.ColumnHeadersHeight = 32;
@@ -824,7 +824,7 @@ namespace VisionViewers
             this.columnNameColumn,
             this.mappingDeleteColumn});
             dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(33)))), ((int)(((byte)(46)))));
+            dataGridViewCellStyle2.BackColor = VisionViewers.StudioTheme.Surface;
             dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI", 9F);
             dataGridViewCellStyle2.ForeColor = System.Drawing.Color.WhiteSmoke;
             dataGridViewCellStyle2.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(26)))), ((int)(((byte)(87)))), ((int)(((byte)(96)))));
@@ -833,7 +833,7 @@ namespace VisionViewers
             this.plcMappings.DefaultCellStyle = dataGridViewCellStyle2;
             this.plcMappings.Dock = System.Windows.Forms.DockStyle.Fill;
             this.plcMappings.EnableHeadersVisualStyles = false;
-            this.plcMappings.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(58)))), ((int)(((byte)(76)))), ((int)(((byte)(96)))));
+            this.plcMappings.GridColor = VisionViewers.StudioTheme.Border;
             this.plcMappings.Location = new System.Drawing.Point(3, 3);
             this.plcMappings.Name = "plcMappings";
             this.plcMappings.RowHeadersVisible = false;
@@ -872,8 +872,8 @@ namespace VisionViewers
             // 
             this.addRegisterButton.Anchor = System.Windows.Forms.AnchorStyles.Right;
             this.addRegisterButton.AutoSize = true;
-            this.addRegisterButton.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(33)))), ((int)(((byte)(46)))));
-            this.addRegisterButton.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(58)))), ((int)(((byte)(76)))), ((int)(((byte)(96)))));
+            this.addRegisterButton.BackColor = VisionViewers.StudioTheme.Surface;
+            this.addRegisterButton.FlatAppearance.BorderColor = VisionViewers.StudioTheme.Border;
             this.addRegisterButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.addRegisterButton.ForeColor = System.Drawing.Color.WhiteSmoke;
             this.addRegisterButton.Location = new System.Drawing.Point(586, 13);
@@ -887,7 +887,7 @@ namespace VisionViewers
             // 
             // lightMappingGroup
             // 
-            this.lightMappingGroup.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(33)))), ((int)(((byte)(46)))));
+            this.lightMappingGroup.BackColor = VisionViewers.StudioTheme.Surface;
             this.lightMappingGroup.ColumnCount = 1;
             this.lightMappingGroup.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.lightMappingGroup.Controls.Add(this.lightMappingGroupTitle, 0, 0);
@@ -964,7 +964,7 @@ namespace VisionViewers
             // lightMappingCom
             // 
             this.lightMappingCom.AccessibleName = "COM";
-            this.lightMappingCom.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(18)))), ((int)(((byte)(26)))), ((int)(((byte)(38)))));
+            this.lightMappingCom.BackColor = VisionViewers.StudioTheme.Input;
             this.lightMappingCom.Dock = System.Windows.Forms.DockStyle.Top;
             this.lightMappingCom.ForeColor = System.Drawing.Color.WhiteSmoke;
             this.lightMappingCom.Location = new System.Drawing.Point(0, 21);
@@ -1003,7 +1003,7 @@ namespace VisionViewers
             // lightMappingValue
             // 
             this.lightMappingValue.AccessibleName = "Value";
-            this.lightMappingValue.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(18)))), ((int)(((byte)(26)))), ((int)(((byte)(38)))));
+            this.lightMappingValue.BackColor = VisionViewers.StudioTheme.Input;
             this.lightMappingValue.Dock = System.Windows.Forms.DockStyle.Top;
             this.lightMappingValue.ForeColor = System.Drawing.Color.WhiteSmoke;
             this.lightMappingValue.Location = new System.Drawing.Point(0, 21);
@@ -1021,8 +1021,8 @@ namespace VisionViewers
             // 
             this.editLightMappingButton.Anchor = System.Windows.Forms.AnchorStyles.Right;
             this.editLightMappingButton.AutoSize = true;
-            this.editLightMappingButton.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(33)))), ((int)(((byte)(46)))));
-            this.editLightMappingButton.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(58)))), ((int)(((byte)(76)))), ((int)(((byte)(96)))));
+            this.editLightMappingButton.BackColor = VisionViewers.StudioTheme.Surface;
+            this.editLightMappingButton.FlatAppearance.BorderColor = VisionViewers.StudioTheme.Border;
             this.editLightMappingButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.editLightMappingButton.ForeColor = System.Drawing.Color.WhiteSmoke;
             this.editLightMappingButton.Location = new System.Drawing.Point(473, 16);
@@ -1038,10 +1038,10 @@ namespace VisionViewers
             // 
             this.deleteLightMappingButton.Anchor = System.Windows.Forms.AnchorStyles.Right;
             this.deleteLightMappingButton.AutoSize = true;
-            this.deleteLightMappingButton.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(33)))), ((int)(((byte)(46)))));
-            this.deleteLightMappingButton.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(58)))), ((int)(((byte)(76)))), ((int)(((byte)(96)))));
+            this.deleteLightMappingButton.BackColor = VisionViewers.StudioTheme.Surface;
+            this.deleteLightMappingButton.FlatAppearance.BorderColor = VisionViewers.StudioTheme.Border;
             this.deleteLightMappingButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.deleteLightMappingButton.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(166)))), ((int)(((byte)(161)))));
+            this.deleteLightMappingButton.ForeColor = VisionViewers.StudioTheme.Danger;
             this.deleteLightMappingButton.Location = new System.Drawing.Point(584, 16);
             this.deleteLightMappingButton.MinimumSize = new System.Drawing.Size(82, 31);
             this.deleteLightMappingButton.Name = "deleteLightMappingButton";
@@ -1053,7 +1053,7 @@ namespace VisionViewers
             // 
             // plcPage
             // 
-            this.plcPage.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(14)))), ((int)(((byte)(20)))), ((int)(((byte)(29)))));
+            this.plcPage.BackColor = VisionViewers.StudioTheme.Background;
             this.plcPage.Controls.Add(this.plcLayout);
             this.plcPage.ForeColor = System.Drawing.Color.WhiteSmoke;
             this.plcPage.Location = new System.Drawing.Point(4, 40);
@@ -1107,7 +1107,7 @@ namespace VisionViewers
             // plcSubtitle
             // 
             this.plcSubtitle.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.plcSubtitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(160)))), ((int)(((byte)(181)))), ((int)(((byte)(202)))));
+            this.plcSubtitle.ForeColor = VisionViewers.StudioTheme.Muted;
             this.plcSubtitle.Location = new System.Drawing.Point(3, 33);
             this.plcSubtitle.Name = "plcSubtitle";
             this.plcSubtitle.Size = new System.Drawing.Size(972, 26);
@@ -1130,7 +1130,7 @@ namespace VisionViewers
             // 
             // plcDeviceGroup
             // 
-            this.plcDeviceGroup.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(33)))), ((int)(((byte)(46)))));
+            this.plcDeviceGroup.BackColor = VisionViewers.StudioTheme.Surface;
             this.plcDeviceGroup.ColumnCount = 1;
             this.plcDeviceGroup.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.plcDeviceGroup.Controls.Add(this.plcDeviceGroupTitle, 0, 0);
@@ -1209,7 +1209,7 @@ namespace VisionViewers
             // plcDevice
             // 
             this.plcDevice.AccessibleName = "Device";
-            this.plcDevice.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(18)))), ((int)(((byte)(26)))), ((int)(((byte)(38)))));
+            this.plcDevice.BackColor = VisionViewers.StudioTheme.Input;
             this.plcDevice.Dock = System.Windows.Forms.DockStyle.Top;
             this.plcDevice.ForeColor = System.Drawing.Color.WhiteSmoke;
             this.plcDevice.Location = new System.Drawing.Point(0, 21);
@@ -1248,7 +1248,7 @@ namespace VisionViewers
             // plcIpAddress
             // 
             this.plcIpAddress.AccessibleName = "IP address";
-            this.plcIpAddress.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(18)))), ((int)(((byte)(26)))), ((int)(((byte)(38)))));
+            this.plcIpAddress.BackColor = VisionViewers.StudioTheme.Input;
             this.plcIpAddress.Dock = System.Windows.Forms.DockStyle.Top;
             this.plcIpAddress.ForeColor = System.Drawing.Color.WhiteSmoke;
             this.plcIpAddress.Location = new System.Drawing.Point(0, 21);
@@ -1287,7 +1287,7 @@ namespace VisionViewers
             // plcPort
             // 
             this.plcPort.AccessibleName = "Port";
-            this.plcPort.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(18)))), ((int)(((byte)(26)))), ((int)(((byte)(38)))));
+            this.plcPort.BackColor = VisionViewers.StudioTheme.Input;
             this.plcPort.Dock = System.Windows.Forms.DockStyle.Top;
             this.plcPort.ForeColor = System.Drawing.Color.WhiteSmoke;
             this.plcPort.Location = new System.Drawing.Point(0, 21);
@@ -1341,7 +1341,7 @@ namespace VisionViewers
             // 
             this.plcStatus.AccessibleName = "Connection status";
             this.plcStatus.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.plcStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(160)))), ((int)(((byte)(181)))), ((int)(((byte)(202)))));
+            this.plcStatus.ForeColor = VisionViewers.StudioTheme.Muted;
             this.plcStatus.Location = new System.Drawing.Point(0, 21);
             this.plcStatus.Margin = new System.Windows.Forms.Padding(0);
             this.plcStatus.Name = "plcStatus";
@@ -1354,8 +1354,8 @@ namespace VisionViewers
             // 
             this.plcTestButton.Anchor = System.Windows.Forms.AnchorStyles.Right;
             this.plcTestButton.AutoSize = true;
-            this.plcTestButton.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(33)))), ((int)(((byte)(46)))));
-            this.plcTestButton.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(58)))), ((int)(((byte)(76)))), ((int)(((byte)(96)))));
+            this.plcTestButton.BackColor = VisionViewers.StudioTheme.Surface;
+            this.plcTestButton.FlatAppearance.BorderColor = VisionViewers.StudioTheme.Border;
             this.plcTestButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.plcTestButton.ForeColor = System.Drawing.Color.WhiteSmoke;
             this.plcTestButton.Location = new System.Drawing.Point(825, 141);
@@ -1369,7 +1369,7 @@ namespace VisionViewers
             // 
             // controllerPage
             // 
-            this.controllerPage.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(14)))), ((int)(((byte)(20)))), ((int)(((byte)(29)))));
+            this.controllerPage.BackColor = VisionViewers.StudioTheme.Background;
             this.controllerPage.Controls.Add(this.controllerLayout);
             this.controllerPage.ForeColor = System.Drawing.Color.WhiteSmoke;
             this.controllerPage.Location = new System.Drawing.Point(4, 40);
@@ -1423,7 +1423,7 @@ namespace VisionViewers
             // controllerSubtitle
             // 
             this.controllerSubtitle.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.controllerSubtitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(160)))), ((int)(((byte)(181)))), ((int)(((byte)(202)))));
+            this.controllerSubtitle.ForeColor = VisionViewers.StudioTheme.Muted;
             this.controllerSubtitle.Location = new System.Drawing.Point(3, 33);
             this.controllerSubtitle.Name = "controllerSubtitle";
             this.controllerSubtitle.Size = new System.Drawing.Size(972, 26);
@@ -1446,7 +1446,7 @@ namespace VisionViewers
             // 
             // controllerDeviceGroup
             // 
-            this.controllerDeviceGroup.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(33)))), ((int)(((byte)(46)))));
+            this.controllerDeviceGroup.BackColor = VisionViewers.StudioTheme.Surface;
             this.controllerDeviceGroup.ColumnCount = 1;
             this.controllerDeviceGroup.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.controllerDeviceGroup.Controls.Add(this.controllerDeviceGroupTitle, 0, 0);
@@ -1525,7 +1525,7 @@ namespace VisionViewers
             // controllerDevice
             // 
             this.controllerDevice.AccessibleName = "Device";
-            this.controllerDevice.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(18)))), ((int)(((byte)(26)))), ((int)(((byte)(38)))));
+            this.controllerDevice.BackColor = VisionViewers.StudioTheme.Input;
             this.controllerDevice.Dock = System.Windows.Forms.DockStyle.Top;
             this.controllerDevice.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.controllerDevice.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -1565,7 +1565,7 @@ namespace VisionViewers
             // controllerIpAddress
             // 
             this.controllerIpAddress.AccessibleName = "IP address";
-            this.controllerIpAddress.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(18)))), ((int)(((byte)(26)))), ((int)(((byte)(38)))));
+            this.controllerIpAddress.BackColor = VisionViewers.StudioTheme.Input;
             this.controllerIpAddress.Dock = System.Windows.Forms.DockStyle.Top;
             this.controllerIpAddress.ForeColor = System.Drawing.Color.WhiteSmoke;
             this.controllerIpAddress.Location = new System.Drawing.Point(0, 21);
@@ -1604,7 +1604,7 @@ namespace VisionViewers
             // controllerPort
             // 
             this.controllerPort.AccessibleName = "Port";
-            this.controllerPort.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(18)))), ((int)(((byte)(26)))), ((int)(((byte)(38)))));
+            this.controllerPort.BackColor = VisionViewers.StudioTheme.Input;
             this.controllerPort.Dock = System.Windows.Forms.DockStyle.Top;
             this.controllerPort.ForeColor = System.Drawing.Color.WhiteSmoke;
             this.controllerPort.Location = new System.Drawing.Point(0, 21);
@@ -1658,7 +1658,7 @@ namespace VisionViewers
             // 
             this.controllerStatus.AccessibleName = "Connection status";
             this.controllerStatus.Dock = System.Windows.Forms.DockStyle.Top;
-            this.controllerStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(160)))), ((int)(((byte)(181)))), ((int)(((byte)(202)))));
+            this.controllerStatus.ForeColor = VisionViewers.StudioTheme.Muted;
             this.controllerStatus.Location = new System.Drawing.Point(0, 21);
             this.controllerStatus.Margin = new System.Windows.Forms.Padding(0);
             this.controllerStatus.Name = "controllerStatus";
@@ -1671,8 +1671,8 @@ namespace VisionViewers
             // 
             this.controllerTestButton.Anchor = System.Windows.Forms.AnchorStyles.Right;
             this.controllerTestButton.AutoSize = true;
-            this.controllerTestButton.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(33)))), ((int)(((byte)(46)))));
-            this.controllerTestButton.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(58)))), ((int)(((byte)(76)))), ((int)(((byte)(96)))));
+            this.controllerTestButton.BackColor = VisionViewers.StudioTheme.Surface;
+            this.controllerTestButton.FlatAppearance.BorderColor = VisionViewers.StudioTheme.Border;
             this.controllerTestButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.controllerTestButton.ForeColor = System.Drawing.Color.WhiteSmoke;
             this.controllerTestButton.Location = new System.Drawing.Point(825, 141);
@@ -1686,7 +1686,7 @@ namespace VisionViewers
             // 
             // toolResultPage
             // 
-            this.toolResultPage.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(14)))), ((int)(((byte)(20)))), ((int)(((byte)(29)))));
+            this.toolResultPage.BackColor = VisionViewers.StudioTheme.Background;
             this.toolResultPage.Controls.Add(this.toolResultLayout);
             this.toolResultPage.ForeColor = System.Drawing.Color.WhiteSmoke;
             this.toolResultPage.Location = new System.Drawing.Point(4, 40);
@@ -1740,7 +1740,7 @@ namespace VisionViewers
             // toolResultSubtitle
             // 
             this.toolResultSubtitle.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.toolResultSubtitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(160)))), ((int)(((byte)(181)))), ((int)(((byte)(202)))));
+            this.toolResultSubtitle.ForeColor = VisionViewers.StudioTheme.Muted;
             this.toolResultSubtitle.Location = new System.Drawing.Point(3, 33);
             this.toolResultSubtitle.Name = "toolResultSubtitle";
             this.toolResultSubtitle.Size = new System.Drawing.Size(972, 26);
@@ -1791,7 +1791,7 @@ namespace VisionViewers
             // toolVisionView
             // 
             this.toolVisionView.AccessibleName = "VisionView";
-            this.toolVisionView.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(18)))), ((int)(((byte)(26)))), ((int)(((byte)(38)))));
+            this.toolVisionView.BackColor = VisionViewers.StudioTheme.Input;
             this.toolVisionView.Dock = System.Windows.Forms.DockStyle.Top;
             this.toolVisionView.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.toolVisionView.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -1820,7 +1820,7 @@ namespace VisionViewers
             // 
             // toolListGroup
             // 
-            this.toolListGroup.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(33)))), ((int)(((byte)(46)))));
+            this.toolListGroup.BackColor = VisionViewers.StudioTheme.Surface;
             this.toolListGroup.ColumnCount = 2;
             this.toolListGroup.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.toolListGroup.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
@@ -1867,7 +1867,7 @@ namespace VisionViewers
             // 
             // toolList
             // 
-            this.toolList.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(18)))), ((int)(((byte)(26)))), ((int)(((byte)(38)))));
+            this.toolList.BackColor = VisionViewers.StudioTheme.Input;
             this.toolList.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.toolList.Dock = System.Windows.Forms.DockStyle.Fill;
             this.toolList.Font = new System.Drawing.Font("Segoe UI", 10F);
@@ -1884,10 +1884,10 @@ namespace VisionViewers
             // 
             this.addToolButton.Anchor = System.Windows.Forms.AnchorStyles.Right;
             this.addToolButton.AutoSize = true;
-            this.addToolButton.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(188)))), ((int)(((byte)(180)))));
-            this.addToolButton.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(188)))), ((int)(((byte)(180)))));
+            this.addToolButton.BackColor = VisionViewers.StudioTheme.Action;
+            this.addToolButton.FlatAppearance.BorderColor = VisionViewers.StudioTheme.Action;
             this.addToolButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.addToolButton.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(8)))), ((int)(((byte)(23)))), ((int)(((byte)(28)))));
+            this.addToolButton.ForeColor = VisionViewers.StudioTheme.Text;
             this.addToolButton.Location = new System.Drawing.Point(161, 13);
             this.addToolButton.MinimumSize = new System.Drawing.Size(82, 31);
             this.addToolButton.Name = "addToolButton";
@@ -1914,7 +1914,7 @@ namespace VisionViewers
             // 
             // toolDetailGroup
             // 
-            this.toolDetailGroup.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(33)))), ((int)(((byte)(46)))));
+            this.toolDetailGroup.BackColor = VisionViewers.StudioTheme.Surface;
             this.toolDetailGroup.ColumnCount = 2;
             this.toolDetailGroup.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.toolDetailGroup.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
@@ -1987,7 +1987,7 @@ namespace VisionViewers
             // toolName
             // 
             this.toolName.AccessibleName = "Tool Result";
-            this.toolName.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(18)))), ((int)(((byte)(26)))), ((int)(((byte)(38)))));
+            this.toolName.BackColor = VisionViewers.StudioTheme.Input;
             this.toolName.Dock = System.Windows.Forms.DockStyle.Top;
             this.toolName.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.toolName.ForeColor = System.Drawing.Color.WhiteSmoke;
@@ -2001,10 +2001,10 @@ namespace VisionViewers
             // 
             this.deleteToolButton.Anchor = System.Windows.Forms.AnchorStyles.Right;
             this.deleteToolButton.AutoSize = true;
-            this.deleteToolButton.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(33)))), ((int)(((byte)(46)))));
-            this.deleteToolButton.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(58)))), ((int)(((byte)(76)))), ((int)(((byte)(96)))));
+            this.deleteToolButton.BackColor = VisionViewers.StudioTheme.Surface;
+            this.deleteToolButton.FlatAppearance.BorderColor = VisionViewers.StudioTheme.Border;
             this.deleteToolButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.deleteToolButton.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(166)))), ((int)(((byte)(161)))));
+            this.deleteToolButton.ForeColor = VisionViewers.StudioTheme.Danger;
             this.deleteToolButton.Location = new System.Drawing.Point(593, 13);
             this.deleteToolButton.MinimumSize = new System.Drawing.Size(82, 31);
             this.deleteToolButton.Name = "deleteToolButton";
@@ -2016,7 +2016,7 @@ namespace VisionViewers
             // 
             // columnsGroup
             // 
-            this.columnsGroup.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(33)))), ((int)(((byte)(46)))));
+            this.columnsGroup.BackColor = VisionViewers.StudioTheme.Surface;
             this.columnsGroup.ColumnCount = 2;
             this.columnsGroup.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.columnsGroup.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
@@ -2088,8 +2088,8 @@ namespace VisionViewers
             // 
             this.addColumnButton.Anchor = System.Windows.Forms.AnchorStyles.Right;
             this.addColumnButton.AutoSize = true;
-            this.addColumnButton.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(33)))), ((int)(((byte)(46)))));
-            this.addColumnButton.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(58)))), ((int)(((byte)(76)))), ((int)(((byte)(96)))));
+            this.addColumnButton.BackColor = VisionViewers.StudioTheme.Surface;
+            this.addColumnButton.FlatAppearance.BorderColor = VisionViewers.StudioTheme.Border;
             this.addColumnButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.addColumnButton.ForeColor = System.Drawing.Color.WhiteSmoke;
             this.addColumnButton.Location = new System.Drawing.Point(584, 13);
@@ -2103,7 +2103,7 @@ namespace VisionViewers
             // 
             // settingsFooter
             // 
-            this.settingsFooter.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(33)))), ((int)(((byte)(46)))));
+            this.settingsFooter.BackColor = VisionViewers.StudioTheme.Surface;
             this.settingsFooter.ColumnCount = 3;
             this.settingsFooter.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.settingsFooter.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle());
@@ -2124,7 +2124,7 @@ namespace VisionViewers
             // settingsStatus
             // 
             this.settingsStatus.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.settingsStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(160)))), ((int)(((byte)(181)))), ((int)(((byte)(202)))));
+            this.settingsStatus.ForeColor = VisionViewers.StudioTheme.Muted;
             this.settingsStatus.Location = new System.Drawing.Point(15, 0);
             this.settingsStatus.Name = "settingsStatus";
             this.settingsStatus.Size = new System.Drawing.Size(797, 48);
@@ -2136,9 +2136,9 @@ namespace VisionViewers
             // 
             this.closeButton.Anchor = System.Windows.Forms.AnchorStyles.Right;
             this.closeButton.AutoSize = true;
-            this.closeButton.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(33)))), ((int)(((byte)(46)))));
+            this.closeButton.BackColor = VisionViewers.StudioTheme.Surface;
             this.closeButton.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            this.closeButton.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(58)))), ((int)(((byte)(76)))), ((int)(((byte)(96)))));
+            this.closeButton.FlatAppearance.BorderColor = VisionViewers.StudioTheme.Border;
             this.closeButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.closeButton.ForeColor = System.Drawing.Color.WhiteSmoke;
             this.closeButton.Location = new System.Drawing.Point(818, 8);
@@ -2154,11 +2154,11 @@ namespace VisionViewers
             // 
             this.saveButton.Anchor = System.Windows.Forms.AnchorStyles.Right;
             this.saveButton.AutoSize = true;
-            this.saveButton.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(188)))), ((int)(((byte)(180)))));
+            this.saveButton.BackColor = VisionViewers.StudioTheme.Action;
             this.saveButton.Enabled = false;
-            this.saveButton.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(188)))), ((int)(((byte)(180)))));
+            this.saveButton.FlatAppearance.BorderColor = VisionViewers.StudioTheme.Action;
             this.saveButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.saveButton.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(8)))), ((int)(((byte)(23)))), ((int)(((byte)(28)))));
+            this.saveButton.ForeColor = VisionViewers.StudioTheme.Text;
             this.saveButton.Location = new System.Drawing.Point(906, 8);
             this.saveButton.MinimumSize = new System.Drawing.Size(82, 31);
             this.saveButton.Name = "saveButton";
@@ -2172,7 +2172,7 @@ namespace VisionViewers
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(14)))), ((int)(((byte)(20)))), ((int)(((byte)(29)))));
+            this.BackColor = VisionViewers.StudioTheme.Background;
             this.CancelButton = this.closeButton;
             this.ClientSize = new System.Drawing.Size(1060, 740);
             this.Controls.Add(this.settingsLayout);
@@ -2416,7 +2416,7 @@ namespace VisionViewers
             output = new ComboBox
             {
                 Name = "columnOutput", DropDownStyle = ComboBoxStyle.DropDownList,
-                BackColor = Color.FromArgb(18, 26, 38), ForeColor = Color.WhiteSmoke,
+                BackColor = VisionViewers.StudioTheme.Input, ForeColor = Color.WhiteSmoke,
                 FlatStyle = FlatStyle.Flat
             };
             row.Controls.Add(Field("No.", order), 0, 0);
@@ -2431,7 +2431,7 @@ namespace VisionViewers
 
         private static Label CreateColumnHint(string text) => new Label
         {
-            AutoSize = true, ForeColor = Color.FromArgb(160, 181, 202), Padding = new Padding(4, 8, 0, 0), Text = text
+            AutoSize = true, ForeColor = VisionViewers.StudioTheme.Muted, Padding = new Padding(4, 8, 0, 0), Text = text
         };
 
         private static TableLayoutPanel CreateLayout(int columns, int rows) => new TableLayoutPanel
@@ -2455,7 +2455,7 @@ namespace VisionViewers
 
         private static TextBox Input(string name, int maxLength = 32767) => new TextBox
         {
-            Name = name, MaxLength = maxLength, BackColor = Color.FromArgb(18, 26, 38), ForeColor = Color.WhiteSmoke
+            Name = name, MaxLength = maxLength, BackColor = VisionViewers.StudioTheme.Input, ForeColor = Color.WhiteSmoke
         };
         private static Button ActionButton(string caption, bool primary = false, bool danger = false)
         {
@@ -2463,10 +2463,10 @@ namespace VisionViewers
             {
                 Text = caption, AutoSize = true, MinimumSize = new Size(82, 31), Anchor = AnchorStyles.Right,
                 Padding = new Padding(6, 0, 6, 0), FlatStyle = FlatStyle.Flat,
-                BackColor = primary ? Color.FromArgb(45, 188, 180) : Color.FromArgb(24, 33, 46),
-                ForeColor = primary ? Color.FromArgb(8, 23, 28) : danger ? Color.FromArgb(255, 166, 161) : Color.WhiteSmoke
+                BackColor = primary ? VisionViewers.StudioTheme.Action : VisionViewers.StudioTheme.Surface,
+                ForeColor = primary ? VisionViewers.StudioTheme.Text : danger ? VisionViewers.StudioTheme.Danger : Color.WhiteSmoke
             };
-            button.FlatAppearance.BorderColor = primary ? Color.FromArgb(45, 188, 180) : Color.FromArgb(58, 76, 96);
+            button.FlatAppearance.BorderColor = primary ? VisionViewers.StudioTheme.Action : VisionViewers.StudioTheme.Border;
             return button;
         }
 

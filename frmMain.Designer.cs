@@ -1,4 +1,4 @@
-﻿using System.Windows.Forms;
+using System.Windows.Forms;
 
 namespace VisionViewers
 {
@@ -14,6 +14,7 @@ namespace VisionViewers
             this._toggleFooter = new Button();
             this.rootLayout = new System.Windows.Forms.TableLayoutPanel();
             this.headerPanel = new System.Windows.Forms.Panel();
+            this.settingsButtonHost = new System.Windows.Forms.Panel();
             this.logoPlaceholder = new System.Windows.Forms.Label();
             this.companyLogo = new System.Windows.Forms.PictureBox();
             this.workspaceLayout = new System.Windows.Forms.TableLayoutPanel();
@@ -86,30 +87,32 @@ namespace VisionViewers
             this.rootLayout.Controls.Add(this.workspaceLayout, 0, 1);
             this.rootLayout.Controls.Add(this.historyLayout, 0, 2);
             this.rootLayout.Controls.Add(this.stationPanel, 1, 1);
-            this.rootLayout.SetRowSpan(this.stationPanel, 2);
+            this.rootLayout.SetRowSpan(this.stationPanel, 1);
+            this.rootLayout.SetColumnSpan(this.historyLayout, 2);
             this.rootLayout.Dock = System.Windows.Forms.DockStyle.Fill;
             this.rootLayout.Location = new System.Drawing.Point(0, 0);
             this.rootLayout.Margin = new System.Windows.Forms.Padding(0);
             this.rootLayout.Name = "rootLayout";
-            this.rootLayout.Padding = new System.Windows.Forms.Padding(14, 12, 14, 12);
-            this.rootLayout.RowCount = 3;
-            this.rootLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 56F));
+            this.rootLayout.Padding = new System.Windows.Forms.Padding(18, 0, 18, 10);
+            this.rootLayout.RowCount = 4;
+            this.rootLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 72F));
             this.rootLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.rootLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 201F));
+            this.rootLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 230F));
+            this.rootLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 25F));
             this.rootLayout.Size = new System.Drawing.Size(1250, 780);
             this.rootLayout.TabIndex = 0;
             // 
             // headerPanel
             // 
-            this.headerPanel.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(33)))), ((int)(((byte)(46)))));
-            this.headerPanel.Controls.Add(this.tableLayoutPanel1);
+            this.headerPanel.BackColor = VisionViewers.StudioTheme.Surface;
             this.headerPanel.Controls.Add(this.logoPlaceholder);
             this.headerPanel.Controls.Add(this.companyLogo);
+            this.headerPanel.Controls.Add(this.settingsButtonHost);
             this.headerPanel.Dock = System.Windows.Forms.DockStyle.Fill;
             this.headerPanel.Location = new System.Drawing.Point(14, 12);
             this.headerPanel.Margin = new System.Windows.Forms.Padding(0);
             this.headerPanel.Name = "headerPanel";
-            this.headerPanel.Padding = new System.Windows.Forms.Padding(12, 4, 12, 4);
+            this.headerPanel.Padding = new System.Windows.Forms.Padding(14, 10, 14, 10);
             this.headerPanel.Size = new System.Drawing.Size(1222, 56);
             this.headerPanel.TabIndex = 0;
             // 
@@ -118,7 +121,7 @@ namespace VisionViewers
             this.logoPlaceholder.AutoEllipsis = true;
             this.logoPlaceholder.Dock = System.Windows.Forms.DockStyle.Fill;
             this.logoPlaceholder.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
-            this.logoPlaceholder.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(239)))), ((int)(((byte)(246)))), ((int)(((byte)(255)))));
+            this.logoPlaceholder.ForeColor = VisionViewers.StudioTheme.Text;
             this.logoPlaceholder.Location = new System.Drawing.Point(232, 4);
             this.logoPlaceholder.Margin = new System.Windows.Forms.Padding(0);
             this.logoPlaceholder.Name = "logoPlaceholder";
@@ -157,7 +160,7 @@ namespace VisionViewers
             // cameraArea
             // 
             this.cameraArea.AutoScroll = true;
-            this.cameraArea.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(12)))), ((int)(((byte)(18)))), ((int)(((byte)(28)))));
+            this.cameraArea.BackColor = VisionViewers.StudioTheme.Viewport;
             this.cameraArea.Controls.Add(this.renderGrid);
             this.cameraArea.Controls.Add(this.noViewsLabel);
             this.cameraArea.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -186,7 +189,7 @@ namespace VisionViewers
             this.noViewsLabel.AutoEllipsis = true;
             this.noViewsLabel.Dock = System.Windows.Forms.DockStyle.Fill;
             this.noViewsLabel.Font = new System.Drawing.Font("Segoe UI", 11F);
-            this.noViewsLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(164)))), ((int)(((byte)(181)))), ((int)(((byte)(202)))));
+            this.noViewsLabel.ForeColor = VisionViewers.StudioTheme.Muted;
             this.noViewsLabel.Location = new System.Drawing.Point(0, 0);
             this.noViewsLabel.Margin = new System.Windows.Forms.Padding(0);
             this.noViewsLabel.Name = "noViewsLabel";
@@ -197,7 +200,7 @@ namespace VisionViewers
             // 
             // stationPanel
             // 
-            this.stationPanel.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(33)))), ((int)(((byte)(46)))));
+            this.stationPanel.BackColor = VisionViewers.StudioTheme.Surface;
             this.stationPanel.Controls.Add(this.stationLayout);
             this.stationPanel.Dock = System.Windows.Forms.DockStyle.Fill;
             this.stationPanel.Location = new System.Drawing.Point(928, 0);
@@ -215,7 +218,6 @@ namespace VisionViewers
             this.stationLayout.Controls.Add(this.verdictSubheading, 0, 1);
             this.stationLayout.Controls.Add(this.verdictScroll, 0, 2);
             this.stationLayout.Controls.Add(this.deviceLayout, 0, 3);
-            this.stationLayout.Controls.Add(this.settingsButton, 0, 4);
             this.stationLayout.Dock = System.Windows.Forms.DockStyle.Fill;
             this.stationLayout.Location = new System.Drawing.Point(10, 10);
             this.stationLayout.Margin = new System.Windows.Forms.Padding(0);
@@ -234,7 +236,7 @@ namespace VisionViewers
             this.verdictHeading.AutoEllipsis = true;
             this.verdictHeading.Dock = System.Windows.Forms.DockStyle.Fill;
             this.verdictHeading.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
-            this.verdictHeading.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(239)))), ((int)(((byte)(246)))), ((int)(((byte)(255)))));
+            this.verdictHeading.ForeColor = VisionViewers.StudioTheme.Text;
             this.verdictHeading.Location = new System.Drawing.Point(0, 0);
             this.verdictHeading.Margin = new System.Windows.Forms.Padding(0);
             this.verdictHeading.Name = "verdictHeading";
@@ -248,7 +250,7 @@ namespace VisionViewers
             this.verdictSubheading.AutoEllipsis = true;
             this.verdictSubheading.Dock = System.Windows.Forms.DockStyle.Fill;
             this.verdictSubheading.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.verdictSubheading.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(164)))), ((int)(((byte)(181)))), ((int)(((byte)(202)))));
+            this.verdictSubheading.ForeColor = VisionViewers.StudioTheme.Muted;
             this.verdictSubheading.Location = new System.Drawing.Point(0, 24);
             this.verdictSubheading.Margin = new System.Windows.Forms.Padding(0);
             this.verdictSubheading.Name = "verdictSubheading";
@@ -309,7 +311,7 @@ namespace VisionViewers
             this.deviceLayout.SetColumnSpan(this.connectionTitle, 2);
             this.connectionTitle.Dock = System.Windows.Forms.DockStyle.Fill;
             this.connectionTitle.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            this.connectionTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(239)))), ((int)(((byte)(246)))), ((int)(((byte)(255)))));
+            this.connectionTitle.ForeColor = VisionViewers.StudioTheme.Text;
             this.connectionTitle.Location = new System.Drawing.Point(0, 0);
             this.connectionTitle.Margin = new System.Windows.Forms.Padding(0);
             this.connectionTitle.Name = "connectionTitle";
@@ -323,7 +325,7 @@ namespace VisionViewers
             this.plcStatusLabel.AutoEllipsis = true;
             this.plcStatusLabel.Dock = System.Windows.Forms.DockStyle.Fill;
             this.plcStatusLabel.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.plcStatusLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(164)))), ((int)(((byte)(181)))), ((int)(((byte)(202)))));
+            this.plcStatusLabel.ForeColor = VisionViewers.StudioTheme.Muted;
             this.plcStatusLabel.Location = new System.Drawing.Point(0, 21);
             this.plcStatusLabel.Margin = new System.Windows.Forms.Padding(0);
             this.plcStatusLabel.Name = "plcStatusLabel";
@@ -335,12 +337,12 @@ namespace VisionViewers
             // reconnectPlcButton
             // 
             this.reconnectPlcButton.AccessibleName = "Kết nối lại PLC";
-            this.reconnectPlcButton.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(21)))), ((int)(((byte)(30)))), ((int)(((byte)(44)))));
+            this.reconnectPlcButton.BackColor = VisionViewers.StudioTheme.Surface;
             this.reconnectPlcButton.Dock = System.Windows.Forms.DockStyle.Fill;
             this.reconnectPlcButton.Enabled = false;
-            this.reconnectPlcButton.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(56)))), ((int)(((byte)(74)))));
+            this.reconnectPlcButton.FlatAppearance.BorderColor = VisionViewers.StudioTheme.Border;
             this.reconnectPlcButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.reconnectPlcButton.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(239)))), ((int)(((byte)(246)))), ((int)(((byte)(255)))));
+            this.reconnectPlcButton.ForeColor = VisionViewers.StudioTheme.Text;
             this.reconnectPlcButton.Location = new System.Drawing.Point(169, 25);
             this.reconnectPlcButton.Margin = new System.Windows.Forms.Padding(2, 4, 2, 4);
             this.reconnectPlcButton.Name = "reconnectPlcButton";
@@ -354,7 +356,7 @@ namespace VisionViewers
             this.controllerStatusLabel.AutoEllipsis = true;
             this.controllerStatusLabel.Dock = System.Windows.Forms.DockStyle.Fill;
             this.controllerStatusLabel.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.controllerStatusLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(164)))), ((int)(((byte)(181)))), ((int)(((byte)(202)))));
+            this.controllerStatusLabel.ForeColor = VisionViewers.StudioTheme.Muted;
             this.controllerStatusLabel.Location = new System.Drawing.Point(0, 57);
             this.controllerStatusLabel.Margin = new System.Windows.Forms.Padding(0);
             this.controllerStatusLabel.Name = "controllerStatusLabel";
@@ -366,12 +368,12 @@ namespace VisionViewers
             // reconnectControllerButton
             // 
             this.reconnectControllerButton.AccessibleName = "Kết nối lại controller đèn";
-            this.reconnectControllerButton.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(21)))), ((int)(((byte)(30)))), ((int)(((byte)(44)))));
+            this.reconnectControllerButton.BackColor = VisionViewers.StudioTheme.Surface;
             this.reconnectControllerButton.Dock = System.Windows.Forms.DockStyle.Fill;
             this.reconnectControllerButton.Enabled = false;
-            this.reconnectControllerButton.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(56)))), ((int)(((byte)(74)))));
+            this.reconnectControllerButton.FlatAppearance.BorderColor = VisionViewers.StudioTheme.Border;
             this.reconnectControllerButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.reconnectControllerButton.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(239)))), ((int)(((byte)(246)))), ((int)(((byte)(255)))));
+            this.reconnectControllerButton.ForeColor = VisionViewers.StudioTheme.Text;
             this.reconnectControllerButton.Location = new System.Drawing.Point(169, 61);
             this.reconnectControllerButton.Margin = new System.Windows.Forms.Padding(2, 4, 2, 4);
             this.reconnectControllerButton.Name = "reconnectControllerButton";
@@ -380,24 +382,38 @@ namespace VisionViewers
             this.reconnectControllerButton.Text = "Kết nối lại";
             this.reconnectControllerButton.UseVisualStyleBackColor = false;
             // 
+            // settingsButtonHost
+            //
+            this.settingsButtonHost.Dock = System.Windows.Forms.DockStyle.Right;
+            this.settingsButtonHost.Width = 228;
+            this.settingsButtonHost.Controls.Add(this.tableLayoutPanel1);
+            this.settingsButtonHost.Controls.Add(this.settingsButton);
+            this.settingsButtonHost.Name = "settingsButtonHost";
+            //
             // settingsButton
             // 
-            this.settingsButton.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(21)))), ((int)(((byte)(30)))), ((int)(((byte)(44)))));
-            this.settingsButton.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.settingsButton.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(56)))), ((int)(((byte)(74)))));
+            this.settingsButton.Dock = System.Windows.Forms.DockStyle.None;
+            this.settingsButton.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            this.settingsButton.BackColor = VisionViewers.StudioTheme.Surface;
+            this.settingsButton.FlatAppearance.BorderColor = VisionViewers.StudioTheme.Border;
             this.settingsButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.settingsButton.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(239)))), ((int)(((byte)(246)))), ((int)(((byte)(255)))));
-            this.settingsButton.Location = new System.Drawing.Point(2, 431);
-            this.settingsButton.Margin = new System.Windows.Forms.Padding(2, 4, 2, 4);
+            this.settingsButton.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.settingsButton.ForeColor = VisionViewers.StudioTheme.Text;
+            this.settingsButton.ImageAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.settingsButton.Location = new System.Drawing.Point(128, 9);
+            this.settingsButton.Margin = System.Windows.Forms.Padding.Empty;
             this.settingsButton.Name = "settingsButton";
-            this.settingsButton.Size = new System.Drawing.Size(270, 28);
+            this.settingsButton.Padding = new System.Windows.Forms.Padding(8, 0, 8, 0);
+            this.settingsButton.Size = new System.Drawing.Size(100, 34);
             this.settingsButton.TabIndex = 4;
             this.settingsButton.Text = "Cài đặt";
+            this.settingsButton.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.settingsButton.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.settingsButton.UseVisualStyleBackColor = false;
             // 
             // historyLayout
             // 
-            this.historyLayout.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(33)))), ((int)(((byte)(46)))));
+            this.historyLayout.BackColor = VisionViewers.StudioTheme.Surface;
             this.historyLayout.ColumnCount = 1;
             this.historyLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.historyLayout.Controls.Add(this.historyFilters, 0, 0);
@@ -467,7 +483,7 @@ namespace VisionViewers
             this.solutionFieldLabel.AutoEllipsis = true;
             this.solutionFieldLabel.Dock = System.Windows.Forms.DockStyle.Fill;
             this.solutionFieldLabel.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.solutionFieldLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(164)))), ((int)(((byte)(181)))), ((int)(((byte)(202)))));
+            this.solutionFieldLabel.ForeColor = VisionViewers.StudioTheme.Muted;
             this.solutionFieldLabel.Location = new System.Drawing.Point(0, 0);
             this.solutionFieldLabel.Margin = new System.Windows.Forms.Padding(0);
             this.solutionFieldLabel.Name = "solutionFieldLabel";
@@ -479,11 +495,11 @@ namespace VisionViewers
             // visionViewComboBox
             // 
             this.visionViewComboBox.AccessibleName = "VisionView";
-            this.visionViewComboBox.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(21)))), ((int)(((byte)(30)))), ((int)(((byte)(44)))));
+            this.visionViewComboBox.BackColor = VisionViewers.StudioTheme.Surface;
             this.visionViewComboBox.Dock = System.Windows.Forms.DockStyle.Top;
             this.visionViewComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.visionViewComboBox.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.visionViewComboBox.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(239)))), ((int)(((byte)(246)))), ((int)(((byte)(255)))));
+            this.visionViewComboBox.ForeColor = VisionViewers.StudioTheme.Text;
             this.visionViewComboBox.Location = new System.Drawing.Point(0, 19);
             this.visionViewComboBox.Margin = new System.Windows.Forms.Padding(0);
             this.visionViewComboBox.Name = "visionViewComboBox";
@@ -521,7 +537,7 @@ namespace VisionViewers
             this.filterFieldLabel.AutoEllipsis = true;
             this.filterFieldLabel.Dock = System.Windows.Forms.DockStyle.Fill;
             this.filterFieldLabel.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.filterFieldLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(164)))), ((int)(((byte)(181)))), ((int)(((byte)(202)))));
+            this.filterFieldLabel.ForeColor = VisionViewers.StudioTheme.Muted;
             this.filterFieldLabel.Location = new System.Drawing.Point(0, 0);
             this.filterFieldLabel.Margin = new System.Windows.Forms.Padding(0);
             this.filterFieldLabel.Name = "filterFieldLabel";
@@ -533,11 +549,11 @@ namespace VisionViewers
             // resultsFilterComboBox
             // 
             this.resultsFilterComboBox.AccessibleName = "Kiểu lọc";
-            this.resultsFilterComboBox.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(21)))), ((int)(((byte)(30)))), ((int)(((byte)(44)))));
+            this.resultsFilterComboBox.BackColor = VisionViewers.StudioTheme.Surface;
             this.resultsFilterComboBox.Dock = System.Windows.Forms.DockStyle.Top;
             this.resultsFilterComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.resultsFilterComboBox.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.resultsFilterComboBox.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(239)))), ((int)(((byte)(246)))), ((int)(((byte)(255)))));
+            this.resultsFilterComboBox.ForeColor = VisionViewers.StudioTheme.Text;
             this.resultsFilterComboBox.Items.AddRange(new object[] {
             "Mới nhất",
             "Theo ngày"});
@@ -579,7 +595,7 @@ namespace VisionViewers
             this.dateFilterPanelLabel.AutoEllipsis = true;
             this.dateFilterPanelLabel.Dock = System.Windows.Forms.DockStyle.Fill;
             this.dateFilterPanelLabel.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.dateFilterPanelLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(164)))), ((int)(((byte)(181)))), ((int)(((byte)(202)))));
+            this.dateFilterPanelLabel.ForeColor = VisionViewers.StudioTheme.Muted;
             this.dateFilterPanelLabel.Location = new System.Drawing.Point(0, 0);
             this.dateFilterPanelLabel.Margin = new System.Windows.Forms.Padding(0);
             this.dateFilterPanelLabel.Name = "dateFilterPanelLabel";
@@ -602,12 +618,12 @@ namespace VisionViewers
             // 
             // exportButton
             // 
-            this.exportButton.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(188)))), ((int)(((byte)(180)))));
+            this.exportButton.BackColor = VisionViewers.StudioTheme.Action;
             this.exportButton.Dock = System.Windows.Forms.DockStyle.Fill;
             this.exportButton.Enabled = false;
-            this.exportButton.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(45)))), ((int)(((byte)(188)))), ((int)(((byte)(180)))));
+            this.exportButton.FlatAppearance.BorderColor = VisionViewers.StudioTheme.Action;
             this.exportButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.exportButton.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(14)))), ((int)(((byte)(20)))), ((int)(((byte)(29)))));
+            this.exportButton.ForeColor = VisionViewers.StudioTheme.Background;
             this.exportButton.Location = new System.Drawing.Point(1081, 20);
             this.exportButton.Margin = new System.Windows.Forms.Padding(2, 20, 0, 7);
             this.exportButton.Name = "exportButton";
@@ -622,14 +638,14 @@ namespace VisionViewers
             this.resultsGrid.AllowUserToAddRows = false;
             this.resultsGrid.AllowUserToDeleteRows = false;
             this.resultsGrid.AllowUserToResizeRows = false;
-            dataGridViewCellStyle4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(21)))), ((int)(((byte)(30)))), ((int)(((byte)(44)))));
+            dataGridViewCellStyle4.BackColor = VisionViewers.StudioTheme.Surface;
             this.resultsGrid.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle4;
-            this.resultsGrid.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(21)))), ((int)(((byte)(30)))), ((int)(((byte)(44)))));
+            this.resultsGrid.BackgroundColor = VisionViewers.StudioTheme.Surface;
             this.resultsGrid.BorderStyle = System.Windows.Forms.BorderStyle.None;
             this.resultsGrid.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
-            dataGridViewCellStyle5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(39)))), ((int)(((byte)(53)))), ((int)(((byte)(70)))));
+            dataGridViewCellStyle5.BackColor = VisionViewers.StudioTheme.Raised;
             dataGridViewCellStyle5.Font = new System.Drawing.Font("Segoe UI", 10F);
-            dataGridViewCellStyle5.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(239)))), ((int)(((byte)(246)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle5.ForeColor = VisionViewers.StudioTheme.Text;
             this.resultsGrid.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle5;
             this.resultsGrid.ColumnHeadersHeight = 28;
             this.resultsGrid.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
@@ -638,16 +654,16 @@ namespace VisionViewers
             this.verdictColumn,
             this.valueColumn});
             dataGridViewCellStyle6.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle6.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(33)))), ((int)(((byte)(46)))));
+            dataGridViewCellStyle6.BackColor = VisionViewers.StudioTheme.Surface;
             dataGridViewCellStyle6.Font = new System.Drawing.Font("Segoe UI", 10F);
-            dataGridViewCellStyle6.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(239)))), ((int)(((byte)(246)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle6.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(56)))), ((int)(((byte)(74)))));
-            dataGridViewCellStyle6.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(239)))), ((int)(((byte)(246)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle6.ForeColor = VisionViewers.StudioTheme.Text;
+            dataGridViewCellStyle6.SelectionBackColor = VisionViewers.StudioTheme.Border;
+            dataGridViewCellStyle6.SelectionForeColor = VisionViewers.StudioTheme.Text;
             dataGridViewCellStyle6.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
             this.resultsGrid.DefaultCellStyle = dataGridViewCellStyle6;
             this.resultsGrid.Dock = System.Windows.Forms.DockStyle.Fill;
             this.resultsGrid.EnableHeadersVisualStyles = false;
-            this.resultsGrid.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(56)))), ((int)(((byte)(74)))));
+            this.resultsGrid.GridColor = VisionViewers.StudioTheme.Border;
             this.resultsGrid.Location = new System.Drawing.Point(10, 62);
             this.resultsGrid.Margin = new System.Windows.Forms.Padding(0);
             this.resultsGrid.MultiSelect = false;
@@ -683,27 +699,28 @@ namespace VisionViewers
             // tableLayoutPanel1
             // 
             this.tableLayoutPanel1.ColumnCount = 3;
-            this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 33.33F));
-            this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 33.33F));
-            this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 33.34F));
+            this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 40F));
+            this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 40F));
+            this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 40F));
             this.tableLayoutPanel1.Controls.Add(this.togglePanelButton, 1, 0);
             this.tableLayoutPanel1.Controls.Add(this._toggleFooter, 2, 0);
             this.tableLayoutPanel1.Controls.Add(this.restoreGridButton, 0, 0);
-            this.tableLayoutPanel1.Dock = System.Windows.Forms.DockStyle.Right;
-            this.tableLayoutPanel1.Location = new System.Drawing.Point(1010, 4);
+            this.tableLayoutPanel1.Dock = System.Windows.Forms.DockStyle.None;
+            this.tableLayoutPanel1.Location = new System.Drawing.Point(0, 5);
+            this.tableLayoutPanel1.Margin = System.Windows.Forms.Padding.Empty;
             this.tableLayoutPanel1.Name = "tableLayoutPanel1";
             this.tableLayoutPanel1.RowCount = 1;
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tableLayoutPanel1.Size = new System.Drawing.Size(300, 48);
+            this.tableLayoutPanel1.Size = new System.Drawing.Size(120, 42);
             this.tableLayoutPanel1.TabIndex = 3;
             // 
             // restoreGridButton
             // 
-            this.restoreGridButton.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(21)))), ((int)(((byte)(30)))), ((int)(((byte)(44)))));
+            this.restoreGridButton.BackColor = VisionViewers.StudioTheme.Surface;
             this.restoreGridButton.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.restoreGridButton.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(56)))), ((int)(((byte)(74)))));
+            this.restoreGridButton.FlatAppearance.BorderColor = VisionViewers.StudioTheme.Border;
             this.restoreGridButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.restoreGridButton.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(239)))), ((int)(((byte)(246)))), ((int)(((byte)(255)))));
+            this.restoreGridButton.ForeColor = VisionViewers.StudioTheme.Text;
             this.restoreGridButton.Location = new System.Drawing.Point(2, 4);
             this.restoreGridButton.Margin = new System.Windows.Forms.Padding(2, 4, 2, 4);
             this.restoreGridButton.Name = "restoreGridButton";
@@ -715,11 +732,11 @@ namespace VisionViewers
             // 
             // togglePanelButton
             // 
-            this.togglePanelButton.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(21)))), ((int)(((byte)(30)))), ((int)(((byte)(44)))));
+            this.togglePanelButton.BackColor = VisionViewers.StudioTheme.Surface;
             this.togglePanelButton.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.togglePanelButton.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(56)))), ((int)(((byte)(74)))));
+            this.togglePanelButton.FlatAppearance.BorderColor = VisionViewers.StudioTheme.Border;
             this.togglePanelButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.togglePanelButton.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(239)))), ((int)(((byte)(246)))), ((int)(((byte)(255)))));
+            this.togglePanelButton.ForeColor = VisionViewers.StudioTheme.Text;
             this.togglePanelButton.Location = new System.Drawing.Point(102, 4);
             this.togglePanelButton.Margin = new System.Windows.Forms.Padding(2, 4, 2, 4);
             this.togglePanelButton.Name = "togglePanelButton";
@@ -733,19 +750,19 @@ namespace VisionViewers
             this._toggleFooter.Text = "Ẩn lịch sử";
             this._toggleFooter.Dock = DockStyle.Fill;
             this._toggleFooter.FlatStyle = FlatStyle.Flat;
-            this._toggleFooter.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(239)))), ((int)(((byte)(246)))), ((int)(((byte)(255)))));
-            this._toggleFooter.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(21)))), ((int)(((byte)(30)))), ((int)(((byte)(44)))));
+            this._toggleFooter.ForeColor = VisionViewers.StudioTheme.Text;
+            this._toggleFooter.BackColor = VisionViewers.StudioTheme.Surface;
             this._toggleFooter.Margin = new System.Windows.Forms.Padding(2, 4, 2, 4);
             // 
             // frmMain
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
-            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(14)))), ((int)(((byte)(20)))), ((int)(((byte)(29)))));
+            this.BackColor = VisionViewers.StudioTheme.Background;
             this.ClientSize = new System.Drawing.Size(1250, 780);
             this.Controls.Add(this.rootLayout);
             this.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(239)))), ((int)(((byte)(246)))), ((int)(((byte)(255)))));
+            this.ForeColor = VisionViewers.StudioTheme.Text;
             this.MinimumSize = new System.Drawing.Size(1010, 665);
             this.Name = "frmMain";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
@@ -778,6 +795,7 @@ namespace VisionViewers
         private Button _toggleFooter;
         private System.Windows.Forms.TableLayoutPanel rootLayout;
         private System.Windows.Forms.Panel headerPanel;
+        private System.Windows.Forms.Panel settingsButtonHost;
         private System.Windows.Forms.Label logoPlaceholder;
         private System.Windows.Forms.PictureBox companyLogo;
         private System.Windows.Forms.TableLayoutPanel historyLayout;

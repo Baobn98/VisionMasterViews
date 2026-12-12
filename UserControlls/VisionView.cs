@@ -22,7 +22,66 @@ namespace VisionViewers.UserControlls
         public VisionView()
         {
             InitializeComponent();
+            ApplyStudioAppearance();
             WireFocusGesture(this);
+        }
+
+        private void ApplyStudioAppearance()
+        {
+            SuspendLayout();
+            Font = new System.Drawing.Font("Segoe UI", 9F);
+            tableLayoutPanel1.RowCount = 3;
+            tableLayoutPanel1.RowStyles.Clear();
+            tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
+            tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
+            toolbarLayout.SuspendLayout();
+            toolbarLayout.Controls.Remove(cmbTool);
+            toolbarLayout.Controls.Remove(btnTrigger);
+            toolbarLayout.ColumnStyles.Clear();
+            toolbarLayout.ColumnCount = 3;
+            toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 7));
+            toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 30));
+            toolbarLayout.SetCellPosition(btnToggleView, new TableLayoutPanelCellPosition(2, 0));
+            toolbarLayout.BackColor = StudioTheme.Raised;
+            toolbarLayout.Padding = new Padding(8, 4, 8, 4);
+            lblTitle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            pnlAccent.Margin = new Padding(0, 7, 4, 7);
+            var footer = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1,
+                Margin = Padding.Empty, Padding = new Padding(8, 5, 8, 5), BackColor = StudioTheme.Surface
+            };
+            footer.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 34));
+            footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            footer.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 40));
+            footer.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            footer.Controls.Add(new Label { Text = "Tool", Dock = DockStyle.Fill,
+                ForeColor = StudioTheme.Muted, TextAlign = System.Drawing.ContentAlignment.MiddleLeft }, 0, 0);
+            cmbTool.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            cmbTool.BackColor = StudioTheme.Input;
+            cmbTool.ForeColor = StudioTheme.Text;
+            cmbTool.FlatStyle = FlatStyle.Flat;
+            cmbTool.Margin = new Padding(0, 0, 8, 0);
+            footer.Controls.Add(cmbTool, 1, 0);
+            footer.Controls.Add(btnTrigger, 2, 0);
+            btnTrigger.Margin = Padding.Empty;
+            StudioTheme.Button(btnTrigger, true);
+            StudioTheme.Button(btnToggleView);
+            StudioIcons.Set(btnTrigger, "zap", 16);
+            btnTrigger.Text = string.Empty;
+            btnTrigger.ImageAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            btnTrigger.AccessibleName = "Trigger";
+            viewToolTip.SetToolTip(btnTrigger, "Trigger inspection");
+            btnToggleView.Text = string.Empty;
+            StudioIcons.Set(btnToggleView, "maximize-2", 14);
+            viewToolTip.SetToolTip(btnToggleView, "Phóng to view");
+            btnToggleView.ImageAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            pnlViewport.Padding = Padding.Empty;
+            tableLayoutPanel1.Controls.Add(footer, 0, 2);
+            toolbarLayout.ResumeLayout(true);
+            ResumeLayout(true);
         }
 
         public event EventHandler ToggleFocusRequested;
@@ -202,7 +261,9 @@ namespace VisionViewers.UserControlls
         internal void SetFocusedLayout(bool focused)
         {
             string action = focused ? "Thu nhỏ view" : "Phóng to view";
-            btnToggleView.Text = focused ? "\uE923" : "\uE922";
+            btnToggleView.Text = string.Empty;
+            StudioIcons.Set(btnToggleView, focused ? "minimize-2" : "maximize-2", 14);
+            btnToggleView.ImageAlign = System.Drawing.ContentAlignment.MiddleCenter;
             btnToggleView.AccessibleName = action;
             viewToolTip.SetToolTip(btnToggleView, action);
         }

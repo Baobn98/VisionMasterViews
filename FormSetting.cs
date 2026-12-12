@@ -28,7 +28,7 @@ namespace VisionViewers
             string Localize(string en, string vi, string ko) =>
                 language == LanguageType.Vietnamese ? vi : language == LanguageType.Korean ? ko : en;
 
-            var fieldBackground = Color.FromArgb(18, 26, 38);
+            var fieldBackground = VisionViewers.StudioTheme.Input;
             var page = new TabPage { BackColor = visionViewPage.BackColor, ForeColor = visionViewPage.ForeColor };
             var layout = new FlowLayoutPanel
             {
@@ -44,10 +44,11 @@ namespace VisionViewers
             var browse = new Button
             {
                 AutoSize = true, FlatStyle = FlatStyle.Flat, UseVisualStyleBackColor = false,
-                BackColor = Color.FromArgb(24, 33, 46), ForeColor = page.ForeColor
+                BackColor = VisionViewers.StudioTheme.Surface, ForeColor = page.ForeColor
             };
-            browse.FlatAppearance.BorderColor = Color.FromArgb(58, 76, 96);
-            var runtime = new Label { AutoSize = true, ForeColor = Color.FromArgb(160, 181, 202) };
+            StudioIcons.Set(browse, "folder-open", 14);
+            browse.FlatAppearance.BorderColor = VisionViewers.StudioTheme.Border;
+            var runtime = new Label { AutoSize = true, ForeColor = VisionViewers.StudioTheme.Muted };
             var languageLabel = new Label { AutoSize = true, Margin = new Padding(3, 16, 3, 3) };
             var languages = new[]
             {
@@ -189,6 +190,7 @@ namespace VisionViewers
         public FormSetting()
         {
             InitializeComponent();
+            ApplyStudioAppearance();
             closeButton.Click += CloseButton_Click;
             saveButton.Click += SaveButton_Click;
         }
@@ -224,6 +226,7 @@ namespace VisionViewers
                 BindDeviceTab(controllerEditor, _controllers);
                 BindToolTab();
                 BindAppSettings();
+                StyleSettingsControls(this);
                 _cleanSnapshot = Snapshot(_session);
                 UpdateDirty();
             }
@@ -671,7 +674,7 @@ namespace VisionViewers
                 AccessibleName = "Tool Result Name",
                 MaxLength = 256,
                 Dock = DockStyle.Fill,
-                BackColor = Color.FromArgb(18, 26, 38),
+                BackColor = VisionViewers.StudioTheme.Input,
                 ForeColor = Color.WhiteSmoke,
                 BorderStyle = BorderStyle.FixedSingle,
                 Margin = new Padding(0)
