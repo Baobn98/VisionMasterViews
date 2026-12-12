@@ -12,11 +12,11 @@ namespace VisionViewers
 {
     public partial class frmMain : Form
     {
-        private static readonly Color Background = Color.FromArgb(14, 20, 29);
-        private static readonly Color Surface = Color.FromArgb(24, 33, 46);
-        private static readonly Color Inset = Color.FromArgb(21, 30, 44);
-        private static readonly Color Ink = Color.FromArgb(239, 246, 255);
-        private static readonly Color Muted = Color.FromArgb(164, 181, 202);
+        private static readonly Color Background = VisionViewers.StudioTheme.Background;
+        private static readonly Color Surface = VisionViewers.StudioTheme.Surface;
+        private static readonly Color Inset = VisionViewers.StudioTheme.Surface;
+        private static readonly Color Ink = VisionViewers.StudioTheme.Text;
+        private static readonly Color Muted = VisionViewers.StudioTheme.Muted;
 
         private readonly Dictionary<int, Control> _views = new Dictionary<int, Control>();
         private IList<VisionViewModel> _visionViewModels = new List<VisionViewModel>();
@@ -45,6 +45,7 @@ namespace VisionViewers
             InitializeComponent();
             ConfigureHistoryGrid();
             InitializeHistoryRowCount();
+            ApplyStudioAppearance();
             if (System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) return;
             _timerPlc.Tick += async (sender, e) => await PlcTimerTickAsync();
             resultsFilterComboBox.SelectedIndex = 0;
@@ -59,7 +60,7 @@ namespace VisionViewers
                 await ConnectPlcAsync();
                 ConfigurePlcTimer();
             };
-            _toggleFooter.FlatAppearance.BorderColor = Color.FromArgb(43, 56, 74);
+            _toggleFooter.FlatAppearance.BorderColor = VisionViewers.StudioTheme.Border;
             _toggleFooter.Click += (sender, e) => SaveLayout(() =>
             {
                 bool show = !_footerVisible;
@@ -115,7 +116,8 @@ namespace VisionViewers
         private void ApplyMainLanguage()
         {
             Text = "VisionViewers";
-            logoPlaceholder.Text = "LOGO CÔNG TY   /   VisionViewers";
+            logoPlaceholder.Text = "VisionViewers";
+            _historyTitle.Text = Localize("Result history", "Lịch sử kết quả", "결과 이력");
             verdictHeading.Text = Localize("Station results", "Kết quả theo trạm", "스테이션 결과");
             verdictSubheading.Text = Localize("Latest run result", "Kết quả lần chạy gần nhất", "최근 실행 결과");
             connectionTitle.Text = Localize("Device connections", "Kết nối thiết bị", "장치 연결");
@@ -250,7 +252,7 @@ namespace VisionViewers
             else if (_plcConnected)
             {
                 plcStatusLabel.Text = Localize("PLC · Connected MC 3E", "PLC · Đã kết nối MC 3E", "PLC · MC 3E 연결됨");
-                plcStatusLabel.ForeColor = Color.LightGreen;
+                plcStatusLabel.ForeColor = StudioTheme.Success;
             }
             else
             {
@@ -436,7 +438,7 @@ namespace VisionViewers
         private void SetFooter(bool visible)
         {
             _footerVisible = visible;
-            rootLayout.RowStyles[2].Height = visible ? 201 : 0;
+            rootLayout.RowStyles[2].Height = visible ? 230 : 0;
             historyLayout.Visible = visible;
             _toggleFooter.Text = visible ? Localize("Hide history", "Ẩn lịch sử", "이력 숨기기") : Localize("Show history", "Hiện lịch sử", "이력 표시");
         }
@@ -455,7 +457,7 @@ namespace VisionViewers
             var view = new VisionViewers.UserControlls.VisionView
             {
                 Dock = DockStyle.Fill,
-                Margin = new Padding(0, 0, 6, 6)
+                Margin = new Padding(0, 0, 10, 10)
             };
             view.Info = solution;
             view.RunCompleted += (sender, e) => RefreshResults();
@@ -571,7 +573,9 @@ namespace VisionViewers
             restoreGridButton.Text = Localize("Restore grid", "Về lưới", "그리드로 돌아가기");
             if (visible.Count == 0) return;
 
-            int columns = Math.Min(visible.Count, Math.Max(1, Math.Min(3, (cameraArea.Width - 18) / 315)));
+            int columns = visible.Count <= 4
+                ? Math.Min(visible.Count, 2)
+                : Math.Min(visible.Count, Math.Max(1, Math.Min(3, (cameraArea.Width - 18) / 315)));
             int rows = (visible.Count + columns - 1) / columns;
             renderGrid.SuspendLayout();
             try
@@ -619,7 +623,7 @@ namespace VisionViewers
                 verdictList.RowCount = Math.Max(1, _visionViewModels.Count);
                 for (int i = 0; i < _visionViewModels.Count; i++)
                 {
-                    verdictList.RowStyles.Add(new RowStyle(SizeType.Absolute, 125));
+                    verdictList.RowStyles.Add(new RowStyle(SizeType.Absolute, 88));
                     verdictList.Controls.Add(CreateVerdictCard(_visionViewModels[i]), 0, i);
                 }
             }
@@ -794,35 +798,31 @@ namespace VisionViewers
         }
         private static Control CreateVerdictCard(VisionViewModel solution)
         {
-            var card = CreateLayout(1, 3);
-            card.Margin = new Padding(0, 2, 0, 5);
-            card.Padding = new Padding(8, 3, 8, 4);
-            card.BackColor = Inset;
-            card.RowStyles.Add(new RowStyle(SizeType.Absolute, 19));
+            var card = CreateLayout(2, 2);
+            card.Margin = new Padding(0, 0, 0, 7);
+            card.Padding = new Padding(9, 7, 9, 5);
+            card.BackColor = StudioTheme.Raised;
+            card.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            card.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 54));
             card.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-            card.RowStyles.Add(new RowStyle(SizeType.Absolute, 32));
-            card.Controls.Add(TextLabel(solution.Name, 9, true, Muted), 0, 0);
-            var verdict = TextLabel("—", 36, true, Muted);
+            card.RowStyles.Add(new RowStyle(SizeType.Absolute, 24));
+            card.Controls.Add(TextLabel(solution.Name, 9, true), 0, 0);
+            var verdict = TextLabel("—", 11, true, Muted);
             verdict.TextAlign = ContentAlignment.MiddleCenter;
+            verdict.Margin = new Padding(0, 2, 0, 3);
             var results = ResultService.GetCurrentVersion(solution.Id);
             StyleVerdict(verdict, results.FirstOrDefault()?.IsOk);
-            card.Controls.Add(verdict, 0, 1);
-
-            var counts = CreateLayout(3, 2);
-            counts.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
-            counts.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
-            var captions = new[] { "Tổng số", "Tổng NG", "Tổng OK" };
+            card.Controls.Add(verdict, 1, 0);
+            var counts = CreateLayout(3, 1);
+            var captions = new[] { "Total", "OK", "NG" };
             for (int i = 0; i < captions.Length; i++)
             {
                 counts.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / 3));
-                var caption = TextLabel(captions[i], 8, false, Muted);
-                caption.TextAlign = ContentAlignment.MiddleCenter;
-                var count = TextLabel((i == 0 ? results.Count : results.Count(r => r.IsOk == (i == 2))).ToString(), 9, true);
-                count.TextAlign = ContentAlignment.MiddleCenter;
-                counts.Controls.Add(caption, i, 0);
-                counts.Controls.Add(count, i, 1);
+                int count = i == 0 ? results.Count : results.Count(r => r.IsOk == (i == 1));
+                counts.Controls.Add(TextLabel(captions[i] + "  " + count.ToString("N0"), 8, false, Muted), i, 0);
             }
-            card.Controls.Add(counts, 0, 2);
+            card.Controls.Add(counts, 0, 1);
+            card.SetColumnSpan(counts, 2);
             return card;
         }
         // Presentation only: null means there is no result to display yet.
@@ -830,8 +830,8 @@ namespace VisionViewers
         {
             verdict.Text = !isOk.HasValue ? "—" : isOk.Value ? "OK" : "NG";
             verdict.AccessibleName = !isOk.HasValue ? "Chưa có kết quả" : verdict.Text;
-            verdict.ForeColor = !isOk.HasValue ? Muted : isOk.Value ? Color.FromArgb(131, 238, 177) : Color.FromArgb(255, 172, 170);
-            verdict.BackColor = !isOk.HasValue ? Surface : isOk.Value ? Color.FromArgb(33, 68, 55) : Color.FromArgb(73, 43, 52);
+            verdict.ForeColor = !isOk.HasValue ? Muted : isOk.Value ? VisionViewers.StudioTheme.Success : VisionViewers.StudioTheme.Danger;
+            verdict.BackColor = !isOk.HasValue ? Surface : isOk.Value ? VisionViewers.StudioTheme.SuccessBackground : VisionViewers.StudioTheme.DangerBackground;
         }
 
     }

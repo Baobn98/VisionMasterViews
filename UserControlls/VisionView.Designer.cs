@@ -36,7 +36,7 @@ namespace VisionViewers.UserControlls
             // 
             // tableLayoutPanel1
             // 
-            this.tableLayoutPanel1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(56)))), ((int)(((byte)(74)))));
+            this.tableLayoutPanel1.BackColor = VisionViewers.StudioTheme.Border;
             this.tableLayoutPanel1.ColumnCount = 1;
             this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableLayoutPanel1.Controls.Add(this.toolbarLayout, 0, 0);
@@ -53,7 +53,7 @@ namespace VisionViewers.UserControlls
             // 
             // toolbarLayout
             // 
-            this.toolbarLayout.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(21)))), ((int)(((byte)(30)))), ((int)(((byte)(44)))));
+            this.toolbarLayout.BackColor = VisionViewers.StudioTheme.Surface;
             this.toolbarLayout.ColumnCount = 5;
             this.toolbarLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 10F));
             this.toolbarLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 38F));
@@ -77,7 +77,7 @@ namespace VisionViewers.UserControlls
             // 
             // pnlAccent
             // 
-            this.pnlAccent.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(57)))), ((int)(((byte)(211)))), ((int)(((byte)(196)))));
+            this.pnlAccent.BackColor = VisionViewers.StudioTheme.Accent;
             this.pnlAccent.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlAccent.Location = new System.Drawing.Point(10, 12);
             this.pnlAccent.Margin = new System.Windows.Forms.Padding(0, 6, 7, 6);
@@ -90,7 +90,7 @@ namespace VisionViewers.UserControlls
             this.lblTitle.AutoEllipsis = true;
             this.lblTitle.Dock = System.Windows.Forms.DockStyle.Fill;
             this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
-            this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(239)))), ((int)(((byte)(246)))), ((int)(((byte)(255)))));
+            this.lblTitle.ForeColor = VisionViewers.StudioTheme.Text;
             this.lblTitle.Location = new System.Drawing.Point(20, 6);
             this.lblTitle.Margin = new System.Windows.Forms.Padding(0, 0, 10, 0);
             this.lblTitle.Name = "lblTitle";
@@ -115,15 +115,15 @@ namespace VisionViewers.UserControlls
             // 
             // btnTrigger
             // 
-            this.btnTrigger.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(46)))), ((int)(((byte)(184)))), ((int)(((byte)(171)))));
+            this.btnTrigger.BackColor = VisionViewers.StudioTheme.Action;
             this.btnTrigger.Dock = System.Windows.Forms.DockStyle.Fill;
             this.btnTrigger.Enabled = false;
             this.btnTrigger.FlatAppearance.BorderSize = 0;
-            this.btnTrigger.FlatAppearance.MouseDownBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(35)))), ((int)(((byte)(155)))), ((int)(((byte)(146)))));
-            this.btnTrigger.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(79)))), ((int)(((byte)(218)))), ((int)(((byte)(200)))));
+            this.btnTrigger.FlatAppearance.MouseDownBackColor = VisionViewers.StudioTheme.ActionPressed;
+            this.btnTrigger.FlatAppearance.MouseOverBackColor = VisionViewers.StudioTheme.ActionHover;
             this.btnTrigger.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnTrigger.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.btnTrigger.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(9)))), ((int)(((byte)(29)))), ((int)(((byte)(36)))));
+            this.btnTrigger.ForeColor = VisionViewers.StudioTheme.Text;
             this.btnTrigger.Location = new System.Drawing.Point(675, 7);
             this.btnTrigger.Margin = new System.Windows.Forms.Padding(0, 1, 6, 1);
             this.btnTrigger.Name = "btnTrigger";
@@ -136,13 +136,13 @@ namespace VisionViewers.UserControlls
             // btnToggleView
             // 
             this.btnToggleView.AccessibleName = "Phóng to view";
-            this.btnToggleView.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(34)))), ((int)(((byte)(47)))), ((int)(((byte)(66)))));
+            this.btnToggleView.BackColor = VisionViewers.StudioTheme.Raised;
             this.btnToggleView.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.btnToggleView.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(63)))), ((int)(((byte)(82)))), ((int)(((byte)(107)))));
-            this.btnToggleView.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(48)))), ((int)(((byte)(67)))), ((int)(((byte)(91)))));
+            this.btnToggleView.FlatAppearance.BorderColor = VisionViewers.StudioTheme.Border;
+            this.btnToggleView.FlatAppearance.MouseOverBackColor = VisionViewers.StudioTheme.Selection;
             this.btnToggleView.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnToggleView.Font = new System.Drawing.Font("Segoe MDL2 Assets", 10F);
-            this.btnToggleView.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(239)))), ((int)(((byte)(246)))), ((int)(((byte)(255)))));
+            this.btnToggleView.ForeColor = VisionViewers.StudioTheme.Text;
             this.btnToggleView.Location = new System.Drawing.Point(755, 7);
             this.btnToggleView.Margin = new System.Windows.Forms.Padding(0, 1, 0, 1);
             this.btnToggleView.Name = "btnToggleView";
@@ -155,7 +155,7 @@ namespace VisionViewers.UserControlls
             // 
             // pnlViewport
             // 
-            this.pnlViewport.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(12)))), ((int)(((byte)(18)))), ((int)(((byte)(28)))));
+            this.pnlViewport.BackColor = VisionViewers.StudioTheme.Viewport;
             this.pnlViewport.Controls.Add(this.renderControl);
             this.pnlViewport.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlViewport.Location = new System.Drawing.Point(1, 47);
@@ -177,7 +177,7 @@ namespace VisionViewers.UserControlls
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(12)))), ((int)(((byte)(18)))), ((int)(((byte)(28)))));
+            this.BackColor = VisionViewers.StudioTheme.Viewport;
             this.Controls.Add(this.tableLayoutPanel1);
             this.Name = "VisionView";
             this.Size = new System.Drawing.Size(800, 450);
