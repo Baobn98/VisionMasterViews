@@ -163,7 +163,11 @@ namespace VisionViewers.UserControlls
             Info.SelectedTool = key;
         }
 
-        private async void btnTrigger_Click(object sender, EventArgs e) => await RunOneAsync();
+        private async void btnTrigger_Click(object sender, EventArgs e)
+        {
+            try { await RunOneAsync(); }
+            catch (Exception ex) { VisionRuntime.Log(ex); SetStatus("Lỗi chạy/đọc kết quả: " + ex.Message); }
+        }
 
         public async System.Threading.Tasks.Task PollPlcTriggerAsync(IPlcClient plc)
         {

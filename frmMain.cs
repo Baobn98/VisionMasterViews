@@ -51,14 +51,27 @@ namespace VisionViewers
             resultsFilterComboBox.SelectedIndex = 0;
             Load += async (sender, e) =>
             {
-                var prefs = AppSettingsService.Read();
-                _language = prefs.Language;
-                ApplyMainLanguage();
-                SetRightPanel(!prefs.IsHiddenRightPanel);
-                SetFooter(!prefs.IsHiddenFooter);
-                ReloadVisionViews();
-                await ConnectPlcAsync();
-                ConfigurePlcTimer();
+                try
+                {
+                    var prefs = AppSettingsService.Read();
+                    _language = prefs.Language;
+                    ApplyMainLanguage();
+                    SetRightPanel(!prefs.IsHiddenRightPanel);
+                    SetFooter(!prefs.IsHiddenFooter);
+                    ReloadVisionViews();
+                    await ConnectPlcAsync();
+                    ConfigurePlcTimer();
+                }
+                catch (Exception ex)
+                {
+                    VisionRuntime.Log(ex);
+                    if (IsDisposed || Disposing) return;
+                    MessageBox.Show(this,
+                        Localize("Startup did not complete. Check Settings, then restart the app.",
+                            "Khởi động chưa hoàn tất. Kiểm tra Cài đặt rồi khởi động lại ứng dụng.",
+                            "시작이 완료되지 않았습니다. 설정을 확인한 후 앱을 다시 시작하세요.") + "\r\n\r\n" + ex.Message,
+                        "VisionViewers", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             };
             _toggleFooter.FlatAppearance.BorderColor = VisionViewers.StudioTheme.Border;
             _toggleFooter.Click += (sender, e) => SaveLayout(() =>
@@ -82,7 +95,11 @@ namespace VisionViewers
             };
             resultsDatePicker.ValueChanged += (sender, e) => RefreshHistory();
             _historyRowCount.ValueChanged += (sender, e) => RefreshHistory();
-            reconnectPlcButton.Click += async (sender, e) => await ConnectPlcAsync();
+            reconnectPlcButton.Click += async (sender, e) =>
+            {
+                try { await ConnectPlcAsync(); }
+                catch (Exception ex) { ReportActionFailure(ex); }
+            };
             settingsButton.Click += OpenSettings;
             exportButton.Click += ExportHistory;
             exportButton.Enabled = false;
@@ -355,23 +372,38 @@ namespace VisionViewers
             }
             using (var settings = new FormSetting())
             {
-                settings.ShowDialog(this);
-                if (settings.RestartRequested)
+                try
                 {
-                    RestartRequested = true;
-                    Close();
-                    return;
+                    settings.ShowDialog(this);
+                    if (settings.RestartRequested)
+                    {
+                        RestartRequested = true;
+                        Close();
+                        return;
+                    }
+                    var languageSettings = AppSettingsService.Read();
+                    _language = languageSettings.Language;
+                    ApplyMainLanguage();
+                    if (settings.SettingsSaved)
+                    {
+                        ReloadVisionViews();
+                        await ConnectPlcAsync();
+                    }
+                    ConfigurePlcTimer();
                 }
-                var languageSettings = AppSettingsService.Read();
-                _language = languageSettings.Language;
-                ApplyMainLanguage();
-                if (settings.SettingsSaved)
-                {
-                    ReloadVisionViews();
-                    await ConnectPlcAsync();
-                }
-                ConfigurePlcTimer();
+                catch (Exception ex) { ReportActionFailure(ex); }
             }
+        }
+
+        private void ReportActionFailure(Exception ex)
+        {
+            VisionRuntime.Log(ex);
+            if (IsDisposed || Disposing) return;
+            MessageBox.Show(this,
+                Localize("The action failed. Details were written to the log.",
+                    "Thao tác không thành công. Chi tiết đã được ghi vào log.",
+                    "작업에 실패했습니다. 자세한 내용은 로그에 기록되었습니다.") + "\r\n\r\n" + ex.Message,
+                "VisionViewers", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
         private void ReloadVisionViews()
