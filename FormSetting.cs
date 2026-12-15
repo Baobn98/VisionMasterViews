@@ -78,8 +78,9 @@ namespace VisionViewers
                 BackColor = fieldBackground, ForeColor = page.ForeColor, ThousandsSeparator = true
             };
             var intervalStatus = new Label { AutoSize = true, ForeColor = runtime.ForeColor };
+            var logHistoryButton = new Button { AutoSize = true, MinimumSize = new Size(150, 31), Padding = new Padding(8, 0, 8, 0) };
             layout.Controls.AddRange(new Control[] { solutionLabel, path, browse, runtime, languageLabel, languagePicker, languageStatus,
-                triggerIntervalLabel, triggerInterval, connectIntervalLabel, connectInterval, intervalStatus });
+                triggerIntervalLabel, triggerInterval, connectIntervalLabel, connectInterval, intervalStatus, logHistoryButton });
             InitializePlcMultiplierControls(layout);
             plcMultiplierEditor.Value = prefs.PlcResultMultiplier;
             plcMultiplierEditor.ValueChanged += (_, __) =>
@@ -94,6 +95,7 @@ namespace VisionViewers
             void RefreshText()
             {
                 page.Text = Localize("General settings", "Cài đặt chung", "일반 설정");
+                logHistoryButton.Text = Localize("View system logs", "Xem log hệ thống", "시스템 로그 보기");
                 solutionLabel.Text = Localize("Shared Solution for all VisionViews", "Solution dùng chung cho tất cả VisionView", "모든 VisionView에서 공유하는 솔루션");
                 path.AccessibleName = solutionLabel.Text;
                 browse.Text = Localize("Choose and save Solution (.solw)…", "Chọn và lưu Solution (.solw)…", "솔루션 선택 및 저장 (.solw)…");
@@ -122,6 +124,11 @@ namespace VisionViewers
             }
 
             RefreshText();
+            logHistoryButton.Click += (_, __) =>
+            {
+                using (var form = new LogHistoryForm(language)) form.ShowDialog(this);
+            };
+
             triggerInterval.ValueChanged += (_, __) =>
             {
                 try { AppSettingsService.SaveTriggerReadInterval((int)triggerInterval.Value); }
@@ -141,6 +148,7 @@ namespace VisionViewers
                         AppSettingsService.SaveLanguage(selected);
                         language = selected;
                         RefreshText();
+
                     }
                     catch (Exception ex)
                     {
@@ -166,6 +174,7 @@ namespace VisionViewers
                         path.Text = chosen;
                         pendingRestart = true;
                         RefreshText();
+
                         if (MessageBox.Show(this, Localize("Saved. Restart the app now?", "Đã lưu. Khởi động lại App ngay?", "저장했습니다. 지금 앱을 다시 시작하시겠습니까?"), title,
                             MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
                         RestartRequested = true;
