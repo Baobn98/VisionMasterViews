@@ -1,0 +1,128 @@
+# Review — Hoàn tất phần Claude còn dở trong review — vòng 1
+- Branch / commit: `ai/finish-claude-review` / `6651aceb99d512909a455ef2d71bcc3fb4462855`
+- Verdict: PASS
+- Đã kiểm: diff code 1 file, 3 dòng thêm; `RequestResultWriteAsync` trả Task lỗi nếu control disposed/dispose hoặc chưa tạo handle; khi handle tồn tại, `InvokeRequired` vẫn quyết định gọi trực tiếp trên UI thread hay `BeginInvoke` từ thread khác. `git diff --check` sạch. Build Debug bằng MSBuild 18 thành công, không có warning trong output.
+- Chưa kiểm được: mở app và kiểm runtime UI callback. App tự khởi tạo kết nối PLC, nên không chạy khi task chưa cho phép tương tác PLC thật. Các backlog còn lại trong review baseline không thuộc phạm vi task này; B1 vẫn cần xác nhận riêng trước khi thay đổi protocol PLC.
+
+## Findings
+- Không còn finding BLOCKER hoặc MAJOR mở trong phạm vi task.
+
+## Kết luận
+Task 3 về marshal callback đã được hoàn tất trên nhánh riêng và build đạt. Không chạy smoke test thiết bị; phần đó được ghi nhận là chưa kiểm được. Các finding khác trong baseline review chưa được xử lý bởi task này.
+
+---
+# Review — Bọc lỗi các handler `async void` + handler lỗi toàn cục — vòng 2
+- Branch / commit: `ai/fix-async-void-handlers` / `6df3306bf675622f97549c0c129f3525eb4ea88a` (so sánh `ReviewAllCode...ai/fix-async-void-handlers`)
+- Verdict: **PASS**
+- Đã kiểm: diff hiện tại vẫn gồm 3 file, 60 dòng thêm và 2 dòng xóa sau khi bỏ whitespace; không có thay đổi code mới kể từ vòng 1. Đọc lại guards trong `Program.cs`, `frmMain.cs`, `UserControlls/VisionView.cs`. Đối chiếu kết quả verify người dùng ghi trong `.ai/task.md`: build VS2022 sạch, kiểm DB bị đổi tên khi mở app, reconnect lúc PLC tắt, Settings Save/Cancel, trigger tay, lịch sử và export Excel — đều được báo hoạt động bình thường.
+- Chưa kiểm được: Codex không trực tiếp chạy build hoặc app; kết quả thực thi dựa trên xác nhận của người dùng trong task card.
+
+## Findings
+- Không còn finding mở trong phạm vi task.
+
+## Kết luận
+Diff đáp ứng phạm vi và tiêu chí nghiệm thu đã ghi nhận; review tĩnh không phát hiện lỗi cần sửa, và người dùng đã báo build cùng smoke test đạt. PASS vòng 2; có thể chuyển task sang `APPROVED` để người dùng xem xét và merge theo quy trình repo.
+
+---
+# Review — Bọc lỗi các handler `async void` + handler lỗi toàn cục — vòng 1
+- Branch / commit: `ai/fix-async-void-handlers` / `6df3306bf675622f97549c0c129f3525eb4ea88a` (so sánh `ReviewAllCode...ai/fix-async-void-handlers`)
+- Verdict: **CHANGES_REQUESTED** — chưa đủ điều kiện xác nhận do thiếu build và smoke test theo task card.
+- Đã kiểm: diff 3 file (`Program.cs`, `frmMain.cs`, `UserControlls/VisionView.cs`), bỏ qua whitespace; đối chiếu vị trí đăng ký các handler và đường xử lý exception. Các handler trong phạm vi có ghi log và thông báo hoặc trạng thái lỗi; handler toàn cục UI ghi log và hiển thị thông báo theo ngôn ngữ cài đặt, handler AppDomain ghi log.
+- Chưa kiểm được: build sạch/warning; đổi tên hoặc khóa DB rồi khởi động; PLC tắt khi reconnect; mở/đóng Settings, trigger thủ công, lịch sử và export Excel. Chưa chạy app.
+
+## Findings
+- Không phát hiện finding về code trong phạm vi diff sau khi đọc tĩnh.
+- [MINOR] Verify — chưa chạy build và smoke test — tiêu chí nghiệm thu trong task card yêu cầu build sạch và kiểm các luồng khởi động, reconnect PLC, Settings, trigger, lịch sử và export; chưa thể xác nhận tích hợp/hoạt động thực tế — chạy build theo §5 và hoàn tất các smoke test, cập nhật kết quả trước khi chuyển `APPROVED`.
+
+## Kết luận
+Cách thêm guard cục bộ và handler lỗi toàn cục phù hợp với mục tiêu của task; review tĩnh không tìm thấy lỗi cần sửa trong diff. Trạng thái vẫn `CHANGES_REQUESTED` cho đến khi có kết quả build và smoke test bắt buộc.
+
+---
+# Review — baseline toàn repo VisionMasterViews — vòng 0 (tự review, chưa qua Codex)
+
+- Branch / commit: `ReviewAllCode`, working tree sạch (`git diff --ignore-all-space --stat` rỗng; 92 file diff chỉ là nhiễu line-ending).
+- Verdict: **CHANGES_REQUESTED** — 2 BLOCKER, 7 MAJOR, 10 MINOR, 3 NIT.
+- Phạm vi: toàn bộ ~5.000 dòng C# không tính Designer (`Services/`, `Data/`, `Entities/`, `Models/`, `Enum/`, `SqlLite/`, `Controls/`, `UserControlls/`, `frmMain*`, `FormSetting*`, `Program.cs`).
+- Chưa sửa một dòng code nào. Báo cáo để người duyệt chọn nhóm cần fix.
+
+## Đã kiểm
+
+Đọc toàn bộ source liệt kê trên. Đối chiếu từng mục trong danh sách trọng tâm §4: đường đi lỗi/null, `async void`, marshal UI thread, vòng đời `DbContext`, transaction/rollback, xung đột unique index, timeout/reconnect PLC, tràn `Int16`, tương thích DB cũ, chuỗi chưa localize.
+
+Đã kiểm cụ thể: luồng trigger PLC → `VisionRuntime.RunGate` → `SaveToolResult` → `ResultService.Add` → ghi ngược PLC; luồng Settings draft → validate → một transaction; luồng export Excel; tính nhất quán giữa `SettingsEditorService.Validate` và schema `VisionDbContext.InitializeDatabase`; tính đủ của icon PNG so với tên icon dùng trong code (20 tên × 4 biến thể, khớp 100%).
+
+## Chưa kiểm được
+
+- **Chưa build**: sandbox hiện tại là Linux, không có msbuild cho .NET Framework 4.7.2 và không có DLL VisionMaster (`..\..\..\Solution\DLL`). Cần chạy `msbuild VisionViewers.Ver2.slnx /t:Build /p:Configuration=Debug /v:m` trên máy có VS2022.
+- **Chưa chạy app**, chưa trigger thật, chưa export thử.
+- **Chưa có PLC thật / simulator GX Works**: finding B1 và M1 bắt buộc xác nhận trên thiết bị trước khi sửa.
+- Chưa kiểm DB cũ thật (chỉ đọc script migration).
+
+## Findings
+
+### BLOCKER
+
+- **[BLOCKER] Services/Mc3EClient.cs:78-82 và :145** — thứ tự bit trong một byte bị đảo so với spec MC Protocol 3E. Đọc dùng `i % 2 == 0 ? (b & 0x10) : (b & 0x01)`, ghi dùng `(values[i] ? 0x10 : 0) | (values[i+1] ? 1 : 0)`. Spec: thiết bị địa chỉ thấp nằm ở nửa thấp (`0x01`), thiết bị kế tiếp ở nửa cao (`0x10`). Hệ quả: `ReadTrigger("M100")` thực chất đọc **M101**; ladder `SET M100` sẽ không bao giờ kích hoạt app; `ResetTrigger` ghi 0 cả byte nên xoá luôn M100 (vô tình đúng). Đọc và ghi của app nhất quán với nhau nên tự test bằng chính app không phát hiện được. — Hướng sửa: đảo mask ở cả `ReadBits` và `BuildWrite(bool[])`; xác nhận bằng PLC thật/simulator với M0 và M1 bật riêng lẻ. **Phải hỏi người trước khi sửa vì chạm PLC thật (§9).**
+
+- **[BLOCKER] Services/ResultService.cs:28-32 + SqlLite/SqlLiteConnect.cs:20 + Services/SettingsEditorService.cs:239-380 + frmMain.cs:265-300** — mất lượt kết quả do `SQLITE_BUSY`. Không nơi nào đặt `busy_timeout` (chỉ có `PRAGMA journal_mode=WAL`), `ResultService.Add` không có try/catch, trong khi form Settings là modal nhưng **timer PLC vẫn tick** (`ShowDialog` vẫn bơm WM_TIMER). Luồng lỗi: mở Settings → trigger PLC chạy → `SaveToolResult` → `ResultService.Add` → người dùng bấm Save → `SettingsEditorService.Save` giữ write lock của transaction dài → `SaveChanges` ném "database is locked" → `RunOnceAsync` ném → `RunOneAsync` bắt và chỉ hiện tooltip → **kết quả lượt kiểm tra bị mất, không có trong lịch sử**. — Hướng sửa: (a) đặt `busy_timeout` (connection string hoặc `PRAGMA`) và retry có giới hạn khi busy; (b) dừng `_timerPlc` khi mở Settings; (c) `SettingsEditorService.Save` chặn khi `PendingRuns != 0`.
+
+### MAJOR
+
+- **[MAJOR] Services/Mappers.cs:15** — converter `DateTime → long` dùng `value.Kind == Utc ? value : value.ToUniversalTime()`. SQLite đọc lại `CreateDateTime` với `Kind = Unspecified` (định dạng ISO8601 không mang Kind), nên giá trị bị coi là giờ local rồi trừ offset → lệch **−7 giờ** so với thực tế khi hiển thị (`frmMain.cs:723`, `:786`) và khi export. Cần xác nhận: trigger một lượt, so giờ trong lưới với đồng hồ máy. — Hướng sửa: `DateTime.SpecifyKind(value, DateTimeKind.Utc)` trong converter, hoặc lưu unix ms dạng `INTEGER` thay vì `TEXT`.
+
+- **[MAJOR] UserControlls/VisionView.cs:229** — `if (!InvokeRequired) return handler(Info.Id, values);`. Khi handle chưa được tạo (view mới, hoặc đang dispose) `InvokeRequired` trả `false`, nên `frmMain.WriteMappedResultsAsync` chạy trên thread pool và gọi `setPlcStatus()` — đụng control từ thread khác → `InvalidOperationException`, và vì nó ném trong nhánh `catch` của chính hàm đó nên thoát ra ngoài. — Hướng sửa: quyết định marshal theo `IsHandleCreated` (nếu chưa có handle thì trả lỗi rõ ràng hoặc hoãn), hoặc để `frmMain` tự marshal về UI thread.
+
+- **[MAJOR] frmMain.cs:51-61** — `Load` là `async void` không try/catch: `AppSettingsService.Read()`, `ApplyMainLanguage()`, `ReloadVisionViews()` ném là unhandled ngay lúc khởi động (DB thiếu row, DB bị khoá, JSON cấu hình hỏng). Cùng loại: `frmMain.cs:349 OpenSettings` (bọc `ConnectPlcAsync`), `UserControlls/VisionView.cs:166 btnTrigger_Click`. — Hướng sửa: try/catch + `VisionRuntime.Log` + thông báo cho người dùng; thêm handler `Application.ThreadException` trong `Program.cs`.
+
+- **[MAJOR] Services/VisionRuntime.cs:124** — `await RunGate.WaitAsync()` không timeout, không `CancellationToken`. Nếu `procedure.SyncRun()` treo (SDK VM không có timeout), `_busy` và `PendingRuns` kẹt vĩnh viễn: mọi trigger sau xếp hàng, `FormClosing` (`frmMain.cs:63`) chặn đóng app, `OpenSettings` chặn mở Settings. Không có đường thoát ngoài kill process. — Hướng sửa: watchdog timeout quanh `SyncRun` + đường "buộc đóng" có cảnh báo.
+
+- **[MAJOR] Data/VisionDbContext.cs:200-208** — bảng `Results` không có index nào ngoài PK. `frmMain.cs:813` gọi `ResultService.GetCurrentVersion` cho **mỗi view, mỗi lần refresh**, load toàn bộ row của version hiện tại chỉ để đếm Total/OK/NG (`frmMain.cs:819-821`). Bảng không có cơ chế xoá/giới hạn nên chi phí tăng tuyến tính theo thời gian chạy. — Hướng sửa: thêm `CREATE INDEX IF NOT EXISTS IX_Results_View_Version ON Results(VisionViewId, ResultVersion);` và `IX_Results_View_Time ON Results(VisionViewId, CreateDateTime);` (idempotent, an toàn DB cũ); đếm bằng `COUNT` thay vì materialize.
+
+- **[MAJOR] Services/ExcelExportService.cs:45 và :58** — tên sheet hardcoded `"Lich su"`; mọi cell ghi `inlineStr` nên số và ngày thành text (Excel không sum/sort/lọc theo ngày được); header "Ngày"/"Giờ" hardcoded ở `frmMain.cs:735`. — Hướng sửa: ghi cell số/ngày đúng kiểu (hoặc dùng `n`/`s` với style), đặt tên sheet theo tên VisionView, đưa header qua `Localize`.
+
+- **[MAJOR] Services/SettingsEditorService.cs:175** — `session.Plcs.Take(1).Concat(session.Controllers)`: chỉ PLC đầu tiên được validate, nhưng `Save` vẫn ghi toàn bộ `session.Plcs`. Nếu DB cũ có nhiều row PLC, các row sau lọt qua validate và không thể sửa qua UI (FormSetting cũng chỉ bind PLC đầu — `FormSetting.cs:516`). Mô hình "một PLC" đang nửa vời. — Hướng sửa: hoặc validate toàn bộ, hoặc chốt rõ 1 PLC ở tầng `Read`/`Save` và dọn row thừa.
+
+### MINOR
+
+- **[MINOR] SqlLite/SqlLiteConnect.cs:64-145** — `AddRows`, `UpadteRows` (typo), `DeleteRows` không có caller nào (dead code). Catch gọi `context.SaveChanges()` ngay sau `trans.Rollback()`: entity lỗi vẫn nằm trong ChangeTracker nên lần `SaveChanges` đó sẽ ném lại từ trong catch, và lỗi gốc bị nuốt thành `return false`. — Hướng sửa: xoá (không ai dùng) hoặc log bằng context mới.
+
+- **[MINOR] Services/AppSettingsService.cs:67** — nối tên cột thẳng vào SQL (`"UPDATE AppSettings SET " + column + " ..."`), vi phạm luật §8. Hiện `Save` là private và chỉ nhận literal nội bộ nên không khai thác được, nhưng nên whitelist tên cột.
+
+- **[MINOR] Services/ResultService.cs:36-56** — `AddRange` gán `model.ResultVersion` nhưng không ghi lại `Id`/`CreateDateTime` (khác `Add`), nên caller đọc lại model sẽ thấy `CreateDateTime = 0`.
+
+- **[MINOR] Services/Mc3EClient.cs:34-42** — `BeginConnect` + `AsyncWaitHandle.WaitOne(Timeout)` không dispose wait handle; khi timeout chỉ `_tcp.Close()` mà không gọi `EndConnect` (rò rỉ socket). — Hướng sửa: dùng `ConnectAsync` + `Task.Wait(timeout)`, hoặc dispose handle.
+
+- **[MINOR] frmMain.cs:491** — `AppSettingsService.Read()` (một query DB + mở connection) nằm trên đường ghi kết quả PLC, lặp lại mỗi lượt. Nên cache multiplier như Settings form đang làm.
+
+- **[MINOR] frmMain.cs:497-528** — nhiều mapping Write được ghi rời từng địa chỉ; lỗi giữa chừng để PLC ở trạng thái nửa cập nhật, không có rollback (bản chất PLC), và chỉ báo qua tooltip. — Hướng sửa: ghi theo block liên tiếp, hoặc nêu rõ trong tài liệu vận hành.
+
+- **[MINOR] UserControlls/VisionView.cs:196-206** — nếu `ResetTrigger` lỗi, `_plcTriggerLatched` vẫn `true` và bit còn ON thì không có lượt mới cho tới khi PLC tự tắt bit; thông báo chỉ ở tooltip.
+
+- **[MINOR] Chuỗi hiển thị chưa localize (vi phạm §8)** — `frmMain.cs:667` "Số dòng hiển thị", `:701` "Xuất lịch sử ra Excel", `:435` "Không lưu được bố cục", `:292` "Chưa cấu hình"; `Services/VisionRuntime.cs:28`, `:174`; `UserControlls/VisionView.cs:213`, `:218`; `Program.cs:24`; `FormSetting.cs` còn nhiều chuỗi tiếng Anh hardcoded cạnh các chuỗi đã `Localize`.
+
+- **[MINOR] Services/VisionRuntime.cs:59-67** — `Shutdown` không reset `_initialized`, `Status`, `ActivePath`, `LoadError`; `Flows.Clear()` không đợi lượt chạy đang dở. Hiện `Application.Restart()` tạo process mới nên chưa lộ, nhưng re-init trong process sẽ im lặng không làm gì.
+
+- **[MINOR] frmMain.cs:63-71** — chỉ chặn đóng app khi `CloseReason.UserClosing`; tắt máy/logoff (`WindowsShutDown`) đi thẳng vào `VisionRuntime.Shutdown()` khi một `SyncRun` có thể còn chạy → dispose Solution khi đang dùng.
+
+### NIT
+
+- **[NIT] Controls/ConfigSetting.cs:9** — class rỗng, không dùng.
+- **[NIT] UserControlls/RenderControl.cs, UserControlls/MainViewControl.cs** — namespace `DeepLearningDemoCs` không khớp project `VisionViewers` (tên còn sót từ demo).
+- **[NIT] frmMain.cs:807** — caption "Total / OK / NG" không dịch, trong khi các nhãn cạnh nó đã localize.
+
+## Kết luận
+
+Hai BLOCKER đều nằm ở biên hệ thống (bit PLC và ghi DB khi có tranh chấp) — đúng loại lỗi chỉ lộ trên máy thật, nên cần xác nhận trước khi sửa. Nhóm MAJOR chủ yếu là thiếu đường xử lý lỗi ở `async void` và thiếu index/hiệu năng trên đường đọc lịch sử.
+
+Đề xuất thứ tự: chốt B1 trên PLC thật → sửa B2 + M1 (đều liên quan dữ liệu/giờ) → M2..M4 (độ bền app) → M5..M7 và MINOR theo lô.
+# Review — Hoàn tất phần Claude còn dở trong review — vòng 0
+- Branch / commit: `ai/finish-claude-review` / `HEAD` trước triển khai
+- Verdict: CHANGES_REQUESTED
+- Đã kiểm: `.ai/task.md`, `.ai/review.md`, lịch sử branch và diff hiện tại so với `dev`; đọc `UserControlls/VisionView.cs:231-247`. Xác nhận Task 3 chưa có trong `dev` và phương thức vẫn gọi handler trực tiếp khi `!InvokeRequired`.
+- Chưa kiểm được: build và smoke test ứng dụng; môi trường hiện chỉ phát hiện `dotnet`, không có `msbuild`/Visual Studio Developer Command Prompt và không có cách chạy ứng dụng WinForms .NET Framework 4.7.2 từ shell này.
+
+## Findings
+- [MAJOR] UserControlls/VisionView.cs:235 — callback có thể chạy trên thread nền khi handle chưa tồn tại vì `InvokeRequired` trả `false` — `frmMain.WriteMappedResultsAsync` chạm UI/PLC state từ sai thread — kiểm tra `IsDisposed`/`Disposing`/`IsHandleCreated`, fault Task khi không thể marshal, và chỉ gọi trực tiếp khi đã xác định caller ở UI thread.
+
+## Kết luận
+Task 3 chưa đạt tiêu chí nghiệm thu và chưa được đưa vào `dev`. Cần sửa cục bộ phương thức callback, sau đó review lại cùng khả năng build hiện có.
