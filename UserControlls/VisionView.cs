@@ -232,6 +232,9 @@ namespace VisionViewers.UserControlls
         {
             var handler = ResultWriteRequested;
             if (handler == null) return System.Threading.Tasks.Task.FromResult<string>(null);
+            if (IsDisposed || Disposing || !IsHandleCreated)
+                return System.Threading.Tasks.Task.FromException<string>(new InvalidOperationException(
+                    "VisionView is unavailable for result writing."));
             if (!InvokeRequired) return handler(Info.Id, values);
             var completion = new System.Threading.Tasks.TaskCompletionSource<string>();
             try
