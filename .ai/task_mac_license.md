@@ -67,4 +67,5 @@
 - Release: `dotnet msbuild VisionViewers.Ver2.slnx /t:Build /p:Configuration=Release /v:m` — PASS, MSB3245 `System.Numerics.Vectors` warning.
 - Runtime sanity check: үүсгэсэн key 12 тэмдэгт; зөв Machine ID хүлээн авсан; өөр Machine ID болон буруу key татгалзсан.
 - `git diff --check` — PASS. Review: `.ai/review.md`, 12 тэмдэгтийн key өөрчлөлтийн review PASS.
-- Шинэчилсэн кодын commit task card-ыг дараагийн commit-д бүртгэнэ.
+- Кодын commit: `f437392` (`Shorten offline license keys to 12 characters`).
+

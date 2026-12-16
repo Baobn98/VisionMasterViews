@@ -1,5 +1,5 @@
 # Review — 12 тэмдэгт лицензийн key — vòng 1
-- Branch / commit: ai/mac-license / ажлын tree дээр, commit хийгдээгүй
+- Branch / commit: ai/mac-license / f437392
 - Verdict: PASS
 - Đã kiểm: 12 тэмдэгт key гаргалт; issuer-ээс үүссэн key verifier дээр зөв Machine ID-тай зөвшөөрөгдөх; өөр Machine ID болон өөрчилсөн key татгалзагдах; Debug build анхааруулгагүй; Release build амжилттай (MSB3245 System.Numerics.Vectors warning); `git diff --check`.
 - Chưa kiểm được: activation form UI, бодит DB дээр key хадгалах, програм ажиллаж байх үеийн UI smoke test.
@@ -263,3 +263,4 @@ Task 3 chưa đạt tiêu chí nghiệm thu và chưa được đưa vào `dev`.
 
 ## Kết luận
 Baseline xác nhận các điểm tích hợp chính còn thiếu. Tiến hành triển khai sau khi chủ dự án chốt UUID SMBIOS và quy tắc tái kích hoạt khi DB bị xóa.
+
