@@ -263,4 +263,3 @@ Task 3 chưa đạt tiêu chí nghiệm thu và chưa được đưa vào `dev`.
 
 ## Kết luận
 Baseline xác nhận các điểm tích hợp chính còn thiếu. Tiến hành triển khai sau khi chủ dự án chốt UUID SMBIOS và quy tắc tái kích hoạt khi DB bị xóa.
-

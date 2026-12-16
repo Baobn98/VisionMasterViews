@@ -68,4 +68,3 @@
 - Runtime sanity check: үүсгэсэн key 12 тэмдэгт; зөв Machine ID хүлээн авсан; өөр Machine ID болон буруу key татгалзсан.
 - `git diff --check` — PASS. Review: `.ai/review.md`, 12 тэмдэгтийн key өөрчлөлтийн review PASS.
 - Кодын commit: `f437392` (`Shorten offline license keys to 12 characters`).
-
