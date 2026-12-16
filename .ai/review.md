@@ -302,7 +302,7 @@ Nút copy dùng key đang hiển thị, không tính lại theo textbox Machine 
 Baseline thiếu toàn bộ khả năng trong task card. Tiến hành trên branch riêng; giữ nguyên diff sẵn có của AGENTS.md và VisionViewers.csproj.
 
 # Review — cấu hình gateway SIG300 — vòng 1
-- Branch / commit: ai/sig300-gateway / working tree (baseline aa91194)
+- Branch / commit: ai/sig300-gateway / 0d730e2 (baseline aa91194)
 - Verdict: PASS
 - Đã kiểm: migration tạo bảng singleton và thêm `MapPLCs.Sig300Tag` idempotent; config load/save đi qua SettingsEditorService transaction; REST/MQTT draft, validation, dirty snapshot; password textbox được che; field tag trong mapping grid; giữ nguyên multiplier và các cột mapping cũ; build Debug vào thư mục tạm thành công; `git diff --check`.
 - Chưa kiểm được: DB legacy/new chạy thực tế, Settings UI lưu/đóng/mở lại, runtime gateway/PLC; không kết nối thiết bị trong task.

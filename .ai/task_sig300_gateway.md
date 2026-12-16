@@ -37,4 +37,4 @@
 - Thay đổi: bảng cấu hình app-wide cho REST/MQTT; Settings draft/validation/save một transaction; `MapPLCs.Sig300Tag` cùng migration cũ/mới; field tag trên grid mapping. Multiplier giữ nguyên theo mapping hiện hữu.
 - Verify: `dotnet msbuild VisionViewers.Ver2.slnx /t:Build /p:Configuration=Debug /p:OutputPath=<temp> /v:m` — đạt, warning MSB3245 không resolve `System.Numerics.Vectors`; build mặc định trước đó compile nhưng copy output thất bại do EXE đang mở bởi Visual Studio/app. `git diff --check` đạt.
 - Chưa kiểm: migration trên DB cũ/mới thực tế, UI thao tác save/reload, runtime gateway hoặc PLC thật.
-- Commit: sẽ ghi nhận sau commit triển khai.
+- Commit: 0d730e2.
