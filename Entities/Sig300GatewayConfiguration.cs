@@ -1,4 +1,3 @@
-using System;
 namespace VisionViewers.Entities
 {
     public class Sig300GatewayConfiguration
@@ -19,6 +18,5 @@ namespace VisionViewers.Entities
         public int MqttKeepAliveSeconds { get; set; }
         public string MqttUsername { get; set; }
         public string MqttPassword { get; set; }
-        public DateTime UpdateDateTime { get; set; }
     }
 }
