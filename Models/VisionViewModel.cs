@@ -17,6 +17,7 @@ namespace VisionViewers.Models
         public bool IsLoad { get; set; }
         public int ResultVersion { get; set; }
         public string PLCTriggerAddress { get; set; }
+        public Enum.PlcAccessTypeEnum PLCTriggerAccessType { get; set; } = Enum.PlcAccessTypeEnum.ReadWrite;
         public long CreateDateTime { get; set; }
         public long UpdateDateTime { get; set; }
         public PLCModel PLC { get; set; }
@@ -25,7 +26,8 @@ namespace VisionViewers.Models
         public void CreateMappings(IMapperConfigurationExpression configuration)
         {
             configuration.CreateMap<Entities.VisionView, VisionViewModel>()
-                .ForMember(x => x.PLCTriggerAddress, o => o.Ignore());
+                .ForMember(x => x.PLCTriggerAddress, o => o.Ignore())
+                .ForMember(x => x.PLCTriggerAccessType, o => o.Ignore());
             configuration.CreateMap<VisionViewModel, Entities.VisionView>()
                 .ForMember(x => x.PLC, o => o.Ignore())
                 .ForMember(x => x.LightController, o => o.Ignore())

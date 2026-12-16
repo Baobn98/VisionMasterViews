@@ -52,10 +52,14 @@ namespace VisionViewers.Services
                 var models = Mappers.Map<IList<Entities.VisionView>, IList<VisionViewModel>>(entities);
                 var triggers = context.MapPLCs
                     .Where(x => x.IsTrigger && !x.IsDeleted && !x.VisionView.IsDeleted)
-                    .Select(x => new { x.VisionViewId, x.AddressRegister })
+                    .Select(x => new { x.VisionViewId, x.AddressRegister, x.AccessType })
                     .ToList();
                 foreach (var model in models)
-                    model.PLCTriggerAddress = triggers.FirstOrDefault(x => x.VisionViewId == model.Id)?.AddressRegister;
+                {
+                    var trigger = triggers.FirstOrDefault(x => x.VisionViewId == model.Id);
+                    model.PLCTriggerAddress = trigger?.AddressRegister;
+                    if (trigger != null) model.PLCTriggerAccessType = (Enum.PlcAccessTypeEnum)trigger.AccessType;
+                }
                 return models;
             }
         }

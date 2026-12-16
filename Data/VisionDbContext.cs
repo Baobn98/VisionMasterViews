@@ -161,7 +161,8 @@ namespace VisionViewers.Data
                         context.Database.ExecuteSqlCommand("ALTER TABLE MapPLCs ADD COLUMN IsTrigger INTEGER NOT NULL DEFAULT 0;");
                     context.Database.ExecuteSqlCommand("CREATE UNIQUE INDEX IF NOT EXISTS UX_MapPLCs_ActiveTrigger ON MapPLCs(VisionViewId) WHERE IsTrigger = 1 AND IsDeleted = 0;");
                     context.Database.ExecuteSqlCommand(
-                        "UPDATE MapPLCs SET AccessType = @access WHERE IsTrigger = 1 AND AccessType <> @access;",
+                        "UPDATE MapPLCs SET AccessType = @access WHERE IsTrigger = 1 AND AccessType NOT IN (@read, @access);",
+                        new SQLiteParameter("@read", (int)PlcAccessTypeEnum.Read),
                         new SQLiteParameter("@access", (int)PlcAccessTypeEnum.ReadWrite));
                     tx.Commit();
                 }
