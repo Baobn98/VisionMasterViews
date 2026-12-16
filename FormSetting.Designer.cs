@@ -745,7 +745,7 @@ namespace VisionViewers
             //
             this.visionViewResetTrigger.Anchor = System.Windows.Forms.AnchorStyles.Left;
             this.visionViewResetTrigger.AutoSize = true;
-            this.visionViewResetTrigger.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.visionViewResetTrigger.FlatStyle = System.Windows.Forms.FlatStyle.Standard;
             this.visionViewResetTrigger.ForeColor = System.Drawing.Color.WhiteSmoke;
             this.visionViewResetTrigger.Margin = new System.Windows.Forms.Padding(3, 21, 7, 0);
             this.visionViewResetTrigger.Name = "visionViewResetTrigger";
