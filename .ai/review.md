@@ -277,7 +277,7 @@ Baseline xác nhận các điểm tích hợp chính còn thiếu. Tiến hành 
 Thêm nút copy trong cùng form. Giữ nguyên thay đổi có sẵn của người dùng tại AGENTS.md và VisionViewers.csproj.
 
 # Review — Copy License button in GetLicense — vòng 1
-- Branch / commit: ai/mac-license / commit triển khai được ghi tại task card.
+- Branch / commit: ai/mac-license / 1d8a0b4.
 - Verdict: PASS
 - Đã kiểm: nút Copy License cạnh Get License; trạng thái ban đầu disabled; bật sau khi tạo key; xóa key và disable khi tạo lỗi; sao chép key nguyên bản và hiển thị trạng thái clipboard; Debug build solution thành công không warning; git diff --check đạt.
 - Chưa kiểm được: thao tác bấm nút và clipboard trong cửa sổ thực tế.

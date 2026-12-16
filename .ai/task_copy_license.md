@@ -11,7 +11,7 @@
 
 ## Kết quả
 - Trạng thái: IN_REVIEW; review cuối PASS.
-- Branch: ai/mac-license; baseline 13a0ae6.
+- Branch: ai/mac-license; baseline 13a0ae6; commit triển khai: `1d8a0b4` (`Add Copy License button to GetLicense`).
 - Thay đổi: GetLicense/MainForm.cs thêm Copy License và trạng thái key dùng để copy; .ai/review.md ghi baseline và review cuối.
 - Verify: `dotnet msbuild VisionViewers.Ver2.slnx /t:Build /p:Configuration=Debug /v:m` đạt không warning; `git diff --check` đạt.
 - Chưa kiểm: bấm nút và clipboard trên UI thực tế.
