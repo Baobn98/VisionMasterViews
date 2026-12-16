@@ -1,3 +1,30 @@
+# Review — Màu checkbox reset khi disabled — vòng 1
+- Branch / commit: ai/trigger-reset-checkbox / 8c4bf0c72f8d92019fe7a88584210f5a3551b51d
+- Verdict: PASS
+- Đã kiểm: tái hiện disabled chữ đen trước sửa; Standard renderer khôi phục glyph, Paint handler chỉ vẽ lại chữ disabled với ForeColor/BackColor hiện tại. Build Debug bằng MSBuild 18 vào output tạm đạt không warning/error. Harness với Application.EnableVisualStyles đạt 23 kiểm tra, gồm pixel chữ sáng khi disabled checked/unchecked, binding/Save/reload và fake poll. Đã xem ảnh disabled unchecked đúng trạng thái ảnh người dùng. git diff --check đạt.
+- Chưa kiểm được: cửa sổ app đang chạy của người dùng, PLC và SDK thật. UI verify dùng assembly mới và DB tạm.
+
+## Findings
+- Finding disabled chữ đen đã được xử lý. Không còn finding mở trong phạm vi sửa màu.
+
+## Kết luận
+Chữ giữ trắng cả khi checkbox bị vô hiệu hóa và khi cho phép chỉnh sửa. Giữ điều kiện Enabled theo VisionView đã chọn.
+Review màu trước đó chỉ kiểm ảnh enabled, chưa bao phủ disabled. Vòng này bổ sung cả hai trạng thái và kiểm pixel ảnh render.
+
+---
+# Review — Màu checkbox reset khi disabled — vòng 0
+- Branch / commit: ai/trigger-reset-checkbox / 9e093e7
+- Verdict: CHANGES_REQUESTED
+- Đã kiểm: tái hiện bằng DrawToBitmap trên assembly hiện có với Enabled=false, chữ và viền checkbox chuyển đen đúng ảnh người dùng; ShowVisionView vô hiệu hóa control khi chưa chọn view.
+- Chưa kiểm được: render sau sửa.
+
+## Findings
+- [MINOR] FormSetting.Appearance.cs:19 — checkbox disabled dùng màu chữ hệ thống tối dù ForeColor trắng — ảnh kiểm vòng trước chỉ bao phủ enabled — bổ sung vẽ chữ disabled và kiểm cả enabled/disabled.
+
+## Kết luận
+Giữ logic khóa chỉnh sửa khi chưa chọn VisionView, sửa hiển thị disabled trong task hiện tại.
+
+---
 # Review — Checkbox reset thanh ghi trigger, màu chữ — vòng 1
 - Branch / commit: ai/trigger-reset-checkbox / af79c49b5e1e5e9e55650058fb9293c4d6d93da7
 - Verdict: PASS

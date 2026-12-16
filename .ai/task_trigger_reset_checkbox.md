@@ -35,3 +35,9 @@
 - Verify: build Debug output tạm đạt, không warning/error; harness 21 kiểm tra đạt, gồm ForeColor/FlatStyle sau OnLoad và áp dụng theme; render DrawToBitmap và xem ảnh checkbox-white.png xác nhận chữ trắng rõ trên nền tối; git diff --check đạt.
 - Review cuối: PASS. Trạng thái IN_REVIEW.
 - Chưa kiểm: quan sát trong cửa sổ ứng dụng đang chạy của người dùng. Kiểm UI bằng assembly mới trên DB tạm.
+## Sửa màu disabled ngày 2026-12-16
+- Branch / commit source: ai/trigger-reset-checkbox / 8c4bf0c72f8d92019fe7a88584210f5a3551b51d.
+- Nguyên nhân đã tái hiện: Flat CheckBox disabled tự vẽ chữ đen dù ForeColor=WhiteSmoke. Lần kiểm trước mới chụp ảnh enabled.
+- Thay đổi: FormSetting.Designer.cs khôi phục Standard renderer; FormSetting.Appearance.cs đăng ký Paint handler để vẽ lại chữ disabled bằng ForeColor/BackColor. Giữ khóa chỉnh sửa theo selection.
+- Verify: build Debug output tạm đạt không warning/error, harness bật Windows visual styles đạt 23 kiểm tra gồm pixel chữ trắng disabled checked/unchecked, đã xem ảnh disabled unchecked; git diff --check đạt. Review PASS, trạng thái IN_REVIEW.
+- Chưa kiểm: cửa sổ app người dùng đang chạy, PLC/SDK thật. Dùng DB tạm và assembly mới để kiểm UI.
