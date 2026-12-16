@@ -1,0 +1,11 @@
+### Task: Ẩn hiện từng VisionView
+- Trạng thái: IN_PROGRESS
+- Mục tiêu: Thêm nút để ẩn hoặc hiện riêng từng VisionView trên lưới camera.
+- Bối cảnh / lý do: Khi cần tập trung theo dõi, người dùng muốn tạm bỏ một số view khỏi lưới mà không xoá cấu hình hay dừng luồng xử lý.
+- Nhánh gốc để so sánh: ai/sig300-gateway tại commit 3edb9562fe733b7d511b9861fe8df04b3519dbc8.
+- Trong phạm vi: Nút ẩn/hiện trên mỗi thẻ VisionView; cập nhật lưới và số view còn hiển thị; cung cấp thao tác để hiện lại các view đang ẩn; đồng bộ trạng thái khi reload danh sách và chế độ phóng to; chuỗi UI qua Localize(en, vi, ko), icon qua StudioIcons với PNG resource tương ứng.
+- Ngoài phạm vi: Lưu trạng thái ẩn qua lần khởi động, sửa DB/settings, tắt trigger PLC, thay đổi VisionRuntime.
+- Tiêu chí nghiệm thu: Có thể ẩn từng thẻ, hiện lại view đã ẩn, lưới tự sắp lại; ẩn không xóa cấu hình và không ngăn runtime/PLC trigger; thao tác không làm hỏng chế độ focus.
+- Ràng buộc: Tuân thủ AGENTS.md; C# 7.3/.NET Framework 4.7.2; không thêm dependency; giữ nguyên thay đổi có sẵn ngoài task.
+- Verify: Build Debug theo AGENTS.md hoặc build tương đương trong môi trường khả dụng; kiểm tra diff và luồng layout/focus/reload tĩnh.
+- Ưu tiên: Chưa chốt.

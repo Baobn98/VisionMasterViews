@@ -313,3 +313,16 @@ Baseline thiếu toàn bộ khả năng trong task card. Tiến hành trên bran
 
 ## Kết luận
 Build thành công trên output tạm; warning MSB3245 về `System.Numerics.Vectors` tồn tại và chưa xác nhận baseline. Không còn BLOCKER/MAJOR mở trong review tĩnh; migration/UI chưa được chạy trên DB thực.
+
+# Review — Ẩn hiện từng VisionView — vòng 0
+- Branch / commit: ai/visionview-visibility / 3edb9562fe733b7d511b9861fe8df04b3519dbc8 (baseline ai/sig300-gateway)
+- Verdict: CHANGES_REQUESTED
+- Đã kiểm: trạng thái worktree sạch tại baseline; `git diff --ignore-all-space --stat`; `frmMain.ReloadVisionViews`, `LayoutVisionViews`, focus mode, wiring sự kiện, `VisionView` toolbar, StudioIcons và tài nguyên icon. Mỗi view được lưu trong `_views`; focus hiện chỉ đưa một view lên lưới, reload đồng bộ danh sách cấu hình.
+- Chưa kiểm được: chưa có nút ẩn/hiện theo từng view; chưa build hoặc chạy giao diện.
+
+## Findings
+- [MAJOR] frmMain.cs:610 — layout hiện đưa mọi VisionView vào lưới và không có trạng thái ẩn riêng — không thể ẩn view theo yêu cầu — thêm trạng thái UI theo ID, nút trên từng thẻ và cách truy cập để hiện lại.
+- [MAJOR] UserControlls/VisionView.cs:267 — nút hiện tại chỉ yêu cầu phóng to/thu nhỏ — không có thao tác ẩn riêng từng view — thêm sự kiện và nút ẩn/hiện có accessible name/localized tooltip.
+
+## Kết luận
+Baseline chưa có khả năng ẩn từng VisionView. Triển khai trạng thái hiển thị chỉ ở UI, bảo toàn view control và luồng xử lý; đảm bảo có đường hiện lại và tương tác đúng với focus/reload.
