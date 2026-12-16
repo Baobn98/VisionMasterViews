@@ -1,9 +1,37 @@
-# Merge — Checkbox reset thanh ghi trigger — 2026-12-16
+# Review — 12 тэмдэгт лицензийн key — vòng 1
+- Branch / commit: ai/mac-license / f437392
+- Verdict: PASS
+- Đã kiểm: 12 тэмдэгт key гаргалт; issuer-ээс үүссэн key verifier дээр зөв Machine ID-тай зөвшөөрөгдөх; өөр Machine ID болон өөрчилсөн key татгалзагдах; Debug build анхааруулгагүй; Release build амжилттай (MSB3245 System.Numerics.Vectors warning); `git diff --check`.
+- Chưa kiểm được: activation form UI, бодит DB дээр key хадгалах, програм ажиллаж байх үеийн UI smoke test.
+
+## Findings
+- BLOCKER/MAJOR олдоогүй. 12 тэмдэгтийн key нь 60 бит entropy-тэй; shared secret хоёр executable-д агуулагдах тул binary analysis хийж чаддаг хүн гаргаж авч болно.
+- Өмнөх RSA key формат v1 нь шинэ v2 verifier-д хүчинтэй биш; лиценз эзэмшигчид шинэ GetLicense-р key үүсгэх шаардлагатай.
+
+## Kết luận
+Issuer болон verifier ижил HMAC-SHA256 payload, Crockford Base32 кодлол ашиглаж байгааг шалгав. Хэрэглэгчийн хүссэнээр key яг 12 тэмдэгт байна.
+
+---# Merge — Checkbox reset thanh ghi trigger — 2026-12-16
 - Verdict: PASS, trạng thái task MERGED.
 - Người dùng đã yêu cầu tạo pull request và merge trong chat.
 - Pull request #5 vào dev đã đóng với merged=true trên GitHub.
 - Merge commit: 8262f907a652522eaa1b0fe31222fa5432cc432c; head đã review d7a09b03d0cb8c756bf606287afc3d4ca5cdb590.
 - Kiểm trước merge: clean/mergeable, 0 CI check runs và 0 commit statuses. Build cùng 23 verify của task đạt, giới hạn SDK/PLC và cửa sổ app thật được giữ trong review bên dưới.
+
+---
+# Review — Kích hoạt theo Machine ID và GetLicense — vòng 1
+- Branch / commit: ai/mac-license / baf359d
+- Verdict: PASS
+- Đã kiểm: baseline và diff triển khai; khởi động DB → form chính → kiểm UUID/license → modal activation → khởi động VisionRuntime/PLC; đóng app nếu thoát activation hoặc lỗi Machine ID; lưu key bằng parameterized AppSettings API; migration thêm LicenseKey cho DB mới/cũ idempotent; RSA/SHA-256 keypair phát hành/xác minh (chữ ký đúng được nhận, dữ liệu khác bị từ chối); solution/project XML; build Debug thành công không warning; build Release thành công với warning MSB3245 về tham chiếu System.Numerics.Vectors; chưa xác nhận warning này có ở baseline hay không; build lại Debug thành công; `git diff --check` đạt. Build tạo output trong các thư mục bin/obj bị ignore.
+- Chưa kiểm được: UI chạy thật, migration trên bản sao DB legacy, luồng kích hoạt end-to-end qua hai form, PLC/SDK VisionMaster và smoke test trigger/lịch sử/export Excel. UUID SMBIOS đã đọc được trên máy dev. Release warning cần so với baseline; tham chiếu package không được resolve trong môi trường.
+
+## Findings
+- Các finding baseline về activation bootstrap, lưu license/migration, Machine ID trong Settings và app cấp key đã được xử lý. Không còn BLOCKER/MAJOR mở trong diff đã review.
+- [MINOR] GetLicense/LicenseKeyIssuer.cs:1 — private signing key được nhúng trực tiếp trong executable GetLicense — nhân viên có bản sao app có thể trích khóa và tự phát key — chỉ phân phối GetLicense cho người vận hành nội bộ đáng tin cậy; nếu cần ranh giới bảo vệ mạnh hơn, chuyển khóa sang máy cấp phép/Windows protected key store trong task riêng.
+
+## Kết luận
+Build Debug và sanity check chữ ký đạt. Luồng license dùng key offline vĩnh viễn theo SMBIOS UUID, lưu trong AppSettings và tái yêu cầu khi DB bị xóa.
+Không có blocker code mở; interactive UI, DB legacy thực, thiết bị đích và PLC cần smoke test tại môi trường vận hành.
 
 ---
 # Review — Màu checkbox reset khi disabled — vòng 1
@@ -219,3 +247,43 @@ Hai BLOCKER đều nằm ở biên hệ thống (bit PLC và ghi DB khi có tran
 
 ## Kết luận
 Task 3 chưa đạt tiêu chí nghiệm thu và chưa được đưa vào `dev`. Cần sửa cục bộ phương thức callback, sau đó review lại cùng khả năng build hiện có.
+
+---
+# Review — Kích hoạt theo Machine ID và GetLicense — vòng 0
+- Branch / commit: dev / a0d4aa13815663830da99204515b454eed43fbf2
+- Verdict: CHANGES_REQUESTED
+- Đã kiểm: trạng thái working tree và `git diff --ignore-all-space --stat`; Program.Main và thứ tự khởi động; `frmMain` Load, PLC timer và Settings; `FormSetting` General settings; `AppSettingsService`; `VisionDbContext.InitializeDatabase`; solution/project C# 7.3/.NET Framework 4.7.2. Giữ nguyên thay đổi có sẵn của người dùng trong AGENTS.md.
+- Chưa kiểm được: chưa có implementation để build hoặc chạy. Chưa kiểm WMI UUID trên các thiết bị đích.
+
+## Findings
+- [MAJOR] Program.cs:25 — VisionRuntime khởi tạo trước khi frmMain xuất hiện — không thể hiện form kích hoạt modal trên màn hình chính trước khi chạy runtime — chuyển khởi tạo runtime sang sau khi xác thực license ở luồng mở main.
+- [MAJOR] Services/AppSettingsService.cs:18 — AppSettings không đọc/lưu license — key không thể được xác minh và lưu giữa các lần mở — thêm cột LicenseKey, API đọc/lưu và migration DB cũ idempotent.
+- [MAJOR] FormSetting.cs:18 — Settings chưa hiển thị định danh máy — người vận hành không có Machine ID để đưa vào GetLicense — bổ sung Machine ID readonly và thao tác sao chép.
+- [MAJOR] VisionViewers.Ver2.slnx:1 — solution chỉ có app chính — chưa có app nội bộ cấp license — thêm project WinForms GetLicense và tích hợp tạo/chép key ký số.
+
+## Kết luận
+Baseline xác nhận các điểm tích hợp chính còn thiếu. Tiến hành triển khai sau khi chủ dự án chốt UUID SMBIOS và quy tắc tái kích hoạt khi DB bị xóa.
+
+# Review — Copy License button in GetLicense — vòng 0
+- Branch / commit: ai/mac-license / 13a0ae6
+- Verdict: CHANGES_REQUESTED
+- Đã kiểm: trạng thái repo, diff bỏ whitespace và GetLicense/MainForm.cs; có tự động copy khi tạo key nhưng chưa có nút copy riêng.
+- Chưa kiểm được: UI sau sửa, build sau sửa.
+
+## Findings
+- [MINOR] GetLicense/MainForm.cs:73 — thiếu nút copy riêng — chưa đáp ứng yêu cầu sao chép lại key — thêm nút Copy License, chỉ bật khi đã có key hợp lệ.
+
+## Kết luận
+Thêm nút copy trong cùng form. Giữ nguyên thay đổi có sẵn của người dùng tại AGENTS.md và VisionViewers.csproj.
+
+# Review — Copy License button in GetLicense — vòng 1
+- Branch / commit: ai/mac-license / 1d8a0b4.
+- Verdict: PASS
+- Đã kiểm: nút Copy License cạnh Get License; trạng thái ban đầu disabled; bật sau khi tạo key; xóa key và disable khi tạo lỗi; sao chép key nguyên bản và hiển thị trạng thái clipboard; Debug build solution thành công không warning; git diff --check đạt.
+- Chưa kiểm được: thao tác bấm nút và clipboard trong cửa sổ thực tế.
+
+## Findings
+- Không còn finding mở trong phạm vi thay đổi.
+
+## Kết luận
+Nút copy dùng key đang hiển thị, không tính lại theo textbox Machine ID. Có thể thử lại khi clipboard lỗi; chưa kiểm UI tương tác thực tế.

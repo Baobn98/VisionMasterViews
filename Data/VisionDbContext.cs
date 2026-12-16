@@ -84,7 +84,8 @@ namespace VisionViewers.Data
                     Language INTEGER NOT NULL DEFAULT {defaultLanguage},
                     TriggerReadIntervalMs INTEGER NOT NULL DEFAULT 100,
                     ConnectReadIntervalMs INTEGER NOT NULL DEFAULT 10000,
-                    PlcResultMultiplier NUMERIC NOT NULL DEFAULT 100
+                    PlcResultMultiplier NUMERIC NOT NULL DEFAULT 100,
+                    LicenseKey TEXT NOT NULL DEFAULT ''
                 );");
                 using (var tx = context.Database.BeginTransaction())
                 {
@@ -97,6 +98,8 @@ namespace VisionViewers.Data
                         context.Database.ExecuteSqlCommand("ALTER TABLE AppSettings ADD COLUMN ConnectReadIntervalMs INTEGER NOT NULL DEFAULT 10000;");
                     if (!columns.Contains("PlcResultMultiplier", StringComparer.OrdinalIgnoreCase))
                         context.Database.ExecuteSqlCommand("ALTER TABLE AppSettings ADD COLUMN PlcResultMultiplier NUMERIC NOT NULL DEFAULT 100;");
+                    if (!columns.Contains("LicenseKey", StringComparer.OrdinalIgnoreCase))
+                        context.Database.ExecuteSqlCommand("ALTER TABLE AppSettings ADD COLUMN LicenseKey TEXT NOT NULL DEFAULT '';");
                     tx.Commit();
                 }
                 context.Database.ExecuteSqlCommand("INSERT OR IGNORE INTO AppSettings (Id) VALUES (1);");

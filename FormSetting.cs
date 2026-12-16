@@ -35,6 +35,25 @@ namespace VisionViewers
                 Dock = DockStyle.Fill, Padding = new Padding(16), AutoScroll = true,
                 FlowDirection = FlowDirection.TopDown, WrapContents = false
             };
+            var machineIdLabel = new Label { AutoSize = true, Margin = new Padding(3, 3, 3, 3) };
+            var machineIdText = new TextBox
+            {
+                Name = "machineId",
+                ReadOnly = true,
+                Width = 620,
+                TabStop = false,
+                BackColor = fieldBackground,
+                ForeColor = page.ForeColor
+            };
+            var copyMachineId = new Button { AutoSize = true, MinimumSize = new Size(130, 31), Padding = new Padding(8, 0, 8, 0) };
+            StudioTheme.Button(copyMachineId);
+            try { machineIdText.Text = LicenseService.GetMachineId(); }
+            catch (Exception ex)
+            {
+                machineIdText.Text = "Unavailable";
+                machineIdText.ForeColor = VisionViewers.StudioTheme.Danger;
+                machineIdText.AccessibleDescription = ex.Message;
+            }
             var solutionLabel = new Label { AutoSize = true };
             var path = new TextBox
             {
@@ -79,7 +98,7 @@ namespace VisionViewers
             };
             var intervalStatus = new Label { AutoSize = true, ForeColor = runtime.ForeColor };
             var logHistoryButton = new Button { AutoSize = true, MinimumSize = new Size(150, 31), Padding = new Padding(8, 0, 8, 0) };
-            layout.Controls.AddRange(new Control[] { solutionLabel, path, browse, runtime, languageLabel, languagePicker, languageStatus,
+            layout.Controls.AddRange(new Control[] { machineIdLabel, machineIdText, copyMachineId, solutionLabel, path, browse, runtime, languageLabel, languagePicker, languageStatus,
                 triggerIntervalLabel, triggerInterval, connectIntervalLabel, connectInterval, intervalStatus, logHistoryButton });
             InitializePlcMultiplierControls(layout);
             plcMultiplierEditor.Value = prefs.PlcResultMultiplier;
@@ -95,6 +114,9 @@ namespace VisionViewers
             void RefreshText()
             {
                 page.Text = Localize("General settings", "Cài đặt chung", "일반 설정");
+                machineIdLabel.Text = "Machine ID";
+                machineIdText.AccessibleName = machineIdLabel.Text;
+                copyMachineId.Text = Localize("Copy Machine ID", "Sao chép Machine ID", "Machine ID 복사");
                 visionViewResetTrigger.Text = Localize("Reset register", "Reset thanh ghi", "레지스터 리셋");
                 logHistoryButton.Text = Localize("View system logs", "Xem log hệ thống", "시스템 로그 보기");
                 solutionLabel.Text = Localize("Shared Solution for all VisionViews", "Solution dùng chung cho tất cả VisionView", "모든 VisionView에서 공유하는 솔루션");
@@ -125,6 +147,12 @@ namespace VisionViewers
             }
 
             RefreshText();
+            copyMachineId.Click += (_, __) =>
+            {
+                if (string.IsNullOrWhiteSpace(machineIdText.Text) || machineIdText.Text == "Unavailable") return;
+                try { Clipboard.SetText(machineIdText.Text); }
+                catch (Exception ex) { ReportFailure("Could not copy the Machine ID.", ex); }
+            };
             logHistoryButton.Click += (_, __) =>
             {
                 using (var form = new LogHistoryForm(language)) form.ShowDialog(this);
