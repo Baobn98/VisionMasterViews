@@ -23,7 +23,6 @@ namespace VisionViewers
             try
             {
                 SqlLiteConnect.Initialize();
-                VisionRuntime.Initialize(AppSettingsService.Read().SolutionPath);
             }
             catch (Exception ex)
             {

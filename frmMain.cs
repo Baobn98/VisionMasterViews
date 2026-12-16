@@ -49,13 +49,29 @@ namespace VisionViewers
             if (System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) return;
             _timerPlc.Tick += async (sender, e) => await PlcTimerTickAsync();
             resultsFilterComboBox.SelectedIndex = 0;
-            Load += async (sender, e) =>
+            Shown += async (sender, e) =>
             {
                 try
                 {
                     var prefs = AppSettingsService.Read();
                     _language = prefs.Language;
                     ApplyMainLanguage();
+                    var machineId = LicenseService.GetMachineId();
+                    if (!LicenseService.IsLicensed(prefs.LicenseKey, machineId))
+                    {
+                        using (var activation = new LicenseActivationForm(machineId))
+                        {
+                            if (activation.ShowDialog(this) != DialogResult.OK ||
+                                !LicenseService.IsLicensed(AppSettingsService.Read().LicenseKey, machineId))
+                            {
+                                Close();
+                                return;
+                            }
+                        }
+                        prefs = AppSettingsService.Read();
+                    }
+
+                    VisionRuntime.Initialize(prefs.SolutionPath);
                     SetRightPanel(!prefs.IsHiddenRightPanel);
                     SetFooter(!prefs.IsHiddenFooter);
                     ReloadVisionViews();
@@ -71,6 +87,7 @@ namespace VisionViewers
                             "Khởi động chưa hoàn tất. Kiểm tra Cài đặt rồi khởi động lại ứng dụng.",
                             "시작이 완료되지 않았습니다. 설정을 확인한 후 앱을 다시 시작하세요.") + "\r\n\r\n" + ex.Message,
                         "VisionViewers", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    Close();
                 }
             };
             _toggleFooter.FlatAppearance.BorderColor = VisionViewers.StudioTheme.Border;

@@ -14,6 +14,7 @@ namespace VisionViewers.Services
         public int TriggerReadIntervalMs { get; private set; }
         public int ConnectReadIntervalMs { get; private set; }
         public decimal PlcResultMultiplier { get; private set; }
+        public string LicenseKey { get; private set; }
 
         public static AppSettingsService Read()
         {
@@ -27,7 +28,8 @@ namespace VisionViewers.Services
                 Language = System.Enum.IsDefined(typeof(LanguageType), language) ? language : LanguageType.English,
                 TriggerReadIntervalMs = Convert.ToInt32(row["TriggerReadIntervalMs"]),
                 ConnectReadIntervalMs = Convert.ToInt32(row["ConnectReadIntervalMs"]),
-                PlcResultMultiplier = Convert.ToDecimal(row["PlcResultMultiplier"], System.Globalization.CultureInfo.InvariantCulture)
+                PlcResultMultiplier = Convert.ToDecimal(row["PlcResultMultiplier"], System.Globalization.CultureInfo.InvariantCulture),
+                LicenseKey = Convert.ToString(row["LicenseKey"])
             };
         }
 
@@ -48,6 +50,7 @@ namespace VisionViewers.Services
         public static void SaveConnectReadInterval(int milliseconds) => SaveInterval("ConnectReadIntervalMs", milliseconds);
 
         public static void SavePlcResultMultiplier(decimal value) => Save("PlcResultMultiplier", value);
+        internal static void SaveLicenseKey(string key) => Save("LicenseKey", key);
 
         private static void SaveInterval(string column, int milliseconds)
         {

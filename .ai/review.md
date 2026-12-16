@@ -6,6 +6,21 @@
 - Kiểm trước merge: clean/mergeable, 0 CI check runs và 0 commit statuses. Build cùng 23 verify của task đạt, giới hạn SDK/PLC và cửa sổ app thật được giữ trong review bên dưới.
 
 ---
+# Review — Kích hoạt theo Machine ID và GetLicense — vòng 1
+- Branch / commit: ai/mac-license / chưa commit
+- Verdict: PASS
+- Đã kiểm: baseline và diff triển khai; khởi động DB → form chính → kiểm UUID/license → modal activation → khởi động VisionRuntime/PLC; đóng app nếu thoát activation hoặc lỗi Machine ID; lưu key bằng parameterized AppSettings API; migration thêm LicenseKey cho DB mới/cũ idempotent; RSA/SHA-256 keypair phát hành/xác minh (chữ ký đúng được nhận, dữ liệu khác bị từ chối); solution/project XML; build Debug thành công không warning; build Release thành công với một warning MSB3245 có sẵn về tham chiếu System.Numerics.Vectors; build lại Debug thành công; `git diff --check` đạt. Build tạo output trong các thư mục bin/obj bị ignore.
+- Chưa kiểm được: UI chạy thật, WMI UUID trên các máy triển khai, migration trên bản sao DB legacy, luồng kích hoạt end-to-end qua hai form, PLC/SDK VisionMaster và smoke test trigger/lịch sử/export Excel. Release warning cần so với baseline; có vẻ tham chiếu package không được resolve trong môi trường.
+
+## Findings
+- Các finding baseline về activation bootstrap, lưu license/migration, Machine ID trong Settings và app cấp key đã được xử lý. Không còn BLOCKER/MAJOR mở trong diff đã review.
+- [MINOR] GetLicense/LicenseKeyIssuer.cs:1 — private signing key được nhúng trực tiếp trong executable GetLicense — nhân viên có bản sao app có thể trích khóa và tự phát key — chỉ phân phối GetLicense cho người vận hành nội bộ đáng tin cậy; nếu cần ranh giới bảo vệ mạnh hơn, chuyển khóa sang máy cấp phép/Windows protected key store trong task riêng.
+
+## Kết luận
+Build Debug và sanity check chữ ký đạt. Luồng license dùng key offline vĩnh viễn theo SMBIOS UUID, lưu trong AppSettings và tái yêu cầu khi DB bị xóa.
+Không có blocker code mở; interactive UI, DB legacy thực, thiết bị đích và PLC cần smoke test tại môi trường vận hành.
+
+---
 # Review — Màu checkbox reset khi disabled — vòng 1
 - Branch / commit: ai/trigger-reset-checkbox / 8c4bf0c72f8d92019fe7a88584210f5a3551b51d
 - Verdict: PASS
@@ -219,3 +234,19 @@ Hai BLOCKER đều nằm ở biên hệ thống (bit PLC và ghi DB khi có tran
 
 ## Kết luận
 Task 3 chưa đạt tiêu chí nghiệm thu và chưa được đưa vào `dev`. Cần sửa cục bộ phương thức callback, sau đó review lại cùng khả năng build hiện có.
+
+---
+# Review — Kích hoạt theo Machine ID và GetLicense — vòng 0
+- Branch / commit: dev / a0d4aa13815663830da99204515b454eed43fbf2
+- Verdict: CHANGES_REQUESTED
+- Đã kiểm: trạng thái working tree và `git diff --ignore-all-space --stat`; Program.Main và thứ tự khởi động; `frmMain` Load, PLC timer và Settings; `FormSetting` General settings; `AppSettingsService`; `VisionDbContext.InitializeDatabase`; solution/project C# 7.3/.NET Framework 4.7.2. Giữ nguyên thay đổi có sẵn của người dùng trong AGENTS.md.
+- Chưa kiểm được: chưa có implementation để build hoặc chạy. Chưa kiểm WMI UUID trên các thiết bị đích.
+
+## Findings
+- [MAJOR] Program.cs:25 — VisionRuntime khởi tạo trước khi frmMain xuất hiện — không thể hiện form kích hoạt modal trên màn hình chính trước khi chạy runtime — chuyển khởi tạo runtime sang sau khi xác thực license ở luồng mở main.
+- [MAJOR] Services/AppSettingsService.cs:18 — AppSettings không đọc/lưu license — key không thể được xác minh và lưu giữa các lần mở — thêm cột LicenseKey, API đọc/lưu và migration DB cũ idempotent.
+- [MAJOR] FormSetting.cs:18 — Settings chưa hiển thị định danh máy — người vận hành không có Machine ID để đưa vào GetLicense — bổ sung Machine ID readonly và thao tác sao chép.
+- [MAJOR] VisionViewers.Ver2.slnx:1 — solution chỉ có app chính — chưa có app nội bộ cấp license — thêm project WinForms GetLicense và tích hợp tạo/chép key ký số.
+
+## Kết luận
+Baseline xác nhận các điểm tích hợp chính còn thiếu. Tiến hành triển khai sau khi chủ dự án chốt UUID SMBIOS và quy tắc tái kích hoạt khi DB bị xóa.
