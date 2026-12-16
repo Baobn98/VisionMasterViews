@@ -1,4 +1,17 @@
-# Merge — Checkbox reset thanh ghi trigger — 2026-12-16
+# Review — 12 тэмдэгт лицензийн key — vòng 1
+- Branch / commit: ai/mac-license / ажлын tree дээр, commit хийгдээгүй
+- Verdict: PASS
+- Đã kiểm: 12 тэмдэгт key гаргалт; issuer-ээс үүссэн key verifier дээр зөв Machine ID-тай зөвшөөрөгдөх; өөр Machine ID болон өөрчилсөн key татгалзагдах; Debug build анхааруулгагүй; Release build амжилттай (MSB3245 System.Numerics.Vectors warning); `git diff --check`.
+- Chưa kiểm được: activation form UI, бодит DB дээр key хадгалах, програм ажиллаж байх үеийн UI smoke test.
+
+## Findings
+- BLOCKER/MAJOR олдоогүй. 12 тэмдэгтийн key нь 60 бит entropy-тэй; shared secret хоёр executable-д агуулагдах тул binary analysis хийж чаддаг хүн гаргаж авч болно.
+- Өмнөх RSA key формат v1 нь шинэ v2 verifier-д хүчинтэй биш; лиценз эзэмшигчид шинэ GetLicense-р key үүсгэх шаардлагатай.
+
+## Kết luận
+Issuer болон verifier ижил HMAC-SHA256 payload, Crockford Base32 кодлол ашиглаж байгааг шалгав. Хэрэглэгчийн хүссэнээр key яг 12 тэмдэгт байна.
+
+---# Merge — Checkbox reset thanh ghi trigger — 2026-12-16
 - Verdict: PASS, trạng thái task MERGED.
 - Người dùng đã yêu cầu tạo pull request và merge trong chat.
 - Pull request #5 vào dev đã đóng với merged=true trên GitHub.

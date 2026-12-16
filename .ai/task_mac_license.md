@@ -53,3 +53,18 @@
 - Machine ID thực tế đọc được trên máy dev qua WMI: `7D17EABF-A3AA-4348-9D8A-EC10FE56C8E4`.
 - Chưa kiểm: interactive UI, migration trên DB legacy thực, activation UI end-to-end, PLC/SDK và trigger/lịch sử/export Excel.
 - Finding MINOR: private signing key nằm trong executable GetLicense; giới hạn phân phối app này cho người cấp phép nội bộ. Review cuối PASS, không còn BLOCKER/MAJOR.
+
+## Нэмэлт шаардлага — 12 тэмдэгт key
+
+- Хэрэглэгч key-г 12 тэмдэгт орчим болгох хүсэлт өгсөн. Шинэ формат яг 12 Crockford Base32 тэмдэгт (60 бит), Machine ID-д HMAC-SHA256.
+- 12 тэмдэгтэд шилжсэнээр өмнөх RSA Base64 key хүчинтэй биш болно; шинэ GetLicense-ээр дахин key үүсгэж оруулна.
+- Shared secret app болон GetLicense хоёрт хоёуланд нь байна. Энэ нь хялбар хуулалтыг тогтоох зорилготой; анализ хийсэн хэрэглэгч secret-ийг гаргаж авч болно.
+- Verify: зөв машин/буруу машин, буруу key, урт ба тэмдэгтийн шалгалт; Debug/Release build.
+
+### Нэмэлт өөрчлөлтийн verify
+
+- Debug: `dotnet msbuild VisionViewers.Ver2.slnx /t:Build /p:Configuration=Debug /v:m` — PASS, warning алга.
+- Release: `dotnet msbuild VisionViewers.Ver2.slnx /t:Build /p:Configuration=Release /v:m` — PASS, MSB3245 `System.Numerics.Vectors` warning.
+- Runtime sanity check: үүсгэсэн key 12 тэмдэгт; зөв Machine ID хүлээн авсан; өөр Machine ID болон буруу key татгалзсан.
+- `git diff --check` — PASS. Review: `.ai/review.md`, 12 тэмдэгтийн key өөрчлөлтийн review PASS.
+- Шинэчилсэн кодын commit task card-ыг дараагийн commit-д бүртгэнэ.

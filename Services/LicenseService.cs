@@ -9,8 +9,9 @@ namespace VisionViewers.Services
 {
     internal static class LicenseService
     {
-        private const string PublicKeyXml = @"<RSAKeyValue><Modulus>xqWLrZqO7iRTRT4YCKRVAwQW91QBqnhagwDlDfgMCfySHl14AU2AhS+drjqQi9ITC89e2PQUfTfZn0Ep65K+dpAl/ybGgpkYVrgNsL1boKRKwIUdUbiW4di9ssh0yaRlBJhFU849jX0m2rdp757AD6rZapr2BS+LJk7mboUwp9ae0yDBDbBPF9JZWyMT0HUL7jw/w260opd7dlPrY8bZCQ/3AoeUqigpSE8Q4bI4U5CcyAwr3qFCzUlyX3LxduLYyBElv9MgOR2O6xGwBflm5ohWBEkpCL9/VlhqDJZKCmKO+MJU6wfMj1aGIMFPTyue/hcZMX2tWx+7aFnL+eyaSQ==</Modulus><Exponent>AQAB</Exponent></RSAKeyValue>";
-        private const string PayloadPrefix = "VisionViewers|offline-license|v1|";
+        private const string SharedSecret = "VisionViewers-Internal-License-Key-Secret-2026";
+        private const string PayloadPrefix = "VisionViewers|offline-license|v2|";
+        private const string Alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
         private static readonly Guid InvalidUuid = new Guid("FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF");
 
         internal static string GetMachineId()
@@ -51,30 +52,48 @@ namespace VisionViewers.Services
             try
             {
                 var normalizedId = NormalizeMachineId(machineId);
-                var signature = Convert.FromBase64String(RemoveWhitespace(key));
-                using (var rsa = new RSACryptoServiceProvider())
-                {
-                    rsa.PersistKeyInCsp = false;
-                    rsa.FromXmlString(PublicKeyXml);
-                    return rsa.VerifyData(Encoding.UTF8.GetBytes(PayloadPrefix + normalizedId),
-                        CryptoConfig.MapNameToOID("SHA256"), signature);
-                }
+                var normalizedKey = NormalizeKey(key);
+                if (normalizedKey.Length != 12) return false;
+
+                var payload = Encoding.UTF8.GetBytes(PayloadPrefix + normalizedId);
+                byte[] digest;
+                using (var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(SharedSecret)))
+                    digest = hmac.ComputeHash(payload);
+
+                var expected = EncodeKey(digest);
+                var difference = 0;
+                for (var i = 0; i < expected.Length; i++)
+                    difference |= expected[i] ^ normalizedKey[i];
+                return difference == 0;
             }
-            catch (Exception ex) when (ex is ArgumentException || ex is FormatException || ex is CryptographicException || ex is InvalidOperationException)
+            catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
             {
                 return false;
             }
         }
-
         internal static bool Activate(string key, string machineId)
         {
-            var normalizedKey = RemoveWhitespace(key);
+            var normalizedKey = NormalizeKey(key);
             if (!IsLicensed(normalizedKey, machineId)) return false;
             AppSettingsService.SaveLicenseKey(normalizedKey);
             return true;
         }
 
-        private static string RemoveWhitespace(string value) =>
-            new string((value ?? string.Empty).Where(character => !char.IsWhiteSpace(character)).ToArray());
+        private static string NormalizeKey(string value) =>
+            new string((value ?? string.Empty).Where(character => !char.IsWhiteSpace(character) && character != '-').ToArray()).ToUpperInvariant();
+
+        private static string EncodeKey(byte[] digest)
+        {
+            var result = new StringBuilder(12);
+            for (var group = 0; group < 12; group++)
+            {
+                var bit = group * 5;
+                var byteIndex = bit / 8;
+                var shift = bit % 8;
+                var value = (digest[byteIndex] << 8) | digest[byteIndex + 1];
+                result.Append(Alphabet[(value >> (11 - shift)) & 31]);
+            }
+            return result.ToString();
+        }
     }
 }
