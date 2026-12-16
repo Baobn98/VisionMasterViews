@@ -28,3 +28,10 @@
 - Chưa kiểm được: chạy VisionMaster SDK thực tế, PLC thật, smoke test toàn app/trigger tay/lịch sử/export Excel, quan sát bố cục trên màn hình. UI verify khởi tạo FormSetting và chạy OnLoad, thao tác control bằng code trên DB tạm.
 - Thư mục verify: C:/Users/USER/AppData/Local/Temp/VisionTriggerReset-940a71e926e546e1b20c9440c85d95ec. Chỉ dùng DB tạm trong thư mục này.
 - AGENTS.md có diff từ trước task, được giữ riêng khỏi commit task.
+## Bổ sung màu chữ ngày 2026-12-16
+- Yêu cầu: chữ checkbox reset trigger màu trắng, dễ đọc trên nền tối.
+- Branch / commit source: ai/trigger-reset-checkbox / af79c49b5e1e5e9e55650058fb9293c4d6d93da7.
+- Thay đổi: FormSetting.Designer.cs dùng WhiteSmoke đồng bộ các nhãn lân cận, FlatStyle.Flat và UseVisualStyleBackColor=false để giữ màu chữ khi render.
+- Verify: build Debug output tạm đạt, không warning/error; harness 21 kiểm tra đạt, gồm ForeColor/FlatStyle sau OnLoad và áp dụng theme; render DrawToBitmap và xem ảnh checkbox-white.png xác nhận chữ trắng rõ trên nền tối; git diff --check đạt.
+- Review cuối: PASS. Trạng thái IN_REVIEW.
+- Chưa kiểm: quan sát trong cửa sổ ứng dụng đang chạy của người dùng. Kiểm UI bằng assembly mới trên DB tạm.

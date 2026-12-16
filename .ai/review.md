@@ -1,3 +1,29 @@
+# Review — Checkbox reset thanh ghi trigger, màu chữ — vòng 1
+- Branch / commit: ai/trigger-reset-checkbox / af79c49b5e1e5e9e55650058fb9293c4d6d93da7
+- Verdict: PASS
+- Đã kiểm: diff Designer 3 dòng thêm/2 dòng xóa, WhiteSmoke và Flat renderer; build Debug output tạm không warning/error; harness 21 kiểm tra đạt gồm màu sau FormSetting.OnLoad và theme, draft/save/reload và poll fake; xem ảnh render DrawToBitmap xác nhận chữ trắng trên nền tối; git diff --check đạt.
+- Chưa kiểm được: quan sát trong cửa sổ app đang chạy của người dùng. UI verify dùng assembly mới và DB tạm.
+
+## Findings
+- Finding màu chữ đã xử lý, không còn finding mở trong phạm vi bổ sung.
+
+## Kết luận
+Checkbox hiển thị chữ WhiteSmoke, đồng bộ nhãn Settings và rõ trên nền tối. Flat renderer giữ màu chữ tùy chỉnh sau áp dụng theme.
+
+---
+# Review — Checkbox reset thanh ghi trigger, màu chữ — vòng 0
+- Branch / commit: ai/trigger-reset-checkbox / 75565cc
+- Verdict: CHANGES_REQUESTED
+- Đã kiểm: ảnh người dùng, diff bỏ whitespace, Designer và StyleSettingsControls. Checkbox dùng renderer Standard và visual styles, ảnh thực tế hiển thị chữ tối trên nền tối.
+- Chưa kiểm được: màu render sau sửa.
+
+## Findings
+- [MINOR] FormSetting.Designer.cs:748 — chữ checkbox reset thiếu tương phản theo ảnh người dùng — khó đọc trên nền tối — đặt màu trắng và dùng Flat renderer để giữ màu chữ tùy chỉnh.
+
+## Kết luận
+Sửa cục bộ màu và renderer checkbox trong task hiện tại theo yêu cầu bổ sung.
+
+---
 # Review — Checkbox reset thanh ghi trigger — vòng 1
 - Branch / commit: ai/trigger-reset-checkbox / f9d47bb260319b41fd48eb5df15bf4c9357a1462
 - Verdict: PASS
