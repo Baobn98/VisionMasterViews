@@ -14,7 +14,7 @@
 - Verify: baseline/final diff; build Debug; kiểm tự động trên DB tạm và fake PLC nếu khả thi; kiểm UI isolated; ghi rõ phần chưa chạy được.
 - Ưu tiên: Cao.
 - Branch: ai/trigger-reset-checkbox.
-- Trạng thái: IN_REVIEW.
+- Trạng thái: MERGED.
 
 ## Bàn giao ngày 2026-12-16
 - Commit source: f9d47bb260319b41fd48eb5df15bf4c9357a1462.
@@ -41,3 +41,10 @@
 - Thay đổi: FormSetting.Designer.cs khôi phục Standard renderer; FormSetting.Appearance.cs đăng ký Paint handler để vẽ lại chữ disabled bằng ForeColor/BackColor. Giữ khóa chỉnh sửa theo selection.
 - Verify: build Debug output tạm đạt không warning/error, harness bật Windows visual styles đạt 23 kiểm tra gồm pixel chữ trắng disabled checked/unchecked, đã xem ảnh disabled unchecked; git diff --check đạt. Review PASS, trạng thái IN_REVIEW.
 - Chưa kiểm: cửa sổ app người dùng đang chạy, PLC/SDK thật. Dùng DB tạm và assembly mới để kiểm UI.
+## Merge ngày 2026-12-16
+- Người dùng yêu cầu tạo pull request và merge trong chat, cho phép thực hiện merge cho task này.
+- Pull request #5: https://github.com/Baobn98/VisionMasterViews/pull/5.
+- Base dev, head ai/trigger-reset-checkbox tại d7a09b03d0cb8c756bf606287afc3d4ca5cdb590.
+- GitHub xác nhận merged=true, state=closed, merge commit 8262f907a652522eaa1b0fe31222fa5432cc432c.
+- Kiểm trước merge: mergeable=true, mergeable_state=clean; không có check run hoặc commit status CI trên head. Kết quả build và 23 verify đã ghi ở trên.
+- Trạng thái cuối MERGED, review PASS. Đồng bộ dev local bằng fast-forward từ origin/dev.

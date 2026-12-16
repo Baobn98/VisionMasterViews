@@ -1,3 +1,11 @@
+# Merge — Checkbox reset thanh ghi trigger — 2026-12-16
+- Verdict: PASS, trạng thái task MERGED.
+- Người dùng đã yêu cầu tạo pull request và merge trong chat.
+- Pull request #5 vào dev đã đóng với merged=true trên GitHub.
+- Merge commit: 8262f907a652522eaa1b0fe31222fa5432cc432c; head đã review d7a09b03d0cb8c756bf606287afc3d4ca5cdb590.
+- Kiểm trước merge: clean/mergeable, 0 CI check runs và 0 commit statuses. Build cùng 23 verify của task đạt, giới hạn SDK/PLC và cửa sổ app thật được giữ trong review bên dưới.
+
+---
 # Review — Màu checkbox reset khi disabled — vòng 1
 - Branch / commit: ai/trigger-reset-checkbox / 8c4bf0c72f8d92019fe7a88584210f5a3551b51d
 - Verdict: PASS
