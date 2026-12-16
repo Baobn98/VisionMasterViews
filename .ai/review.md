@@ -7,10 +7,10 @@
 
 ---
 # Review — Kích hoạt theo Machine ID và GetLicense — vòng 1
-- Branch / commit: ai/mac-license / chưa commit
+- Branch / commit: ai/mac-license / baf359d
 - Verdict: PASS
 - Đã kiểm: baseline và diff triển khai; khởi động DB → form chính → kiểm UUID/license → modal activation → khởi động VisionRuntime/PLC; đóng app nếu thoát activation hoặc lỗi Machine ID; lưu key bằng parameterized AppSettings API; migration thêm LicenseKey cho DB mới/cũ idempotent; RSA/SHA-256 keypair phát hành/xác minh (chữ ký đúng được nhận, dữ liệu khác bị từ chối); solution/project XML; build Debug thành công không warning; build Release thành công với một warning MSB3245 có sẵn về tham chiếu System.Numerics.Vectors; build lại Debug thành công; `git diff --check` đạt. Build tạo output trong các thư mục bin/obj bị ignore.
-- Chưa kiểm được: UI chạy thật, WMI UUID trên các máy triển khai, migration trên bản sao DB legacy, luồng kích hoạt end-to-end qua hai form, PLC/SDK VisionMaster và smoke test trigger/lịch sử/export Excel. Release warning cần so với baseline; có vẻ tham chiếu package không được resolve trong môi trường.
+- Chưa kiểm được: UI chạy thật, migration trên bản sao DB legacy, luồng kích hoạt end-to-end qua hai form, PLC/SDK VisionMaster và smoke test trigger/lịch sử/export Excel. UUID SMBIOS đã đọc được trên máy dev. Release warning cần so với baseline; tham chiếu package không được resolve trong môi trường.
 
 ## Findings
 - Các finding baseline về activation bootstrap, lưu license/migration, Machine ID trong Settings và app cấp key đã được xử lý. Không còn BLOCKER/MAJOR mở trong diff đã review.
