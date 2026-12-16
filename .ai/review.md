@@ -1,3 +1,35 @@
+# Review — Checkbox reset thanh ghi trigger — vòng 1
+- Branch / commit: ai/trigger-reset-checkbox / f9d47bb260319b41fd48eb5df15bf4c9357a1462
+- Verdict: PASS
+- Đã kiểm: diff source 8 file so với dev/2f0389d, toàn bộ 5 finding baseline, binding/dirty/selection của checkbox, transaction Settings, AutoMapper/runtime access, latch và reset có điều kiện, migration giữ Read và normalize legacy. Rebuild Debug bằng MSBuild 18 vào thư mục tạm thành công, không warning/error. Harness C# 7.3 ngoài repo đạt 20 assertions với assembly thật, DB tạm, FormSetting.OnLoad/control binding, và phương thức poll trích nguyên source với fake PLC/RunOneAsync stub. git diff --check đạt.
+- Chưa kiểm được: VisionMaster SDK và PLC thật, smoke test toàn app gồm trigger tay/lịch sử/export Excel, quan sát bố cục màn hình. Build tại bin/Debug bị khóa exe bởi app và Visual Studio, đã verify bằng output tạm. Harness kiểm poll dùng RunOneAsync stub. AGENTS.md có thay đổi từ trước task.
+
+## Findings
+- Cả 5 finding baseline đã được xử lý. Không còn finding BLOCKER, MAJOR, MINOR hoặc NIT mở trong phạm vi task.
+
+## Kết luận
+Checkbox bật lưu ReadWrite (3), tắt lưu Read (1), đồng bộ theo VisionView và được giữ qua Save/reload/khởi tạo DB. Runtime chỉ reset khi ReadWrite, giữ latch một lượt mỗi cạnh trigger ở chế độ Read.
+VisionView mới mặc định bật reset để giữ hành vi hiện có. Chi tiết lệnh verify và giới hạn thực thi ở `.ai/task_trigger_reset_checkbox.md`.
+
+---
+# Review — Checkbox reset thanh ghi trigger — vòng 0
+- Branch / commit: ai/trigger-reset-checkbox / 2f0389df84241ea52c56f3453f9cd77396c5ac00
+- Verdict: CHANGES_REQUESTED
+- Đã kiểm: trạng thái repo, git diff --ignore-all-space --stat; FormSetting UI/draft, SettingsEditorService Read/Save/Validate, MapPLCService, VisionViewModel mapping, VisionViewService, PollPlcTriggerAsync và migration MapPLCs. Diff có sẵn của AGENTS.md thuộc người dùng.
+- Chưa kiểm được: chức năng checkbox chưa tồn tại; chưa build và kiểm runtime cho task mới.
+
+## Findings
+- [MAJOR] FormSetting.cs:491 — trigger chỉ có textbox địa chỉ — thiếu lựa chọn reset theo yêu cầu — thêm checkbox vào draft/dirty tracking/localization.
+- [MAJOR] Services/SettingsEditorService.cs:345 — Save luôn ép trigger về ReadWrite — không lưu được chế độ chỉ đọc — load/save lựa chọn qua AccessType.
+- [MAJOR] Data/VisionDbContext.cs:164 — mỗi khởi tạo ép mọi trigger về ReadWrite — ghi đè lựa chọn Read — giữ nguyên Read/ReadWrite, chỉ chuẩn hóa giá trị legacy không hợp lệ.
+- [MAJOR] UserControlls/VisionView.cs:203 — runtime luôn ResetTrigger — trigger chỉ đọc vẫn bị ghi — truyền AccessType tới runtime và kiểm quyền ghi.
+- [MAJOR] Services/SettingServices.cs:222 — helper ép trigger thành ReadWrite — đường caller cũ làm mất chế độ Read — giữ AccessType hợp lệ cho trigger và validate đồng bộ.
+
+## Kết luận
+Cần thay đổi đồng bộ UI, lưu cấu hình và runtime để checkbox tác động đúng sau Save và restart.
+Tái sử dụng cột AccessType hiện có và transaction Settings.
+
+---
 # Review — Hoàn tất phần Claude còn dở trong review — vòng 1
 - Branch / commit: `ai/finish-claude-review` / `6651aceb99d512909a455ef2d71bcc3fb4462855`
 - Verdict: PASS
