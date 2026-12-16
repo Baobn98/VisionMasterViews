@@ -1,4 +1,4 @@
-using AutoMapper;
+﻿using AutoMapper;
 using VisionViewers.Enum;
 
 namespace VisionViewers.Models
@@ -40,6 +40,7 @@ namespace VisionViewers.Models
         public int VisionViewId { get; set; }
         public string AddressRegister { get; set; }
         public string ColumnName { get; set; }
+        public string Sig300Tag { get; set; }
         public decimal Multiplier { get; set; } = 100m;
         public PlcAccessTypeEnum AccessType { get; set; }
         public bool IsTrigger { get; set; }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 
 namespace VisionViewers.Entities
 {
@@ -8,6 +8,7 @@ namespace VisionViewers.Entities
         public int VisionViewId { get; set; }
         public string AddressRegister { get; set; }
         public string ColumnName { get; set; }
+        public string Sig300Tag { get; set; }
         public decimal Multiplier { get; set; } = 100m;
         public int AccessType { get; set; }
         public bool IsTrigger { get; set; }

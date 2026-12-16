@@ -287,3 +287,29 @@ Thêm nút copy trong cùng form. Giữ nguyên thay đổi có sẵn của ngư
 
 ## Kết luận
 Nút copy dùng key đang hiển thị, không tính lại theo textbox Machine ID. Có thể thử lại khi clipboard lỗi; chưa kiểm UI tương tác thực tế.
+# Review — cấu hình gateway SIG300 — vòng 0
+- Branch / commit: ai/sig300-gateway / aa91194
+- Verdict: CHANGES_REQUESTED
+- Đã kiểm: trạng thái repo và `git diff --ignore-all-space --stat`; task card; `VisionDbContext` schema/migrations; `MapPLC`; `SettingsEditorService` draft/load/validate/transaction; FormSetting tab construction, dirty snapshot và save.
+- Chưa kiểm được: phần cấu hình SIG300 chưa tồn tại; chưa build hoặc chạy UI.
+
+## Findings
+- [MAJOR] Data/VisionDbContext.cs — chưa có bảng gateway hoặc migration field SIG300 — không thể lưu cấu hình dùng chung và mapping gateway ở DB cũ — thêm bảng cấu hình duy nhất và migration idempotent cho MapPLCs.
+- [MAJOR] Services/SettingsEditorService.cs — draft/load/save không chứa cấu hình SIG300 hoặc key nguồn — Settings không thể lưu/nạp cấu hình gateway đồng transaction — bổ sung vào session/draft/validation/save.
+- [MAJOR] FormSetting.cs — UI không có cấu hình REST/MQTT hoặc key/tag trên mapping — người dùng không thể cấu hình — thêm UI localize, masked credential nếu có trường bí mật.
+
+## Kết luận
+Baseline thiếu toàn bộ khả năng trong task card. Tiến hành trên branch riêng; giữ nguyên diff sẵn có của AGENTS.md và VisionViewers.csproj.
+
+# Review — cấu hình gateway SIG300 — vòng 1
+- Branch / commit: ai/sig300-gateway / working tree (baseline aa91194)
+- Verdict: PASS
+- Đã kiểm: migration tạo bảng singleton và thêm `MapPLCs.Sig300Tag` idempotent; config load/save đi qua SettingsEditorService transaction; REST/MQTT draft, validation, dirty snapshot; password textbox được che; field tag trong mapping grid; giữ nguyên multiplier và các cột mapping cũ; build Debug vào thư mục tạm thành công; `git diff --check`.
+- Chưa kiểm được: DB legacy/new chạy thực tế, Settings UI lưu/đóng/mở lại, runtime gateway/PLC; không kết nối thiết bị trong task.
+
+## Findings
+- [MINOR] Data/VisionDbContext.cs:168 — REST/MQTT credential được lưu dạng rõ — người có quyền đọc file SQLite có thể xem username/password — đã được chủ dự án chấp thuận ngày 2026-12-16; hạn chế quyền truy cập file DB theo chính sách vận hành.
+- Finding validation gateway trước đây nằm trong vòng lặp VisionView; đã chuyển ra ngoài nên luôn được validate kể cả khi chưa tạo VisionView.
+
+## Kết luận
+Build thành công trên output tạm; warning MSB3245 về `System.Numerics.Vectors` tồn tại và chưa xác nhận baseline. Không còn BLOCKER/MAJOR mở trong review tĩnh; migration/UI chưa được chạy trên DB thực.
