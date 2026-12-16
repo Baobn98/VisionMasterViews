@@ -2,7 +2,7 @@
 
 - Trạng thái IN_REVIEW — triển khai và review code PASS; còn thiếu interactive smoke test trên máy đích.
 - Mục tiêu — Bản chính và bản Debug chỉ cho sử dụng sau khi nhập một key vĩnh viễn, offline, được cấp riêng cho máy. Thêm WinForms project nội bộ GetLicense trong solution hiện tại, nhập định danh máy để tạo key dạng chuỗi.
-- Bối cảnh / lý do — Hạn chế người dùng sao chép phần mềm sang máy khác. Key được lưu ở AppSettings. Cài lại phần mềm hoặc Windows thì nhập lại key.
+- Bối cảnh / lý do — Hạn chế người dùng sao chép phần mềm sang máy khác. Key được lưu ở AppSettings. Nếu database bị xóa thì cần nhập key lại. Nếu database còn nguyên, key đã lưu tiếp tục được dùng.
 - Nhánh gốc để so sánh — dev tại a0d4aa13815663830da99204515b454eed43fbf2.
 - Trong phạm vi — Tạo định danh máy đơn nhất và hiển thị trong Settings; tạo form nhập key bắt buộc khi chưa kích hoạt; lưu key vào AppSettings; mở màn hình chính rồi hiển thị form nhập key modal bắt buộc trước khi cho thao tác hoặc khởi chạy runtime/PLC; tạo project WinForms GetLicense với ô nhập định danh, kết quả key và nút tạo/sao chép; cập nhật schema idempotent cho DB cũ; review và verify.
 - Ngoài phạm vi — Kết nối Internet, thu hồi key, thời hạn license, trial, lịch sử cấp key, mật khẩu cho GetLicense, ràng buộc tên khách hàng/đơn hàng/tính năng.
@@ -16,13 +16,13 @@
 - Offline, không thu hồi, vĩnh viễn, lưu sau nhập.
 - Khi chưa kích hoạt, mở frmMain và hiển thị form nhập key modal bắt buộc, chặn thao tác sử dụng; Debug cũng kiểm tra.
 - App cấp key project riêng trong solution hiện tại, WinForms đơn giản, tên GetLicense; nhập định danh → tạo key dạng chuỗi để sao chép.
-- Hiển thị định danh máy trong Settings. License lưu trong AppSettings. Cài lại Windows/phần mềm cần nhập key lại.
+- Hiển thị định danh máy trong Settings. License lưu trong AppSettings. Nếu DB bị xóa thì cần nhập key lại; nếu DB còn nguyên thì license đã lưu vẫn dùng được.
 - License gắn với máy tính, giao diện English. Mục tiêu là hạn chế sao chép phần mềm thông thường.
 
 ## Quyết định đã chốt
 
 1. Machine ID lấy từ UUID SMBIOS. Nếu UUID trống/toàn 0/toàn F hoặc không đọc được, app báo không nhận diện được máy và không cấp key.
-2. Bạn yêu cầu nhập key lại sau khi cài lại app. DB hiện nằm trong thư mục Data cạnh ứng dụng và license sẽ lưu trong AppSettings. Nếu cài lại nhưng DB cũ vẫn còn, bạn muốn buộc nhập key lại dù license vẫn được lưu, hay chỉ nhập lại khi DB bị tạo mới/mất?
+2. Đã chốt: chỉ yêu cầu nhập key lại khi DB bị xóa/mất. Khi DB còn nguyên, key trong AppSettings tiếp tục được sử dụng.
 
 ## Kết quả triển khai
 
