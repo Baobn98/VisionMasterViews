@@ -263,3 +263,27 @@ Task 3 chưa đạt tiêu chí nghiệm thu và chưa được đưa vào `dev`.
 
 ## Kết luận
 Baseline xác nhận các điểm tích hợp chính còn thiếu. Tiến hành triển khai sau khi chủ dự án chốt UUID SMBIOS và quy tắc tái kích hoạt khi DB bị xóa.
+
+# Review — Copy License button in GetLicense — vòng 0
+- Branch / commit: ai/mac-license / 13a0ae6
+- Verdict: CHANGES_REQUESTED
+- Đã kiểm: trạng thái repo, diff bỏ whitespace và GetLicense/MainForm.cs; có tự động copy khi tạo key nhưng chưa có nút copy riêng.
+- Chưa kiểm được: UI sau sửa, build sau sửa.
+
+## Findings
+- [MINOR] GetLicense/MainForm.cs:73 — thiếu nút copy riêng — chưa đáp ứng yêu cầu sao chép lại key — thêm nút Copy License, chỉ bật khi đã có key hợp lệ.
+
+## Kết luận
+Thêm nút copy trong cùng form. Giữ nguyên thay đổi có sẵn của người dùng tại AGENTS.md và VisionViewers.csproj.
+
+# Review — Copy License button in GetLicense — vòng 1
+- Branch / commit: ai/mac-license / commit triển khai được ghi tại task card.
+- Verdict: PASS
+- Đã kiểm: nút Copy License cạnh Get License; trạng thái ban đầu disabled; bật sau khi tạo key; xóa key và disable khi tạo lỗi; sao chép key nguyên bản và hiển thị trạng thái clipboard; Debug build solution thành công không warning; git diff --check đạt.
+- Chưa kiểm được: thao tác bấm nút và clipboard trong cửa sổ thực tế.
+
+## Findings
+- Không còn finding mở trong phạm vi thay đổi.
+
+## Kết luận
+Nút copy dùng key đang hiển thị, không tính lại theo textbox Machine ID. Có thể thử lại khi clipboard lỗi; chưa kiểm UI tương tác thực tế.

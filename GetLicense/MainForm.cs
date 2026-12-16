@@ -10,6 +10,8 @@ namespace GetLicense
         private readonly TextBox _machineId = new TextBox();
         private readonly Label _licenseKey = new Label();
         private readonly Label _status = new Label();
+        private readonly Button _copyLicenseButton;
+        private string _currentLicenseKey;
 
         internal MainForm()
         {
@@ -47,6 +49,19 @@ namespace GetLicense
             getLicenseButton.FlatAppearance.BorderColor = Color.FromArgb(62, 99, 207);
             getLicenseButton.Click += GenerateLicense;
 
+            _copyLicenseButton = new Button
+            {
+                Text = "Copy License",
+                Location = new Point(166, 91),
+                Size = new Size(140, 34),
+                FlatStyle = FlatStyle.Flat,
+                BackColor = Color.FromArgb(41, 46, 54),
+                ForeColor = ForeColor,
+                Enabled = false
+            };
+            _copyLicenseButton.FlatAppearance.BorderColor = Color.FromArgb(91, 99, 112);
+            _copyLicenseButton.Click += CopyLicense;
+
             var keyLabel = new Label
             {
                 AutoSize = true,
@@ -67,7 +82,7 @@ namespace GetLicense
             _status.AutoSize = true;
             _status.Location = new Point(24, 294);
             _status.ForeColor = Color.FromArgb(161, 168, 180);
-            Controls.AddRange(new Control[] { machineLabel, _machineId, getLicenseButton, keyLabel, _licenseKey, _status });
+            Controls.AddRange(new Control[] { machineLabel, _machineId, getLicenseButton, _copyLicenseButton, keyLabel, _licenseKey, _status });
         }
 
         private void GenerateLicense(object sender, EventArgs e)
@@ -75,6 +90,8 @@ namespace GetLicense
             try
             {
                 var key = LicenseKeyIssuer.Create(_machineId.Text);
+                _currentLicenseKey = key;
+                _copyLicenseButton.Enabled = true;
                 _licenseKey.Text = BreakLines(key, 64);
                 try
                 {
@@ -88,16 +105,35 @@ namespace GetLicense
             }
             catch (ArgumentException ex)
             {
+                _currentLicenseKey = null;
+                _copyLicenseButton.Enabled = false;
                 _licenseKey.Text = string.Empty;
                 _status.Text = string.Empty;
                 MessageBox.Show(this, ex.Message, "GetLicense", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             catch (CryptographicException ex)
             {
+                _currentLicenseKey = null;
+                _copyLicenseButton.Enabled = false;
                 _licenseKey.Text = string.Empty;
                 _status.Text = string.Empty;
                 MessageBox.Show(this, "Could not create the license key.\r\n" + ex.Message,
                     "GetLicense", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void CopyLicense(object sender, EventArgs e)
+        {
+            if (string.IsNullOrEmpty(_currentLicenseKey)) return;
+
+            try
+            {
+                Clipboard.SetText(_currentLicenseKey);
+                _status.Text = "License key copied to clipboard.";
+            }
+            catch (Exception)
+            {
+                _status.Text = "Could not copy the license key to the clipboard.";
             }
         }
 
