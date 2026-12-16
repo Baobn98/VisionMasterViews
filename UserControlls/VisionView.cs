@@ -172,6 +172,7 @@ namespace VisionViewers.UserControlls
         public async System.Threading.Tasks.Task PollPlcTriggerAsync(IPlcClient plc)
         {
             var address = Info?.PLCTriggerAddress;
+            var resetTrigger = Info?.PLCTriggerAccessType == Enum.PlcAccessTypeEnum.ReadWrite;
             if (!string.Equals(address, _plcTriggerLatchAddress, StringComparison.OrdinalIgnoreCase))
             {
                 _plcTriggerLatchAddress = address;
@@ -200,7 +201,8 @@ namespace VisionViewers.UserControlls
             try
             {
                 await RunOneAsync();
-                await System.Threading.Tasks.Task.Run(() => plc.ResetTrigger(address));
+                if (resetTrigger)
+                    await System.Threading.Tasks.Task.Run(() => plc.ResetTrigger(address));
             }
             catch (Exception ex)
             {

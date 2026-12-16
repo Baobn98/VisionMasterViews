@@ -95,6 +95,7 @@ namespace VisionViewers
             void RefreshText()
             {
                 page.Text = Localize("General settings", "Cài đặt chung", "일반 설정");
+                visionViewResetTrigger.Text = Localize("Reset register", "Reset thanh ghi", "레지스터 리셋");
                 logHistoryButton.Text = Localize("View system logs", "Xem log hệ thống", "시스템 로그 보기");
                 solutionLabel.Text = Localize("Shared Solution for all VisionViews", "Solution dùng chung cho tất cả VisionView", "모든 VisionView에서 공유하는 솔루션");
                 path.AccessibleName = solutionLabel.Text;
@@ -432,6 +433,7 @@ namespace VisionViewers
                 visionViewName.Enabled = hasVisionView;
                 visionViewFlow.Enabled = hasVisionView && visionViewFlow.Items.Count > 0;
                 visionViewTriggerAddress.Enabled = hasVisionView;
+                visionViewResetTrigger.Enabled = hasVisionView;
                 visionViewPlc.Enabled = hasVisionView;
                 visionViewController.Enabled = hasVisionView;
                 plcMappings.Enabled = hasVisionView;
@@ -441,6 +443,7 @@ namespace VisionViewers
                 _errors.SetError(visionViewFlow, selected != null && visionViewFlow.SelectedIndex < 0
                     ? (string.IsNullOrEmpty(selected.Flow) ? "Chọn Flow cho VisionView." : "Không tìm thấy Flow: " + selected.Flow) : "");
                 visionViewTriggerAddress.Text = selected?.TriggerAddress ?? "";
+                visionViewResetTrigger.Checked = selected?.ResetTrigger ?? false;
                 visionViewPlc.SelectedItem = (object)selected?.Plc ?? "None";
                 visionViewController.SelectedItem = (object)selected?.Controller ?? "None";
                 columnNameColumn.Items.Clear();
@@ -492,6 +495,12 @@ namespace VisionViewers
             {
                 if (loading || selected == null) return;
                 selected.TriggerAddress = visionViewTriggerAddress.Text;
+                UpdateDirty();
+            };
+            visionViewResetTrigger.CheckedChanged += (_, __) =>
+            {
+                if (loading || selected == null) return;
+                selected.ResetTrigger = visionViewResetTrigger.Checked;
                 UpdateDirty();
             };
             visionViewPlc.SelectionChangeCommitted += (_, __) => { if (!loading && selected != null) { selected.Plc = visionViewPlc.SelectedItem as DeviceDraft; UpdateDirty(); } };

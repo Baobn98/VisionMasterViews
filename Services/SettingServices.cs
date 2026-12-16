@@ -219,7 +219,8 @@ namespace VisionViewers.Services
         }
 
         private static int GetAccessType(MapPLCModel model) =>
-            (int)(model.IsTrigger ? VisionViewers.Enum.PlcAccessTypeEnum.ReadWrite : model.AccessType);
+            (int)(model.IsTrigger && model.AccessType != VisionViewers.Enum.PlcAccessTypeEnum.Read
+                ? VisionViewers.Enum.PlcAccessTypeEnum.ReadWrite : model.AccessType);
     }
 
     public static class MapLightControllerService

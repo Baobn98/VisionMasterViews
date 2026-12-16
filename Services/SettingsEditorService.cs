@@ -41,6 +41,7 @@ namespace VisionViewers.Services
             public DeviceDraft Controller { get; set; }
             public int TriggerMappingId { get; set; }
             public string TriggerAddress { get; set; } = "";
+            public bool ResetTrigger { get; set; } = true;
             public int LightMappingId { get; set; }
             public bool HasLightMapping { get; set; }
             public string Com { get; set; } = "";
@@ -128,6 +129,7 @@ namespace VisionViewers.Services
                     {
                         draft.TriggerMappingId = map.Id;
                         draft.TriggerAddress = map.AddressRegister;
+                        draft.ResetTrigger = map.AccessType == (int)PlcAccessTypeEnum.ReadWrite;
                     }
                     else
                         draft.Mappings.Add(new PlcMappingDraft { Id = map.Id, Address = map.AddressRegister, ColumnName = map.ColumnName ?? "", Multiplier = map.Multiplier, Access = ((PlcAccessTypeEnum)map.AccessType).ToString() });
@@ -342,10 +344,11 @@ namespace VisionViewers.Services
                             db.MapPLCs.Add(trigger);
                             newTriggers.Add(new KeyValuePair<VisionViewDraft, MapPLC>(draft, trigger));
                         }
-                        if (trigger.AddressRegister != triggerAddress || trigger.AccessType != (int)PlcAccessTypeEnum.ReadWrite)
+                        var triggerAccess = (int)(draft.ResetTrigger ? PlcAccessTypeEnum.ReadWrite : PlcAccessTypeEnum.Read);
+                        if (trigger.AddressRegister != triggerAddress || trigger.AccessType != triggerAccess)
                         {
                             trigger.AddressRegister = triggerAddress;
-                            trigger.AccessType = (int)PlcAccessTypeEnum.ReadWrite;
+                            trigger.AccessType = triggerAccess;
                             trigger.UpdateDateTime = now;
                         }
                     }

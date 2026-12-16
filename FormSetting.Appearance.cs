@@ -15,11 +15,26 @@ namespace VisionViewers
             solutionListGroupTitle.TextAlign = ContentAlignment.MiddleLeft;
             settingsTitle.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
             settingsSubtitle.ForeColor = StudioTheme.Muted;
+            visionViewResetTrigger.Paint += PaintResetTriggerText;
             CreateSettingsNavigation();
             StyleSettingsControls(this);
             HandleCreated += (sender, e) => StudioTheme.TitleBar(this);
         }
 
+        private void PaintResetTriggerText(object sender, PaintEventArgs e)
+        {
+            var checkbox = (CheckBox)sender;
+            if (checkbox.Enabled) return;
+
+            var glyphSize = CheckBoxRenderer.GetGlyphSize(e.Graphics,
+                System.Windows.Forms.VisualStyles.CheckBoxState.UncheckedDisabled);
+            var textBounds = checkbox.ClientRectangle;
+            textBounds.X += glyphSize.Width + 3;
+            textBounds.Width = System.Math.Max(0, textBounds.Width - glyphSize.Width - 3);
+            TextRenderer.DrawText(e.Graphics, checkbox.Text, checkbox.Font, textBounds,
+                checkbox.ForeColor, checkbox.BackColor,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+        }
         private void CreateSettingsNavigation()
         {
             var shell = new Panel { Dock = DockStyle.Fill, Margin = settingsTabs.Margin, BackColor = StudioTheme.Background };
