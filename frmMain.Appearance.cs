@@ -34,7 +34,7 @@ namespace VisionViewers
             ClientSize = new Size(1366, 900);
             MinimumSize = new Size(1100, 760);
             companyLogo.Image = LoadCompanyLogo();
-            companyLogo.BackColor = Color.White;
+            companyLogo.BackColor = Color.FromArgb(192, 192, 192);
             companyLogo.SizeMode = PictureBoxSizeMode.Zoom;
             companyLogo.Width = 220;
             companyLogo.Visible = companyLogo.Image != null;
