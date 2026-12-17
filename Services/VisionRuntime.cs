@@ -143,6 +143,30 @@ namespace VisionViewers.Services
             finally { PendingRuns--; }
         }
 
+        public static async Task<bool> ResetDataAsync(int viewId)
+        {
+            PendingRuns++;
+            try
+            {
+                await RunGate.WaitAsync();
+                try { return await Task.Run(() => ResultService.ResetData(viewId)); }
+                finally { RunGate.Release(); }
+            }
+            finally { PendingRuns--; }
+        }
+
+        public static async Task<int> ResetAllDataAsync()
+        {
+            PendingRuns++;
+            try
+            {
+                await RunGate.WaitAsync();
+                try { return await Task.Run(() => ResultService.ResetAllData()); }
+                finally { RunGate.Release(); }
+            }
+            finally { PendingRuns--; }
+        }
+
         private static ToolRunResult SaveToolResult(int viewId, string flow, IList<Tool> tools, bool isOk)
         {
             using (var db = new VisionDbContext())

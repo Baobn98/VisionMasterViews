@@ -37,6 +37,8 @@ namespace VisionViewers
         private DateTime _lastConnectRead = DateTime.MinValue;
         private readonly System.Windows.Forms.Timer _timerPlc = new System.Windows.Forms.Timer();
         private readonly NumericUpDown _historyRowCount = new NumericUpDown { Minimum = 1, Maximum = 10000, Value = 100, Width = 90, BackColor = Inset, ForeColor = Ink, ThousandsSeparator = true };
+        private Button _resetAllLogsButton;
+        private bool _resetInProgress;
 
         internal bool RestartRequested { get; private set; }
 
@@ -46,6 +48,7 @@ namespace VisionViewers
             ConfigureHistoryGrid();
             InitializeHistoryRowCount();
             ApplyStudioAppearance();
+            InitializeResetControls();
             if (System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) return;
             _timerPlc.Tick += async (sender, e) => await PlcTimerTickAsync();
             resultsFilterComboBox.SelectedIndex = 0;
@@ -119,6 +122,8 @@ namespace VisionViewers
             logoPlaceholder.Text = "VisionViewers";
             _historyTitle.Text = Localize("Result history", "Lịch sử kết quả", "결과 이력");
             verdictHeading.Text = Localize("Station results", "Kết quả theo trạm", "스테이션 결과");
+            if (_resetAllLogsButton != null)
+                _resetAllLogsButton.Text = Localize("Reset all", "Reset tất cả", "전체 초기화");
             verdictSubheading.Text = Localize("Latest run result", "Kết quả lần chạy gần nhất", "최근 실행 결과");
             connectionTitle.Text = Localize("Device connections", "Kết nối thiết bị", "장치 연결");
             reconnectPlcButton.Text = Localize("Reconnect", "Kết nối lại", "다시 연결");
@@ -139,6 +144,109 @@ namespace VisionViewers
             togglePanelButton.Text = _stationPanelVisible ? Localize("Hide panel", "Ẩn thông số", "패널 숨기기") : Localize("Show panel", "Hiện thông số", "패널 표시");
             restoreGridButton.Text = Localize("Restore grid", "Về lưới", "그리드로 돌아가기");
             setPlcStatus();
+        }
+
+        private void InitializeResetControls()
+        {
+            _resetAllLogsButton = new Button
+            {
+                Name = "resetAllLogsButton",
+                Dock = DockStyle.Fill,
+                Margin = new Padding(4, 1, 0, 1),
+                FlatStyle = FlatStyle.Flat,
+                BackColor = VisionViewers.StudioTheme.Raised,
+                ForeColor = VisionViewers.StudioTheme.Text,
+                Font = new Font("Segoe UI", 8F),
+                Text = Localize("Reset all", "Reset tất cả", "전체 초기화")
+            };
+            _resetAllLogsButton.FlatAppearance.BorderColor = VisionViewers.StudioTheme.Border;
+            _resetAllLogsButton.Click += async (sender, e) => await ResetAllLogsAsync();
+
+            var header = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                Margin = Padding.Empty,
+                ColumnCount = 2,
+                RowCount = 1
+            };
+            header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 88F));
+            header.Controls.Add(verdictHeading, 0, 0);
+            header.Controls.Add(_resetAllLogsButton, 1, 0);
+            stationLayout.Controls.Remove(verdictHeading);
+            stationLayout.Controls.Add(header, 0, 0);
+        }
+
+        private async System.Threading.Tasks.Task ResetLogAsync(int viewId)
+        {
+            if (_resetInProgress) return;
+            var confirm = MessageBox.Show(this,
+                Localize("Start a new log for this VisionView? Existing history will be kept.",
+                    "Bắt đầu log mới cho VisionView này? Lịch sử cũ vẫn được giữ.",
+                    "이 VisionView의 로그를 새로 시작할까요? 기존 이력은 보존됩니다."),
+                Localize("Reset log", "Reset log", "로그 초기화"),
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (confirm != DialogResult.Yes) return;
+
+            _resetInProgress = true;
+            SetResetButtonsEnabled(false);
+            try
+            {
+                if (!await VisionRuntime.ResetDataAsync(viewId))
+                    throw new InvalidOperationException(Localize("The VisionView no longer exists.",
+                        "VisionView không còn tồn tại.", "VisionView가 더 이상 존재하지 않습니다."));
+                RefreshResults();
+            }
+            catch (Exception ex) { ReportResetFailure(ex); }
+            finally
+            {
+                _resetInProgress = false;
+                SetResetButtonsEnabled(true);
+            }
+        }
+
+        private async System.Threading.Tasks.Task ResetAllLogsAsync()
+        {
+            if (_resetInProgress) return;
+            var confirm = MessageBox.Show(this,
+                Localize("Start new logs for all VisionViews? Existing history will be kept.",
+                    "Bắt đầu log mới cho tất cả VisionView? Lịch sử cũ vẫn được giữ.",
+                    "모든 VisionView의 로그를 새로 시작할까요? 기존 이력은 보존됩니다."),
+                Localize("Reset all logs", "Reset toàn bộ log", "모든 로그 초기화"),
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (confirm != DialogResult.Yes) return;
+
+            _resetInProgress = true;
+            SetResetButtonsEnabled(false);
+            try
+            {
+                await VisionRuntime.ResetAllDataAsync();
+                RefreshResults();
+            }
+            catch (Exception ex) { ReportResetFailure(ex); }
+            finally
+            {
+                _resetInProgress = false;
+                SetResetButtonsEnabled(true);
+            }
+        }
+
+        private void SetResetButtonsEnabled(bool enabled)
+        {
+            if (_resetAllLogsButton != null) _resetAllLogsButton.Enabled = enabled;
+            foreach (Control card in verdictList.Controls)
+                foreach (Control control in card.Controls)
+                    if (control is Button button && button.Name == "resetLogButton") button.Enabled = enabled;
+        }
+
+        private void ReportResetFailure(Exception ex)
+        {
+            VisionRuntime.Log(ex);
+            MessageBox.Show(this,
+                Localize("Could not reset the log. Details were written to the application log.",
+                    "Không thể reset log. Chi tiết lỗi đã được ghi vào log ứng dụng.",
+                    "로그를 초기화하지 못했습니다. 자세한 내용은 앱 로그에 기록되었습니다.") + "\r\n\r\n" + ex.Message,
+                "VisionViewers", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
         private void ConfigurePlcTimer()
@@ -623,7 +731,7 @@ namespace VisionViewers
                 verdictList.RowCount = Math.Max(1, _visionViewModels.Count);
                 for (int i = 0; i < _visionViewModels.Count; i++)
                 {
-                    verdictList.RowStyles.Add(new RowStyle(SizeType.Absolute, 88));
+                    verdictList.RowStyles.Add(new RowStyle(SizeType.Absolute, 94));
                     verdictList.Controls.Add(CreateVerdictCard(_visionViewModels[i]), 0, i);
                 }
             }
@@ -796,32 +904,59 @@ namespace VisionViewers
             }
             catch (Exception ex) { VisionRuntime.Log(ex); }
         }
-        private static Control CreateVerdictCard(VisionViewModel solution)
+        private Control CreateVerdictCard(VisionViewModel solution)
         {
-            var card = CreateLayout(2, 2);
+            var card = CreateLayout(2, 3);
             card.Margin = new Padding(0, 0, 0, 7);
             card.Padding = new Padding(9, 7, 9, 5);
             card.BackColor = StudioTheme.Raised;
             card.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            card.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 54));
-            card.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            card.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 72));
             card.RowStyles.Add(new RowStyle(SizeType.Absolute, 24));
-            card.Controls.Add(TextLabel(solution.Name, 9, true), 0, 0);
+            card.RowStyles.Add(new RowStyle(SizeType.Absolute, 27));
+            card.RowStyles.Add(new RowStyle(SizeType.Absolute, 24));
+            var title = TextLabel(solution.Name, 9, true);
+            card.Controls.Add(title, 0, 0);
+            card.SetColumnSpan(title, 2);
+
             var verdict = TextLabel("—", 11, true, Muted);
             verdict.TextAlign = ContentAlignment.MiddleCenter;
             verdict.Margin = new Padding(0, 2, 0, 3);
             var results = ResultService.GetCurrentVersion(solution.Id);
             StyleVerdict(verdict, results.FirstOrDefault()?.IsOk);
-            card.Controls.Add(verdict, 1, 0);
+            card.Controls.Add(verdict, 0, 1);
+
+            var resetButton = new Button
+            {
+                Name = "resetLogButton",
+                Dock = DockStyle.Fill,
+                Margin = new Padding(3, 2, 0, 2),
+                FlatStyle = FlatStyle.Flat,
+                BackColor = StudioTheme.Surface,
+                ForeColor = StudioTheme.Text,
+                Font = new Font("Segoe UI", 8F),
+                Tag = solution.Id,
+                Text = Localize("Reset log", "Reset log", "로그 초기화")
+            };
+            resetButton.FlatAppearance.BorderColor = StudioTheme.Border;
+            resetButton.Click += async (sender, e) => await ResetLogAsync(solution.Id);
+            resetButton.Enabled = !_resetInProgress;
+            card.Controls.Add(resetButton, 1, 1);
+
             var counts = CreateLayout(3, 1);
-            var captions = new[] { "Total", "OK", "NG" };
+            var captions = new[]
+            {
+                Localize("Total", "Tổng", "전체"),
+                Localize("OK", "OK", "OK"),
+                Localize("NG", "NG", "NG")
+            };
             for (int i = 0; i < captions.Length; i++)
             {
                 counts.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / 3));
                 int count = i == 0 ? results.Count : results.Count(r => r.IsOk == (i == 1));
                 counts.Controls.Add(TextLabel(captions[i] + "  " + count.ToString("N0"), 8, false, Muted), i, 0);
             }
-            card.Controls.Add(counts, 0, 1);
+            card.Controls.Add(counts, 0, 2);
             card.SetColumnSpan(counts, 2);
             return card;
         }
