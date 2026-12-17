@@ -49,6 +49,7 @@ namespace VisionViewers
         public frmMain()
         {
             InitializeComponent();
+            Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             ConfigureHistoryGrid();
             InitializeHistoryRowCount();
             ApplyStudioAppearance();
@@ -166,7 +167,6 @@ namespace VisionViewers
         private void ApplyMainLanguage()
         {
             Text = "HANTEC";
-            logoPlaceholder.Text = "HANTEC";
             _historyTitle.Text = Localize("Result history", "Lịch sử kết quả", "결과 이력");
             verdictHeading.Text = Localize("Station results", "Kết quả theo trạm", "스테이션 결과");
             if (_resetAllLogsButton != null)

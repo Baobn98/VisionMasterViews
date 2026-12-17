@@ -38,8 +38,8 @@ namespace VisionViewers
             companyLogo.SizeMode = PictureBoxSizeMode.Zoom;
             companyLogo.Width = 220;
             companyLogo.Visible = companyLogo.Image != null;
-            logoPlaceholder.Text = companyLogo.Visible ? string.Empty : "HANTEC";
-            logoPlaceholder.Visible = !companyLogo.Visible;
+            logoPlaceholder.Text = string.Empty;
+            logoPlaceholder.Visible = false;
             logoPlaceholder.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
             workspaceLayout.Margin = new Padding(0, 0, 12, 12);
             cameraArea.Margin = Padding.Empty;
@@ -93,14 +93,6 @@ namespace VisionViewers
             exportButton.Dock = DockStyle.None;
             exportButton.Anchor = AnchorStyles.Right;
             exportButton.Size = new Size(36, 32);
-            var brand = new Label
-            {
-                Dock = DockStyle.Left, Width = 42, Margin = Padding.Empty,
-                BackColor = StudioTheme.Action, ForeColor = StudioTheme.Text
-            };
-            StudioIcons.Set(brand, "scan-line", 26);
-            headerPanel.Controls.Add(brand);
-            headerPanel.Controls.SetChildIndex(brand, headerPanel.Controls.Count - 1);
             logoPlaceholder.Padding = new Padding(12, 0, 0, 0);
             StudioTheme.Grid(resultsGrid);
             resultsGrid.CellFormatting += (sender, e) =>

@@ -8,6 +8,7 @@
     <OutputType>WinExe</OutputType>
     <RootNamespace>VisionViewers</RootNamespace>
     <AssemblyName>VisionViewers.Ver2</AssemblyName>
+    <ApplicationIcon>Logo\hantec_app.ico</ApplicationIcon>
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
