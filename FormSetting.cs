@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -97,6 +97,57 @@ namespace VisionViewers
                 BackColor = fieldBackground, ForeColor = page.ForeColor, ThousandsSeparator = true
             };
             var intervalStatus = new Label { AutoSize = true, ForeColor = runtime.ForeColor };
+            var gatewayTitle = new Label { AutoSize = true, Margin = new Padding(3, 18, 3, 3), Font = new Font(Font, FontStyle.Bold) };
+            var gatewayEnabled = new CheckBox { AutoSize = true, Checked = _session.Gateway.Enabled };
+            var gatewayFields = new Dictionary<string, TextBox>();
+            TextBox GatewayInput(string key, string value, bool secret = false)
+            {
+                var input = new TextBox { Name = "sig300" + key, Width = 620, Text = value ?? "", BackColor = fieldBackground, ForeColor = page.ForeColor, UseSystemPasswordChar = secret, MaxLength = 2048 };
+                gatewayFields.Add(key, input);
+                var fieldLabel = new Label { AutoSize = true, Margin = new Padding(3, 8, 3, 2), Text = Localize(key, key, key) };
+                layout.Controls.Add(fieldLabel);
+                layout.Controls.Add(input);
+                return input;
+            }
+            var restBase = GatewayInput("RestBaseUrl", _session.Gateway.RestBaseUrl);
+            var restPath = GatewayInput("RestPath", _session.Gateway.RestPath);
+            var restMethod = GatewayInput("RestMethod", _session.Gateway.RestMethod);
+            var restTimeout = GatewayInput("RestTimeoutMs", _session.Gateway.RestTimeoutMs.ToString());
+            var restUser = GatewayInput("RestUsername", _session.Gateway.RestUsername);
+            var restPass = GatewayInput("RestPassword", _session.Gateway.RestPassword, true);
+            var mqttHost = GatewayInput("MqttHost", _session.Gateway.MqttHost);
+            var mqttPort = GatewayInput("MqttPort", _session.Gateway.MqttPort.ToString());
+            var mqttClient = GatewayInput("MqttClientId", _session.Gateway.MqttClientId);
+            var mqttTopic = GatewayInput("MqttTopic", _session.Gateway.MqttTopic);
+            var mqttQos = GatewayInput("MqttQos", _session.Gateway.MqttQos.ToString());
+            var mqttKeepAlive = GatewayInput("MqttKeepAliveSeconds", _session.Gateway.MqttKeepAliveSeconds.ToString());
+            var mqttUser = GatewayInput("MqttUsername", _session.Gateway.MqttUsername);
+            var mqttPass = GatewayInput("MqttPassword", _session.Gateway.MqttPassword, true);
+            layout.Controls.AddRange(new Control[] { gatewayTitle, gatewayEnabled });
+            layout.Controls.SetChildIndex(gatewayEnabled, 0);
+            layout.Controls.SetChildIndex(gatewayTitle, 0);
+            gatewayTitle.Text = Localize("SIG300 gateway configuration", "Cấu hình gateway SIG300", "SIG300 게이트웨이 설정");
+            gatewayEnabled.Text = Localize("Enable gateway configuration", "Bật cấu hình gateway", "게이트웨이 설정 사용");
+            gatewayEnabled.CheckedChanged += (_, __) => { _session.Gateway.Enabled = gatewayEnabled.Checked; UpdateDirty(); };
+            foreach (var field in gatewayFields)
+                field.Value.TextChanged += (_, __) => { UpdateGatewayDraft(gatewayFields); };
+            // Inputs are appended in REST then MQTT order; localized accessible labels describe each setting.
+            var gatewayLabels = new[]
+            {
+                new[] { "REST base URL", "URL gốc REST", "REST 기본 URL" }, new[] { "REST path", "Đường dẫn REST", "REST 경로" },
+                new[] { "REST method", "Phương thức REST", "REST 메서드" }, new[] { "REST timeout (ms)", "Timeout REST (ms)", "REST 시간 제한 (ms)" },
+                new[] { "REST username", "Tên đăng nhập REST", "REST 사용자 이름" }, new[] { "REST password", "Mật khẩu REST", "REST 비밀번호" },
+                new[] { "MQTT broker host", "Máy chủ broker MQTT", "MQTT 브로커 호스트" }, new[] { "MQTT port", "Cổng MQTT", "MQTT 포트" },
+                new[] { "MQTT client ID", "Client ID MQTT", "MQTT 클라이언트 ID" }, new[] { "MQTT topic", "Topic MQTT", "MQTT 토픽" },
+                new[] { "MQTT QoS (0–2)", "MQTT QoS (0–2)", "MQTT QoS (0–2)" }, new[] { "MQTT keep alive (seconds)", "Keep alive MQTT (giây)", "MQTT keep alive (초)" },
+                new[] { "MQTT username", "Tên đăng nhập MQTT", "MQTT 사용자 이름" }, new[] { "MQTT password", "Mật khẩu MQTT", "MQTT 비밀번호" }
+            };
+            for (int i = 0; i < gatewayFields.Count; i++)
+            {
+                var languageIndex = language == LanguageType.Vietnamese ? 1 : language == LanguageType.Korean ? 2 : 0;
+                gatewayFields.ElementAt(i).Value.AccessibleName = gatewayLabels[i][languageIndex];
+                layout.Controls.OfType<Label>().First(x => x.Text == gatewayFields.ElementAt(i).Key).Text = gatewayLabels[i][languageIndex];
+            }
             var logHistoryButton = new Button { AutoSize = true, MinimumSize = new Size(150, 31), Padding = new Padding(8, 0, 8, 0) };
             layout.Controls.AddRange(new Control[] { machineIdLabel, machineIdText, copyMachineId, solutionLabel, path, browse, runtime, languageLabel, languagePicker, languageStatus,
                 triggerIntervalLabel, triggerInterval, connectIntervalLabel, connectInterval, intervalStatus, logHistoryButton });
@@ -402,6 +453,8 @@ namespace VisionViewers
             }
             plcMappings.AutoGenerateColumns = false;
             plcMappings.Columns[0].DataPropertyName = nameof(PlcMappingDraft.Address);
+            var sigTagColumn = new DataGridViewTextBoxColumn { Name = "sig300TagColumn", HeaderText = "SIG300 key / tag", DataPropertyName = nameof(PlcMappingDraft.Sig300Tag), MaxInputLength = 512, FillWeight = 100 };
+            plcMappings.Columns.Insert(2, sigTagColumn);
             var accessColumn = (DataGridViewComboBoxColumn)plcMappings.Columns[1];
             accessColumn.DataPropertyName = nameof(PlcMappingDraft.Access);
             columnNameColumn.DataPropertyName = nameof(PlcMappingDraft.ColumnName);
@@ -555,6 +608,20 @@ namespace VisionViewers
             visionViewList.DisplayMember = nameof(VisionViewDraft.DisplayName);
             visionViewList.DataSource = source;
             ShowVisionView();
+        }
+
+        private void UpdateGatewayDraft(Dictionary<string, TextBox> fields)
+        {
+            if (_session == null) return;
+            var g = _session.Gateway;
+            g.RestBaseUrl = fields["RestBaseUrl"].Text; g.RestPath = fields["RestPath"].Text; g.RestMethod = fields["RestMethod"].Text;
+            int.TryParse(fields["RestTimeoutMs"].Text, out var timeout); g.RestTimeoutMs = timeout;
+            g.RestUsername = fields["RestUsername"].Text; g.RestPassword = fields["RestPassword"].Text; g.MqttHost = fields["MqttHost"].Text;
+            int.TryParse(fields["MqttPort"].Text, out var port); g.MqttPort = port;
+            g.MqttClientId = fields["MqttClientId"].Text; g.MqttTopic = fields["MqttTopic"].Text;
+            int.TryParse(fields["MqttQos"].Text, out var qos); g.MqttQos = qos;
+            int.TryParse(fields["MqttKeepAliveSeconds"].Text, out var keepAlive); g.MqttKeepAliveSeconds = keepAlive;
+            g.MqttUsername = fields["MqttUsername"].Text; g.MqttPassword = fields["MqttPassword"].Text; UpdateDirty();
         }
 
         private void BindPlcTab()

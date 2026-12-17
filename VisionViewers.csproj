@@ -220,6 +220,7 @@
     <Compile Include="Entities\VisionViewSetting.cs" />
     <Compile Include="Entities\LogApp.cs" />
     <Compile Include="Services\SettingServices.cs" />
+    <Compile Include="Entities\Sig300GatewayConfiguration.cs" />
     <Compile Include="Services\SettingsEditorService.cs" />
     <Compile Include="Services\AppSettingsService.cs" />
     <Compile Include="Services\LicenseService.cs" />

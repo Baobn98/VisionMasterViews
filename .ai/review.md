@@ -287,3 +287,93 @@ Thêm nút copy trong cùng form. Giữ nguyên thay đổi có sẵn của ngư
 
 ## Kết luận
 Nút copy dùng key đang hiển thị, không tính lại theo textbox Machine ID. Có thể thử lại khi clipboard lỗi; chưa kiểm UI tương tác thực tế.
+# Review — cấu hình gateway SIG300 — vòng 0
+- Branch / commit: ai/sig300-gateway / aa91194
+- Verdict: CHANGES_REQUESTED
+- Đã kiểm: trạng thái repo và `git diff --ignore-all-space --stat`; task card; `VisionDbContext` schema/migrations; `MapPLC`; `SettingsEditorService` draft/load/validate/transaction; FormSetting tab construction, dirty snapshot và save.
+- Chưa kiểm được: phần cấu hình SIG300 chưa tồn tại; chưa build hoặc chạy UI.
+
+## Findings
+- [MAJOR] Data/VisionDbContext.cs — chưa có bảng gateway hoặc migration field SIG300 — không thể lưu cấu hình dùng chung và mapping gateway ở DB cũ — thêm bảng cấu hình duy nhất và migration idempotent cho MapPLCs.
+- [MAJOR] Services/SettingsEditorService.cs — draft/load/save không chứa cấu hình SIG300 hoặc key nguồn — Settings không thể lưu/nạp cấu hình gateway đồng transaction — bổ sung vào session/draft/validation/save.
+- [MAJOR] FormSetting.cs — UI không có cấu hình REST/MQTT hoặc key/tag trên mapping — người dùng không thể cấu hình — thêm UI localize, masked credential nếu có trường bí mật.
+
+## Kết luận
+Baseline thiếu toàn bộ khả năng trong task card. Tiến hành trên branch riêng; giữ nguyên diff sẵn có của AGENTS.md và VisionViewers.csproj.
+
+# Review — cấu hình gateway SIG300 — vòng 1
+- Branch / commit: ai/sig300-gateway / 7604f24 (baseline aa91194)
+- Verdict: PASS
+- Đã kiểm: migration tạo bảng singleton (không dùng timestamp mặc định rỗng) và thêm `MapPLCs.Sig300Tag` idempotent; config load/save đi qua SettingsEditorService transaction; REST/MQTT draft, validation, dirty snapshot; password textbox được che; field tag trong mapping grid; giữ nguyên multiplier và các cột mapping cũ; build Debug vào thư mục tạm thành công; `git diff --check`.
+- Chưa kiểm được: DB legacy/new chạy thực tế, Settings UI lưu/đóng/mở lại, runtime gateway/PLC; không kết nối thiết bị trong task.
+
+## Findings
+- [MINOR] Data/VisionDbContext.cs:168 — REST/MQTT credential được lưu dạng rõ — người có quyền đọc file SQLite có thể xem username/password — đã được chủ dự án chấp thuận ngày 2026-12-16; hạn chế quyền truy cập file DB theo chính sách vận hành.
+- Finding validation gateway trước đây nằm trong vòng lặp VisionView; đã chuyển ra ngoài nên luôn được validate kể cả khi chưa tạo VisionView.
+
+## Kết luận
+Build thành công trên output tạm; warning MSB3245 về `System.Numerics.Vectors` tồn tại và chưa xác nhận baseline. Không còn BLOCKER/MAJOR mở trong review tĩnh; migration/UI chưa được chạy trên DB thực.
+
+# Review — Ẩn hiện từng VisionView — vòng 0
+- Branch / commit: ai/visionview-visibility / 3edb9562fe733b7d511b9861fe8df04b3519dbc8 (baseline ai/sig300-gateway)
+- Verdict: CHANGES_REQUESTED
+- Đã kiểm: trạng thái worktree sạch tại baseline; `git diff --ignore-all-space --stat`; `frmMain.ReloadVisionViews`, `LayoutVisionViews`, focus mode, wiring sự kiện, `VisionView` toolbar, StudioIcons và tài nguyên icon. Mỗi view được lưu trong `_views`; focus hiện chỉ đưa một view lên lưới, reload đồng bộ danh sách cấu hình.
+- Chưa kiểm được: chưa có nút ẩn/hiện theo từng view; chưa build hoặc chạy giao diện.
+
+## Findings
+- [MAJOR] frmMain.cs:610 — layout hiện đưa mọi VisionView vào lưới và không có trạng thái ẩn riêng — không thể ẩn view theo yêu cầu — thêm trạng thái UI theo ID, nút trên từng thẻ và cách truy cập để hiện lại.
+- [MAJOR] UserControlls/VisionView.cs:267 — nút hiện tại chỉ yêu cầu phóng to/thu nhỏ — không có thao tác ẩn riêng từng view — thêm sự kiện và nút ẩn/hiện có accessible name/localized tooltip.
+
+## Kết luận
+Baseline chưa có khả năng ẩn từng VisionView. Triển khai trạng thái hiển thị chỉ ở UI, bảo toàn view control và luồng xử lý; đảm bảo có đường hiện lại và tương tác đúng với focus/reload.
+
+
+# Review — Ẩn hiện từng VisionView — vòng 1
+- Branch / commit: ai/visionview-visibility / a9758bede80fe393ecd6f3291dc421f5361f40ca
+- Verdict: PASS
+- Đã kiểm: diff triển khai 3 file so với baseline; sự kiện nút ẩn; danh sách ẩn theo ID; menu khôi phục riêng/hiện tất cả; lưới khi một phần hoặc tất cả view ẩn; ẩn view đang focus; danh sách ID sau reload; polling PLC vẫn duyệt mọi view; dispose control khi đóng; localization và tồn tại PNG icon. `git diff --check HEAD^ HEAD` đạt. Kiểm tra tĩnh 10 điều kiện đạt. Build Debug solution đạt vào thư mục output tạm, warning duy nhất là MSB3245 không resolve `System.Numerics.Vectors`.
+- Chưa kiểm được: mở app và smoke test thao tác UI; baseline warning System.Numerics.Vectors chưa được xác định. Không kết nối PLC thật.
+
+## Findings
+- Hai finding MAJOR baseline (thiếu nút ẩn riêng và không có đường khôi phục) đã xử lý. Không còn BLOCKER/MAJOR mở trong phạm vi task.
+- [MINOR] Verify — chưa xác nhận tương tác trên app đang chạy và nguồn gốc warning MSB3245 — cần smoke test tại môi trường vận hành và so baseline build nếu cần phân loại warning.
+
+## Kết luận
+Ẩn/hiện chỉ thay đổi bố cục UI, không xóa cấu hình hoặc ngừng trigger; view có thể khôi phục từng cái hoặc khôi phục tất cả. Build thành công và kiểm tra tĩnh đạt; interactive UI/PLC vẫn cần kiểm tại app vận hành.
+
+# Review — Sửa lỗi khôi phục VisionView đã ẩn — vòng 0
+- Branch / commit: ai/visionview-visibility / 0d325583b65023681d4a44f6e21a2f1bd80d8516
+- Verdict: CHANGES_REQUESTED
+- Đã kiểm: working tree sạch và `git diff --ignore-all-space --stat`; handler `ShowHiddenViewsMenu`, khôi phục một/mọi view, `FormClosed` disposal và luồng rebuild layout.
+- Chưa kiểm được: chưa áp dụng sửa lỗi hoặc chạy app tương tác; chưa xác định được stack trace cụ thể ngoài thông báo trên screenshot.
+
+## Findings
+- [BLOCKER] frmMain.cs:634 — `ContextMenuStrip` bị dispose ngay trong sự kiện `Closed` — click khôi phục còn có thể đang được WinForms xử lý sau khi menu đóng, dẫn tới truy cập object đã dispose như lỗi người dùng gặp — giữ menu sống theo vòng đời form (hoặc trì hoãn dispose an toàn sau khi xử lý click).
+
+## Kết luận
+Lỗi nằm trong vòng đời menu khôi phục; menu được tạo mới mỗi lần bấm và dispose đồng bộ khi `Closed`. Cần sửa quyền sở hữu/vòng đời menu trước khi review lại.
+
+# Review — Sửa lỗi khôi phục VisionView đã ẩn — vòng 1
+- Branch / commit: ai/visionview-visibility / 66b4f86c9cdd0b1b7c1d2a4c8ed3f4e0e850a7b8
+- Verdict: PASS
+- Đã kiểm: handler mở menu khôi phục; không còn dispose trong `Closed`; menu được sở hữu ở cấp form; dọn menu khi mở menu mới và khi form đóng; khôi phục từng view/hiện tất cả vẫn đi qua layout hiện có; không phát sinh thay đổi PLC/runtime; `git diff --check`; build Debug solution vào thư mục tạm.
+- Chưa kiểm được: smoke test UI trực tiếp trên máy người dùng và stack trace đầy đủ từ log. Build vẫn có warning MSB3245 về `System.Numerics.Vectors`, chưa xác định được nguồn gốc baseline.
+
+## Findings
+- Không còn finding BLOCKER hoặc MAJOR trong phạm vi task.
+
+## Kết luận
+Nguyên nhân trực tiếp đã được loại bỏ: `ContextMenuStrip` không còn bị dispose đồng bộ trong lúc WinForms hoàn tất click/đóng menu. Vòng đời menu được quản lý theo form, không thay đổi cấu hình VisionView hay luồng PLC. Có thể bàn giao để người dùng smoke test thao tác hiện lại view.
+
+# Review — Sửa lỗi khôi phục VisionView đã ẩn — vòng 2
+- Branch / commit: ai/visionview-visibility / da4a962d7d8bac6ec5b91615d575b6abb240ae75
+- Verdict: PASS
+- Đã kiểm: toàn bộ thay đổi tính năng từ baseline `3edb956`; phần fix từ `0d32558`; wiring nút ẩn và menu hiện lại; xử lý ẩn view focus, lưới rỗng, khôi phục riêng/hiện tất cả; reload và polling PLC; ownership/disposal của menu; localization, icon; tham chiếu `SetFocusedLayout`; `git diff --check` trên cập nhật review/task card hiện tại.
+- Chưa kiểm được: smoke test UI trực tiếp và stack trace đầy đủ từ máy gặp lỗi. Không build lại ở vòng review này; commit fix đã có build Debug thành công được ghi tại task card.
+- Ngoài phạm vi: working tree có thay đổi chưa commit tại `FormSetting.cs` và `VisionViewers.csproj`; chỉ thay đổi whitespace trong FormSetting và line-ending/format project file theo diff xem được. Không đưa vào review hoặc sửa.
+
+## Findings
+- Không còn finding BLOCKER/MAJOR/MINOR/NIT mở trong phạm vi review.
+
+## Kết luận
+Diff đã review lại: thay đổi vòng đời menu giải quyết được đường dispose đồng bộ tại `Closed`, còn các luồng restore/focus/layout giữ nguyên ý đồ. Không thấy lỗi mới trong diff; xác nhận cuối cùng vẫn cần thao tác trên app đang chạy để tái kiểm lỗi người dùng báo.

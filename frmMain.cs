@@ -19,6 +19,10 @@ namespace VisionViewers
         private static readonly Color Muted = VisionViewers.StudioTheme.Muted;
 
         private readonly Dictionary<int, Control> _views = new Dictionary<int, Control>();
+        private readonly HashSet<int> _hiddenVisionViewIds = new HashSet<int>();
+        private Button _showHiddenViewsButton;
+        private ContextMenuStrip _hiddenViewsMenu;
+        private readonly ToolTip _hiddenViewsToolTip = new ToolTip();
         private IList<VisionViewModel> _visionViewModels = new List<VisionViewModel>();
         private Control _focusedView;
         private const int StationPanelWidth = 294;
@@ -122,6 +126,7 @@ namespace VisionViewers
             exportButton.Enabled = false;
             togglePanelButton.Click += ToggleStationPanel;
             restoreGridButton.Click += (sender, e) => FocusView(null);
+            _showHiddenViewsButton.Click += ShowHiddenViewsMenu;
             resultsFilterComboBox.SelectedIndexChanged += (sender, e) =>
             {
                 dateFilterPanel.Visible = resultsFilterComboBox.SelectedIndex == 1;
@@ -132,6 +137,14 @@ namespace VisionViewers
             {
                 _timerPlc.Stop();
                 _timerPlc.Dispose();
+                if (_hiddenViewsMenu != null)
+                {
+                    _hiddenViewsMenu.Dispose();
+                    _hiddenViewsMenu = null;
+                }
+                _hiddenViewsToolTip.Dispose();
+                foreach (var view in _views.Values.ToArray()) view.Dispose();
+                _views.Clear();
                 DisposePlcClient();
             };
 
@@ -172,6 +185,7 @@ namespace VisionViewers
             _toggleFooter.Text = _footerVisible ? Localize("Hide history", "Ẩn lịch sử", "이력 숨기기") : Localize("Show history", "Hiện lịch sử", "이력 표시");
             togglePanelButton.Text = _stationPanelVisible ? Localize("Hide panel", "Ẩn thông số", "패널 숨기기") : Localize("Show panel", "Hiện thông số", "패널 표시");
             restoreGridButton.Text = Localize("Restore grid", "Về lưới", "그리드로 돌아가기");
+            SetHiddenViewsButtonState();
             setPlcStatus();
         }
 
@@ -428,6 +442,7 @@ namespace VisionViewers
             var selectedId = (visionViewComboBox.SelectedItem as VisionViewModel)?.Id;
             _visionViewModels = VisionViewService.GetVisionViewModels();
             var ids = new HashSet<int>(_visionViewModels.Select(solution => solution.Id));
+            _hiddenVisionViewIds.RemoveWhere(id => !ids.Contains(id));
             renderGrid.SuspendLayout();
             try
             {
@@ -605,40 +620,105 @@ namespace VisionViewers
             // Its own gesture forwards double-clicks from the renderer to this event.
             visionView.ToggleFocusRequested += (sender, e) =>
                 FocusView(_focusedView == visionView ? null : visionView);
+            visionView.HideViewRequested += (sender, e) => HideVisionView(visionView);
+        }
+
+        private void HideVisionView(UserControlls.VisionView view)
+        {
+            if (view?.Info == null) return;
+            _hiddenVisionViewIds.Add(view.Info.Id);
+            if (ReferenceEquals(_focusedView, view)) _focusedView = null;
+            LayoutVisionViews();
+        }
+
+        private void ShowHiddenViewsMenu(object sender, EventArgs e)
+        {
+            var hidden = _visionViewModels.Where(solution => _hiddenVisionViewIds.Contains(solution.Id)).ToList();
+            if (hidden.Count == 0) return;
+
+            if (_hiddenViewsMenu != null)
+            {
+                _hiddenViewsMenu.Dispose();
+                _hiddenViewsMenu = null;
+            }
+
+            var menu = new ContextMenuStrip();
+            _hiddenViewsMenu = menu;
+            foreach (var solution in hidden)
+            {
+                int viewId = solution.Id;
+                var item = new ToolStripMenuItem(solution.Name + " — " + Localize("Show", "Hiện", "표시"));
+                item.Click += (menuSender, menuEvent) => ShowVisionView(viewId);
+                menu.Items.Add(item);
+            }
+            if (hidden.Count > 1)
+            {
+                menu.Items.Add(new ToolStripSeparator());
+                var showAll = new ToolStripMenuItem(Localize("Show all", "Hiện tất cả", "모두 표시"));
+                showAll.Click += (menuSender, menuEvent) => ShowAllVisionViews();
+                menu.Items.Add(showAll);
+            }
+            menu.Show(_showHiddenViewsButton, new Point(0, _showHiddenViewsButton.Height));
+        }
+
+        private void ShowVisionView(int viewId)
+        {
+            if (!_hiddenVisionViewIds.Remove(viewId)) return;
+            _focusedView = null;
+            LayoutVisionViews();
+        }
+
+        private void ShowAllVisionViews()
+        {
+            if (_hiddenVisionViewIds.Count == 0) return;
+            _hiddenVisionViewIds.Clear();
+            _focusedView = null;
+            LayoutVisionViews();
+        }
+
+        private void SetHiddenViewsButtonState()
+        {
+            if (_showHiddenViewsButton == null) return;
+            int hiddenCount = _hiddenVisionViewIds.Count;
+            _showHiddenViewsButton.Enabled = hiddenCount != 0;
+            string accessibleName = Localize("Show hidden VisionViews", "Hiện VisionView đã ẩn", "숨긴 VisionView 표시") + " (" + hiddenCount + ")";
+            _showHiddenViewsButton.AccessibleName = accessibleName;
+            _hiddenViewsToolTip.SetToolTip(_showHiddenViewsButton, accessibleName);
         }
 
         private void LayoutVisionViews()
         {
-            var visible = _focusedView == null
-                ? _visionViewModels.Select(solution => _views[solution.Id]).ToList()
-                : new List<Control>
-                {
-                    _focusedView
-                };
-            noViewsLabel.Visible = visible.Count == 0;
-            noViewsLabel.Text = Localize("No VisionView. Add a view in Settings.", "Chưa có VisionView. Thêm view trong Cài đặt.", "VisionView가 없습니다. 설정에서 뷰를 추가하세요.");
-            renderGrid.Visible = visible.Count != 0;
+            var available = _visionViewModels
+                .Where(solution => !_hiddenVisionViewIds.Contains(solution.Id) && _views.ContainsKey(solution.Id))
+                .Select(solution => _views[solution.Id]).ToList();
+            if (_focusedView != null && !available.Contains(_focusedView)) _focusedView = null;
+            var visible = _focusedView == null ? available : new List<Control> { _focusedView };
+            noViewsLabel.Text = _visionViewModels.Count == 0
+                ? Localize("No VisionView. Add a view in Settings.", "Chưa có VisionView. Thêm view trong Cài đặt.", "VisionView가 없습니다. 설정에서 뷰를 추가하세요.")
+                : Localize("All VisionViews are hidden. Use the grid button to show one.", "Tất cả VisionView đang ẩn. Dùng nút lưới để hiện lại.", "모든 VisionView가 숨겨져 있습니다. 그리드 버튼으로 다시 표시하세요.");
             restoreGridButton.Visible = _focusedView != null;
             restoreGridButton.Text = Localize("Restore grid", "Về lưới", "그리드로 돌아가기");
-            if (visible.Count == 0) return;
+            SetHiddenViewsButtonState();
 
-            int columns = visible.Count <= 4
-                ? Math.Min(visible.Count, 2)
-                : Math.Min(visible.Count, Math.Max(1, Math.Min(3, (cameraArea.Width - 18) / 315)));
-            int rows = (visible.Count + columns - 1) / columns;
             renderGrid.SuspendLayout();
             try
             {
-                // Detach the old layout before rebuilding it. Repositioning hidden
-                // controls to (-1, -1) lets TableLayoutPanel auto-place them and can
-                // leave children (or stale cells) behind after focus mode is closed.
+                // Detach all controls before rebuilding the grid, including when all views are hidden.
                 foreach (var view in _views.Values)
                 {
                     view.Visible = false;
-                    if (ReferenceEquals(view.Parent, renderGrid))
-                        renderGrid.Controls.Remove(view);
+                    if (ReferenceEquals(view.Parent, renderGrid)) renderGrid.Controls.Remove(view);
                 }
 
+                noViewsLabel.Visible = visible.Count == 0;
+                renderGrid.Visible = visible.Count != 0;
+                renderGrid.Height = Math.Max(cameraArea.ClientSize.Height, 164);
+                if (visible.Count == 0) return;
+
+                int columns = visible.Count <= 4
+                    ? Math.Min(visible.Count, 2)
+                    : Math.Min(visible.Count, Math.Max(1, Math.Min(3, (cameraArea.Width - 18) / 315)));
+                int rows = (visible.Count + columns - 1) / columns;
                 renderGrid.ColumnCount = columns;
                 renderGrid.RowCount = rows;
                 renderGrid.ColumnStyles.Clear();
@@ -649,9 +729,11 @@ namespace VisionViewers
                 {
                     var view = visible[i];
                     if (view is UserControlls.VisionView visionView)
-                        visionView.SetFocusedLayout(ReferenceEquals(_focusedView, visionView));
-                    if (view.Parent != renderGrid) renderGrid.Controls.Add(view, i % columns, i / columns);
-                    else renderGrid.SetCellPosition(view, new TableLayoutPanelCellPosition(i % columns, i / columns));
+                        visionView.SetFocusedLayout(ReferenceEquals(_focusedView, visionView),
+                            Localize("Expand view", "Phóng to view", "뷰 확대"),
+                            Localize("Restore view", "Thu nhỏ view", "뷰 복원"),
+                            Localize("Hide VisionView", "Ẩn VisionView", "VisionView 숨기기"));
+                    renderGrid.Controls.Add(view, i % columns, i / columns);
                     view.Visible = true;
                 }
                 renderGrid.Height = Math.Max(cameraArea.ClientSize.Height, rows * 164);

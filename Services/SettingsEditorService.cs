@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -18,8 +18,28 @@ namespace VisionViewers.Services
         {
             public DeviceDraft[] Plcs { get; set; }
             public DeviceDraft[] Controllers { get; set; }
+            public GatewayDraft Gateway { get; set; } = new GatewayDraft();
             public BindingList<VisionViewDraft> VisionViews { get; } = new BindingList<VisionViewDraft>();
             internal string Baseline { get; set; }
+        }
+
+        internal sealed class GatewayDraft
+        {
+            public bool Enabled { get; set; }
+            public string RestBaseUrl { get; set; } = "";
+            public string RestPath { get; set; } = "";
+            public string RestMethod { get; set; } = "GET";
+            public int RestTimeoutMs { get; set; } = 5000;
+            public string RestUsername { get; set; } = "";
+            public string RestPassword { get; set; } = "";
+            public string MqttHost { get; set; } = "";
+            public int MqttPort { get; set; } = 1883;
+            public string MqttClientId { get; set; } = "";
+            public string MqttTopic { get; set; } = "";
+            public int MqttQos { get; set; }
+            public int MqttKeepAliveSeconds { get; set; } = 60;
+            public string MqttUsername { get; set; } = "";
+            public string MqttPassword { get; set; } = "";
         }
 
         internal sealed class DeviceDraft
@@ -55,6 +75,7 @@ namespace VisionViewers.Services
             public int Id { get; set; }
             public string Address { get; set; } = "";
             public string ColumnName { get; set; } = "";
+            public string Sig300Tag { get; set; } = "";
             public decimal Multiplier { get; set; } = 100m;
             public string Access { get; set; } = nameof(PlcAccessTypeEnum.Read);
         }
@@ -106,7 +127,8 @@ namespace VisionViewers.Services
                 Plcs = db.PLCs.Where(x => !x.IsDeleted).OrderBy(x => x.Id).ToList()
                     .Select(x => new DeviceDraft { Id = x.Id, Name = x.Name, Ip = x.IP, Port = x.Port }).ToArray(),
                 Controllers = db.LightControllers.Where(x => !x.IsDeleted).OrderBy(x => x.Id).ToList()
-                    .Select(x => new DeviceDraft { Id = x.Id, Name = "Controller #" + x.Id, Ip = x.IP, Port = x.Port }).ToArray()
+                    .Select(x => new DeviceDraft { Id = x.Id, Name = "Controller #" + x.Id, Ip = x.IP, Port = x.Port }).ToArray(),
+                Gateway = db.Sig300GatewayConfigurations.Select(x => new GatewayDraft { Enabled = x.Enabled, RestBaseUrl = x.RestBaseUrl, RestPath = x.RestPath, RestMethod = x.RestMethod, RestTimeoutMs = x.RestTimeoutMs, RestUsername = x.RestUsername, RestPassword = x.RestPassword, MqttHost = x.MqttHost, MqttPort = x.MqttPort, MqttClientId = x.MqttClientId, MqttTopic = x.MqttTopic, MqttQos = x.MqttQos, MqttKeepAliveSeconds = x.MqttKeepAliveSeconds, MqttUsername = x.MqttUsername, MqttPassword = x.MqttPassword }).FirstOrDefault() ?? new GatewayDraft()
             };
             var mappings = db.MapPLCs.Where(x => !x.IsDeleted && !x.VisionView.IsDeleted).OrderBy(x => x.Id).ToList().ToLookup(x => x.VisionViewId);
             var lights = db.MapLightControllers.Where(x => !x.IsDeleted).OrderBy(x => x.Id).ToList();
@@ -132,7 +154,7 @@ namespace VisionViewers.Services
                         draft.ResetTrigger = map.AccessType == (int)PlcAccessTypeEnum.ReadWrite;
                     }
                     else
-                        draft.Mappings.Add(new PlcMappingDraft { Id = map.Id, Address = map.AddressRegister, ColumnName = map.ColumnName ?? "", Multiplier = map.Multiplier, Access = ((PlcAccessTypeEnum)map.AccessType).ToString() });
+                        draft.Mappings.Add(new PlcMappingDraft { Id = map.Id, Address = map.AddressRegister, ColumnName = map.ColumnName ?? "", Sig300Tag = map.Sig300Tag ?? "", Multiplier = map.Multiplier, Access = ((PlcAccessTypeEnum)map.AccessType).ToString() });
                 }
                 if (lightByVisionView.TryGetValue(solution.Id, out var light))
                 {
@@ -177,6 +199,8 @@ namespace VisionViewers.Services
             foreach (var device in session.Plcs.Take(1).Concat(session.Controllers))
                 if (!ValidEndpoint(device.Ip, device.Port))
                     throw new ValidationError($"Enter a valid IP address and port (1–65535) for {device.Name}.", "device", device: device);
+                if (session.Gateway.RestBaseUrl?.Length > 2048 || session.Gateway.RestPath?.Length > 1024 || session.Gateway.RestMethod?.Length > 10 || session.Gateway.RestTimeoutMs < 100 || session.Gateway.RestTimeoutMs > 120000 || session.Gateway.MqttHost?.Length > 255 || session.Gateway.MqttPort < 1 || session.Gateway.MqttPort > 65535 || session.Gateway.MqttClientId?.Length > 256 || session.Gateway.MqttTopic?.Length > 512 || session.Gateway.MqttQos < 0 || session.Gateway.MqttQos > 2 || session.Gateway.MqttKeepAliveSeconds < 1 || session.Gateway.MqttKeepAliveSeconds > 65535 || session.Gateway.RestUsername?.Length > 256 || session.Gateway.RestPassword?.Length > 1024 || session.Gateway.MqttUsername?.Length > 256 || session.Gateway.MqttPassword?.Length > 1024)
+                    throw new ValidationError("SIG300 settings contain an invalid value or exceed the allowed length.", "sig300");
             var assigned = new Dictionary<string, VisionViewDraft>(StringComparer.Ordinal);
             foreach (var solution in session.VisionViews)
             {
@@ -198,7 +222,7 @@ namespace VisionViewers.Services
                     throw new ValidationError("Select an active controller or None.", "visionViewController", solution);
                 if (solution.TriggerAddress?.Trim().Length > 256)
                     throw new ValidationError("Enter a PLC trigger address of up to 256 characters.", "visionViewTriggerAddress", solution);
-                if (solution.Mappings.Any(x => string.IsNullOrWhiteSpace(x.Address) || x.Address.Trim().Length > 256 ||
+                if (solution.Mappings.Any(x => string.IsNullOrWhiteSpace(x.Address) || x.Address.Trim().Length > 256 || x.Sig300Tag?.Length > 512 ||
                     (x.Access != nameof(PlcAccessTypeEnum.Read) && x.Access != nameof(PlcAccessTypeEnum.Write))))
                     throw new ValidationError("Enter an address and select Read or Write for every PLC mapping.", "plcMappings", solution);
                 var resultColumnNames = new HashSet<string>(solution.Tools.SelectMany(x => x.Columns).Select(x => x.Name), StringComparer.Ordinal);
@@ -248,6 +272,9 @@ namespace VisionViewers.Services
                     throw new ValidationError("Settings changed in the database. Copy any pending edits, then reopen Settings and try again.");
                 Validate(session, original);
                 var now = DateTime.UtcNow;
+                var gateway = db.Sig300GatewayConfigurations.Single(x => x.Id == 1);
+                var g = session.Gateway;
+                gateway.Enabled = g.Enabled; gateway.RestBaseUrl = g.RestBaseUrl?.Trim() ?? ""; gateway.RestPath = g.RestPath?.Trim() ?? ""; gateway.RestMethod = string.IsNullOrWhiteSpace(g.RestMethod) ? "GET" : g.RestMethod.Trim().ToUpperInvariant(); gateway.RestTimeoutMs = g.RestTimeoutMs; gateway.RestUsername = g.RestUsername ?? ""; gateway.RestPassword = g.RestPassword ?? ""; gateway.MqttHost = g.MqttHost?.Trim() ?? ""; gateway.MqttPort = g.MqttPort; gateway.MqttClientId = g.MqttClientId?.Trim() ?? ""; gateway.MqttTopic = g.MqttTopic?.Trim() ?? ""; gateway.MqttQos = g.MqttQos; gateway.MqttKeepAliveSeconds = g.MqttKeepAliveSeconds; gateway.MqttUsername = g.MqttUsername ?? ""; gateway.MqttPassword = g.MqttPassword ?? "";
                 var solutions = db.VisionViews.Where(x => !x.IsDeleted).ToList().ToDictionary(x => x.Id);
                 var mapRows = db.MapPLCs.Where(x => !x.IsDeleted).ToList().ToLookup(x => x.VisionViewId);
                 var lightRows = db.MapLightControllers.Where(x => !x.IsDeleted).ToList().ToLookup(x => x.VisionViewId);
@@ -326,8 +353,8 @@ namespace VisionViewers.Services
                     {
                         var row = item.Id == 0 ? new MapPLC { VisionView = entity, CreateDateTime = now } : mapRows[draft.Id].Single(x => x.Id == item.Id);
                         var access = (int)System.Enum.Parse(typeof(PlcAccessTypeEnum), item.Access);
-                        if (row.AddressRegister != item.Address || row.AccessType != access || row.ColumnName != item.ColumnName || row.Multiplier != item.Multiplier)
-                        { row.AddressRegister = item.Address.Trim(); row.AccessType = access; row.ColumnName = string.IsNullOrWhiteSpace(item.ColumnName) ? null : item.ColumnName.Trim(); row.Multiplier = item.Multiplier; row.UpdateDateTime = now; }
+                        if (row.AddressRegister != item.Address || row.AccessType != access || row.ColumnName != item.ColumnName || row.Sig300Tag != item.Sig300Tag || row.Multiplier != item.Multiplier)
+                        { row.AddressRegister = item.Address.Trim(); row.AccessType = access; row.ColumnName = string.IsNullOrWhiteSpace(item.ColumnName) ? null : item.ColumnName.Trim(); row.Sig300Tag = string.IsNullOrWhiteSpace(item.Sig300Tag) ? null : item.Sig300Tag.Trim(); row.Multiplier = item.Multiplier; row.UpdateDateTime = now; }
                         if (item.Id == 0) { db.MapPLCs.Add(row); newMappings.Add(new KeyValuePair<PlcMappingDraft, MapPLC>(item, row)); }
                     }
                     var trigger = mapRows[draft.Id].SingleOrDefault(x => x.IsTrigger);
