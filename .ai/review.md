@@ -326,3 +326,17 @@ Build thành công trên output tạm; warning MSB3245 về `System.Numerics.Vec
 
 ## Kết luận
 Baseline chưa có khả năng ẩn từng VisionView. Triển khai trạng thái hiển thị chỉ ở UI, bảo toàn view control và luồng xử lý; đảm bảo có đường hiện lại và tương tác đúng với focus/reload.
+
+
+# Review — Ẩn hiện từng VisionView — vòng 1
+- Branch / commit: ai/visionview-visibility / a9758bede80fe393ecd6f3291dc421f5361f40ca
+- Verdict: PASS
+- Đã kiểm: diff triển khai 3 file so với baseline; sự kiện nút ẩn; danh sách ẩn theo ID; menu khôi phục riêng/hiện tất cả; lưới khi một phần hoặc tất cả view ẩn; ẩn view đang focus; danh sách ID sau reload; polling PLC vẫn duyệt mọi view; dispose control khi đóng; localization và tồn tại PNG icon. `git diff --check HEAD^ HEAD` đạt. Kiểm tra tĩnh 10 điều kiện đạt. Build Debug solution đạt vào thư mục output tạm, warning duy nhất là MSB3245 không resolve `System.Numerics.Vectors`.
+- Chưa kiểm được: mở app và smoke test thao tác UI; baseline warning System.Numerics.Vectors chưa được xác định. Không kết nối PLC thật.
+
+## Findings
+- Hai finding MAJOR baseline (thiếu nút ẩn riêng và không có đường khôi phục) đã xử lý. Không còn BLOCKER/MAJOR mở trong phạm vi task.
+- [MINOR] Verify — chưa xác nhận tương tác trên app đang chạy và nguồn gốc warning MSB3245 — cần smoke test tại môi trường vận hành và so baseline build nếu cần phân loại warning.
+
+## Kết luận
+Ẩn/hiện chỉ thay đổi bố cục UI, không xóa cấu hình hoặc ngừng trigger; view có thể khôi phục từng cái hoặc khôi phục tất cả. Build thành công và kiểm tra tĩnh đạt; interactive UI/PLC vẫn cần kiểm tại app vận hành.
