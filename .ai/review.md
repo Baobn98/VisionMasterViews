@@ -364,3 +364,16 @@ Lỗi nằm trong vòng đời menu khôi phục; menu được tạo mới mỗ
 
 ## Kết luận
 Nguyên nhân trực tiếp đã được loại bỏ: `ContextMenuStrip` không còn bị dispose đồng bộ trong lúc WinForms hoàn tất click/đóng menu. Vòng đời menu được quản lý theo form, không thay đổi cấu hình VisionView hay luồng PLC. Có thể bàn giao để người dùng smoke test thao tác hiện lại view.
+
+# Review — Sửa lỗi khôi phục VisionView đã ẩn — vòng 2
+- Branch / commit: ai/visionview-visibility / da4a962d7d8bac6ec5b91615d575b6abb240ae75
+- Verdict: PASS
+- Đã kiểm: toàn bộ thay đổi tính năng từ baseline `3edb956`; phần fix từ `0d32558`; wiring nút ẩn và menu hiện lại; xử lý ẩn view focus, lưới rỗng, khôi phục riêng/hiện tất cả; reload và polling PLC; ownership/disposal của menu; localization, icon; tham chiếu `SetFocusedLayout`; `git diff --check` trên cập nhật review/task card hiện tại.
+- Chưa kiểm được: smoke test UI trực tiếp và stack trace đầy đủ từ máy gặp lỗi. Không build lại ở vòng review này; commit fix đã có build Debug thành công được ghi tại task card.
+- Ngoài phạm vi: working tree có thay đổi chưa commit tại `FormSetting.cs` và `VisionViewers.csproj`; chỉ thay đổi whitespace trong FormSetting và line-ending/format project file theo diff xem được. Không đưa vào review hoặc sửa.
+
+## Findings
+- Không còn finding BLOCKER/MAJOR/MINOR/NIT mở trong phạm vi review.
+
+## Kết luận
+Diff đã review lại: thay đổi vòng đời menu giải quyết được đường dispose đồng bộ tại `Closed`, còn các luồng restore/focus/layout giữ nguyên ý đồ. Không thấy lỗi mới trong diff; xác nhận cuối cùng vẫn cần thao tác trên app đang chạy để tái kiểm lỗi người dùng báo.

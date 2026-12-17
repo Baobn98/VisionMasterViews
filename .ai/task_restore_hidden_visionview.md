@@ -16,5 +16,3 @@
 - Thay đổi: `frmMain.cs` không còn dispose `ContextMenuStrip` trong `Closed`; menu được giữ ở cấp form và dọn khi mở menu mới hoặc đóng form.
 - Verify: `git diff --check` đạt; `dotnet msbuild VisionViewers.Ver2.slnx /t:Build /p:Configuration=Debug /p:OutputPath=C:\Users\USER\AppData\Local\Temp\VisionViewVisibilityFixBuild\ /v:m` đạt. Warning MSB3245 về `System.Numerics.Vectors` vẫn xuất hiện như lần verify trước.
 - Chưa kiểm: smoke test UI trực tiếp và xác nhận stack trace runtime trên máy người dùng.
-
-
