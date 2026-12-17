@@ -352,3 +352,15 @@ Baseline chưa có khả năng ẩn từng VisionView. Triển khai trạng thá
 
 ## Kết luận
 Lỗi nằm trong vòng đời menu khôi phục; menu được tạo mới mỗi lần bấm và dispose đồng bộ khi `Closed`. Cần sửa quyền sở hữu/vòng đời menu trước khi review lại.
+
+# Review — Sửa lỗi khôi phục VisionView đã ẩn — vòng 1
+- Branch / commit: ai/visionview-visibility / 66b4f86c9cdd0b1b7c1d2a4c8ed3f4e0e850a7b8
+- Verdict: PASS
+- Đã kiểm: handler mở menu khôi phục; không còn dispose trong `Closed`; menu được sở hữu ở cấp form; dọn menu khi mở menu mới và khi form đóng; khôi phục từng view/hiện tất cả vẫn đi qua layout hiện có; không phát sinh thay đổi PLC/runtime; `git diff --check`; build Debug solution vào thư mục tạm.
+- Chưa kiểm được: smoke test UI trực tiếp trên máy người dùng và stack trace đầy đủ từ log. Build vẫn có warning MSB3245 về `System.Numerics.Vectors`, chưa xác định được nguồn gốc baseline.
+
+## Findings
+- Không còn finding BLOCKER hoặc MAJOR trong phạm vi task.
+
+## Kết luận
+Nguyên nhân trực tiếp đã được loại bỏ: `ContextMenuStrip` không còn bị dispose đồng bộ trong lúc WinForms hoàn tất click/đóng menu. Vòng đời menu được quản lý theo form, không thay đổi cấu hình VisionView hay luồng PLC. Có thể bàn giao để người dùng smoke test thao tác hiện lại view.
