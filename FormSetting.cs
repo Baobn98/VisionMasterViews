@@ -164,6 +164,7 @@ namespace VisionViewers
 
             void RefreshText()
             {
+                Text = Localize("HANTEC \u2014 Settings", "HANTEC \u2014 C\u00e0i \u0111\u1eb7t", "HANTEC \u2014 \uc124\uc815");
                 page.Text = Localize("General settings", "Cài đặt chung", "일반 설정");
                 machineIdLabel.Text = "Machine ID";
                 machineIdText.AccessibleName = machineIdLabel.Text;

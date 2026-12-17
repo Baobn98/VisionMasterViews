@@ -93,7 +93,7 @@ namespace VisionViewers
                         Localize("Startup did not complete. Check Settings, then restart the app.",
                             "Khởi động chưa hoàn tất. Kiểm tra Cài đặt rồi khởi động lại ứng dụng.",
                             "시작이 완료되지 않았습니다. 설정을 확인한 후 앱을 다시 시작하세요.") + "\r\n\r\n" + ex.Message,
-                        "VisionViewers", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        "HANTEC", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     Close();
                 }
             };
@@ -165,8 +165,8 @@ namespace VisionViewers
 
         private void ApplyMainLanguage()
         {
-            Text = "VisionViewers";
-            logoPlaceholder.Text = "VisionViewers";
+            Text = "HANTEC";
+            logoPlaceholder.Text = "HANTEC";
             _historyTitle.Text = Localize("Result history", "Lịch sử kết quả", "결과 이력");
             verdictHeading.Text = Localize("Station results", "Kết quả theo trạm", "스테이션 결과");
             if (_resetAllLogsButton != null)

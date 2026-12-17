@@ -17,6 +17,14 @@ namespace VisionViewers
         }
 
         private Label _historyTitle;
+
+        private static Image LoadCompanyLogo()
+        {
+            const string resourceName = "VisionViewers.Brand.hantec_logo.png";
+            using (var stream = typeof(frmMain).Assembly.GetManifestResourceStream(resourceName))
+                return stream == null ? null : new Bitmap(stream);
+        }
+
         private void ApplyStudioAppearance()
         {
             SuspendLayout();
@@ -25,9 +33,14 @@ namespace VisionViewers
             Font = new Font("Segoe UI", 9F);
             ClientSize = new Size(1366, 900);
             MinimumSize = new Size(1100, 760);
-            logoPlaceholder.Text = "VisionViewers";
+            companyLogo.Image = LoadCompanyLogo();
+            companyLogo.BackColor = Color.White;
+            companyLogo.SizeMode = PictureBoxSizeMode.Zoom;
+            companyLogo.Width = 220;
+            companyLogo.Visible = companyLogo.Image != null;
+            logoPlaceholder.Text = companyLogo.Visible ? string.Empty : "HANTEC";
+            logoPlaceholder.Visible = !companyLogo.Visible;
             logoPlaceholder.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
-            companyLogo.Width = 120;
             workspaceLayout.Margin = new Padding(0, 0, 12, 12);
             cameraArea.Margin = Padding.Empty;
             cameraArea.BackColor = Background;
@@ -97,7 +110,7 @@ namespace VisionViewers
                 e.CellStyle.ForeColor = verdict == "OK" ? StudioTheme.Success : StudioTheme.Danger;
                 e.CellStyle.SelectionForeColor = e.CellStyle.ForeColor;
             };
-            var status = TextLabel("VisionViewers  /  Machine vision workspace", 8, false, Muted);
+            var status = TextLabel(Localize("HANTEC  /  Machine vision workspace", "HANTEC", "HANTEC"), 8, false, Muted);
             status.Padding = new Padding(4, 0, 0, 0);
             rootLayout.Controls.Add(status, 0, 3);
             rootLayout.SetColumnSpan(status, 2);

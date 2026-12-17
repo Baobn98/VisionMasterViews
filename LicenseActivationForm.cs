@@ -12,7 +12,7 @@ namespace VisionViewers
         internal LicenseActivationForm(string machineId)
         {
             _machineId = machineId;
-            Text = "VisionViewers Activation";
+            Text = "HANTEC Activation";
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;

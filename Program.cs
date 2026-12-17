@@ -59,7 +59,7 @@ namespace VisionViewers
                 : language == LanguageType.Korean
                     ? "예기치 않은 오류가 발생했습니다. 자세한 내용은 로그에 기록되었습니다."
                     : "An unexpected error occurred. Details were written to the log.";
-            MessageBox.Show(message + "\r\n\r\n" + ex.Message, "VisionViewers", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(message + "\r\n\r\n" + ex.Message, "HANTEC", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 }
