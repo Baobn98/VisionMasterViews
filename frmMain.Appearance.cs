@@ -62,6 +62,15 @@ namespace VisionViewers
                 StudioTheme.Button(button);
             StudioTheme.Button(exportButton, true);
             StudioIcons.Set(settingsButton, "settings-2", keepText: true);
+            settingsButtonHost.Width = 268;
+            tableLayoutPanel1.ColumnCount = 4;
+            tableLayoutPanel1.ColumnStyles.Clear();
+            for (int i = 0; i < 4; i++) tableLayoutPanel1.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 40F));
+            tableLayoutPanel1.Width = 160;
+            _showHiddenViewsButton = new Button { Name = "showHiddenViewsButton" };
+            StudioTheme.Button(_showHiddenViewsButton);
+            MakeIconOnly(_showHiddenViewsButton, "layout-grid", "Show hidden VisionViews");
+            tableLayoutPanel1.Controls.Add(_showHiddenViewsButton, 3, 0);
             MakeIconOnly(restoreGridButton, "layout-grid", "Restore camera grid");
             MakeIconOnly(togglePanelButton, "panel-right", "Show or hide station panel");
             MakeIconOnly(_toggleFooter, "panel-bottom", "Show or hide result history");
