@@ -340,3 +340,15 @@ Baseline chưa có khả năng ẩn từng VisionView. Triển khai trạng thá
 
 ## Kết luận
 Ẩn/hiện chỉ thay đổi bố cục UI, không xóa cấu hình hoặc ngừng trigger; view có thể khôi phục từng cái hoặc khôi phục tất cả. Build thành công và kiểm tra tĩnh đạt; interactive UI/PLC vẫn cần kiểm tại app vận hành.
+
+# Review — Sửa lỗi khôi phục VisionView đã ẩn — vòng 0
+- Branch / commit: ai/visionview-visibility / 0d325583b65023681d4a44f6e21a2f1bd80d8516
+- Verdict: CHANGES_REQUESTED
+- Đã kiểm: working tree sạch và `git diff --ignore-all-space --stat`; handler `ShowHiddenViewsMenu`, khôi phục một/mọi view, `FormClosed` disposal và luồng rebuild layout.
+- Chưa kiểm được: chưa áp dụng sửa lỗi hoặc chạy app tương tác; chưa xác định được stack trace cụ thể ngoài thông báo trên screenshot.
+
+## Findings
+- [BLOCKER] frmMain.cs:634 — `ContextMenuStrip` bị dispose ngay trong sự kiện `Closed` — click khôi phục còn có thể đang được WinForms xử lý sau khi menu đóng, dẫn tới truy cập object đã dispose như lỗi người dùng gặp — giữ menu sống theo vòng đời form (hoặc trì hoãn dispose an toàn sau khi xử lý click).
+
+## Kết luận
+Lỗi nằm trong vòng đời menu khôi phục; menu được tạo mới mỗi lần bấm và dispose đồng bộ khi `Closed`. Cần sửa quyền sở hữu/vòng đời menu trước khi review lại.

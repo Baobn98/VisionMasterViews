@@ -21,6 +21,7 @@ namespace VisionViewers
         private readonly Dictionary<int, Control> _views = new Dictionary<int, Control>();
         private readonly HashSet<int> _hiddenVisionViewIds = new HashSet<int>();
         private Button _showHiddenViewsButton;
+        private ContextMenuStrip _hiddenViewsMenu;
         private readonly ToolTip _hiddenViewsToolTip = new ToolTip();
         private IList<VisionViewModel> _visionViewModels = new List<VisionViewModel>();
         private Control _focusedView;
@@ -136,6 +137,11 @@ namespace VisionViewers
             {
                 _timerPlc.Stop();
                 _timerPlc.Dispose();
+                if (_hiddenViewsMenu != null)
+                {
+                    _hiddenViewsMenu.Dispose();
+                    _hiddenViewsMenu = null;
+                }
                 _hiddenViewsToolTip.Dispose();
                 foreach (var view in _views.Values.ToArray()) view.Dispose();
                 _views.Clear();
@@ -630,8 +636,14 @@ namespace VisionViewers
             var hidden = _visionViewModels.Where(solution => _hiddenVisionViewIds.Contains(solution.Id)).ToList();
             if (hidden.Count == 0) return;
 
+            if (_hiddenViewsMenu != null)
+            {
+                _hiddenViewsMenu.Dispose();
+                _hiddenViewsMenu = null;
+            }
+
             var menu = new ContextMenuStrip();
-            menu.Closed += (menuSender, menuEvent) => menu.Dispose();
+            _hiddenViewsMenu = menu;
             foreach (var solution in hidden)
             {
                 int viewId = solution.Id;
