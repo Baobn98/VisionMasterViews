@@ -93,7 +93,7 @@ Nguồn: finding M3 trong `.ai/review.md`
 ### Task: Thay logo và tên hiển thị thành HANTEC
 - Trạng thái: **IN_REVIEW**
 - Branch: `Add_logo`
-- Commit: `7554ad3` (`feat: apply HANTEC branding`)
+- Commit: `bf477d9` (`feat: apply HANTEC branding`)
 - Tóm tắt: Nhúng logo HANTEC nền trong suốt; hiển thị logo trong vùng nền trắng trên cửa sổ chính; đổi tên ứng dụng/các tiêu đề sản phẩm thành HANTEC; giữ các thuật ngữ và định danh chức năng VisionView.
 - Verify: `MSBuild.exe VisionViewers.Ver2.slnx /t:Build /p:Configuration=Debug /v:m` — PASS; xác nhận executable có manifest resource `VisionViewers.Brand.hantec_logo.png` (6357×1300).
 - Chưa kiểm: Chưa mở giao diện chạy thực tế hoặc thực hiện smoke test vì khởi động ứng dụng tự kết nối PLC theo cấu hình hiện hành.
