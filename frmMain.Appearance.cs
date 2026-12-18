@@ -17,6 +17,14 @@ namespace VisionViewers
         }
 
         private Label _historyTitle;
+
+        private static Image LoadCompanyLogo()
+        {
+            const string resourceName = "VisionViewers.Brand.hantec_logo.png";
+            using (var stream = typeof(frmMain).Assembly.GetManifestResourceStream(resourceName))
+                return stream == null ? null : new Bitmap(stream);
+        }
+
         private void ApplyStudioAppearance()
         {
             SuspendLayout();
@@ -25,9 +33,14 @@ namespace VisionViewers
             Font = new Font("Segoe UI", 9F);
             ClientSize = new Size(1366, 900);
             MinimumSize = new Size(1100, 760);
-            logoPlaceholder.Text = "VisionViewers";
+            companyLogo.Image = LoadCompanyLogo();
+            companyLogo.BackColor = Color.FromArgb(192, 192, 192);
+            companyLogo.SizeMode = PictureBoxSizeMode.Zoom;
+            companyLogo.Width = 220;
+            companyLogo.Visible = companyLogo.Image != null;
+            logoPlaceholder.Text = string.Empty;
+            logoPlaceholder.Visible = false;
             logoPlaceholder.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
-            companyLogo.Width = 120;
             workspaceLayout.Margin = new Padding(0, 0, 12, 12);
             cameraArea.Margin = Padding.Empty;
             cameraArea.BackColor = Background;
@@ -62,6 +75,15 @@ namespace VisionViewers
                 StudioTheme.Button(button);
             StudioTheme.Button(exportButton, true);
             StudioIcons.Set(settingsButton, "settings-2", keepText: true);
+            settingsButtonHost.Width = 268;
+            tableLayoutPanel1.ColumnCount = 4;
+            tableLayoutPanel1.ColumnStyles.Clear();
+            for (int i = 0; i < 4; i++) tableLayoutPanel1.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 40F));
+            tableLayoutPanel1.Width = 160;
+            _showHiddenViewsButton = new Button { Name = "showHiddenViewsButton" };
+            StudioTheme.Button(_showHiddenViewsButton);
+            MakeIconOnly(_showHiddenViewsButton, "layout-grid", "Show hidden VisionViews");
+            tableLayoutPanel1.Controls.Add(_showHiddenViewsButton, 3, 0);
             MakeIconOnly(restoreGridButton, "layout-grid", "Restore camera grid");
             MakeIconOnly(togglePanelButton, "panel-right", "Show or hide station panel");
             MakeIconOnly(_toggleFooter, "panel-bottom", "Show or hide result history");
@@ -71,14 +93,6 @@ namespace VisionViewers
             exportButton.Dock = DockStyle.None;
             exportButton.Anchor = AnchorStyles.Right;
             exportButton.Size = new Size(36, 32);
-            var brand = new Label
-            {
-                Dock = DockStyle.Left, Width = 42, Margin = Padding.Empty,
-                BackColor = StudioTheme.Action, ForeColor = StudioTheme.Text
-            };
-            StudioIcons.Set(brand, "scan-line", 26);
-            headerPanel.Controls.Add(brand);
-            headerPanel.Controls.SetChildIndex(brand, headerPanel.Controls.Count - 1);
             logoPlaceholder.Padding = new Padding(12, 0, 0, 0);
             StudioTheme.Grid(resultsGrid);
             resultsGrid.CellFormatting += (sender, e) =>
@@ -88,7 +102,7 @@ namespace VisionViewers
                 e.CellStyle.ForeColor = verdict == "OK" ? StudioTheme.Success : StudioTheme.Danger;
                 e.CellStyle.SelectionForeColor = e.CellStyle.ForeColor;
             };
-            var status = TextLabel("VisionViewers  /  Machine vision workspace", 8, false, Muted);
+            var status = TextLabel(Localize("HANTEC  /  Machine vision workspace", "HANTEC", "HANTEC"), 8, false, Muted);
             status.Padding = new Padding(4, 0, 0, 0);
             rootLayout.Controls.Add(status, 0, 3);
             rootLayout.SetColumnSpan(status, 2);

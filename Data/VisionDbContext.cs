@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Data.Common;
 using System.Linq;
 using System.Data.Entity;
@@ -21,6 +21,7 @@ namespace VisionViewers.Data
         public DbSet<LightController> LightControllers { get; set; }
         public DbSet<VisionView> VisionViews { get; set; }
         public DbSet<MapPLC> MapPLCs { get; set; }
+        public DbSet<Sig300GatewayConfiguration> Sig300GatewayConfigurations { get; set; }
         public DbSet<MapLightController> MapLightControllers { get; set; }
         public DbSet<VisionViewSetting> VisionViewSettings { get; set; }
         public DbSet<Result> Results { get; set; }
@@ -50,6 +51,8 @@ namespace VisionViewers.Data
 
             modelBuilder.Entity<MapPLC>().ToTable("MapPLCs").HasKey(x => x.Id);
             modelBuilder.Entity<MapPLC>().Property(x => x.AddressRegister).IsRequired().HasMaxLength(256);
+            modelBuilder.Entity<MapPLC>().Property(x => x.Sig300Tag).HasMaxLength(512);
+            modelBuilder.Entity<Sig300GatewayConfiguration>().ToTable("Sig300GatewayConfiguration").HasKey(x => x.Id);
             modelBuilder.Entity<MapPLC>().HasRequired(x => x.VisionView).WithMany(x => x.PLCMappings).HasForeignKey(x => x.VisionViewId).WillCascadeOnDelete(false);
 
             modelBuilder.Entity<MapLightController>().ToTable("MapLightControllers").HasKey(x => x.Id);
@@ -84,7 +87,8 @@ namespace VisionViewers.Data
                     Language INTEGER NOT NULL DEFAULT {defaultLanguage},
                     TriggerReadIntervalMs INTEGER NOT NULL DEFAULT 100,
                     ConnectReadIntervalMs INTEGER NOT NULL DEFAULT 10000,
-                    PlcResultMultiplier NUMERIC NOT NULL DEFAULT 100
+                    PlcResultMultiplier NUMERIC NOT NULL DEFAULT 100,
+                    LicenseKey TEXT NOT NULL DEFAULT ''
                 );");
                 using (var tx = context.Database.BeginTransaction())
                 {
@@ -97,6 +101,8 @@ namespace VisionViewers.Data
                         context.Database.ExecuteSqlCommand("ALTER TABLE AppSettings ADD COLUMN ConnectReadIntervalMs INTEGER NOT NULL DEFAULT 10000;");
                     if (!columns.Contains("PlcResultMultiplier", StringComparer.OrdinalIgnoreCase))
                         context.Database.ExecuteSqlCommand("ALTER TABLE AppSettings ADD COLUMN PlcResultMultiplier NUMERIC NOT NULL DEFAULT 100;");
+                    if (!columns.Contains("LicenseKey", StringComparer.OrdinalIgnoreCase))
+                        context.Database.ExecuteSqlCommand("ALTER TABLE AppSettings ADD COLUMN LicenseKey TEXT NOT NULL DEFAULT '';");
                     tx.Commit();
                 }
                 context.Database.ExecuteSqlCommand("INSERT OR IGNORE INTO AppSettings (Id) VALUES (1);");
@@ -159,9 +165,14 @@ namespace VisionViewers.Data
                         context.Database.ExecuteSqlCommand("ALTER TABLE MapPLCs ADD COLUMN Multiplier NUMERIC NOT NULL DEFAULT 100;");
                     if (!mappingColumns.Contains("IsTrigger", StringComparer.OrdinalIgnoreCase))
                         context.Database.ExecuteSqlCommand("ALTER TABLE MapPLCs ADD COLUMN IsTrigger INTEGER NOT NULL DEFAULT 0;");
+                    context.Database.ExecuteSqlCommand("CREATE TABLE IF NOT EXISTS Sig300GatewayConfiguration (Id INTEGER PRIMARY KEY CHECK (Id = 1), Enabled INTEGER NOT NULL DEFAULT 0, RestBaseUrl TEXT NOT NULL DEFAULT '', RestPath TEXT NOT NULL DEFAULT '', RestMethod TEXT NOT NULL DEFAULT 'GET', RestTimeoutMs INTEGER NOT NULL DEFAULT 5000, RestUsername TEXT NOT NULL DEFAULT '', RestPassword TEXT NOT NULL DEFAULT '', MqttHost TEXT NOT NULL DEFAULT '', MqttPort INTEGER NOT NULL DEFAULT 1883, MqttClientId TEXT NOT NULL DEFAULT '', MqttTopic TEXT NOT NULL DEFAULT '', MqttQos INTEGER NOT NULL DEFAULT 0, MqttKeepAliveSeconds INTEGER NOT NULL DEFAULT 60, MqttUsername TEXT NOT NULL DEFAULT '', MqttPassword TEXT NOT NULL DEFAULT '');");
+                    context.Database.ExecuteSqlCommand("INSERT OR IGNORE INTO Sig300GatewayConfiguration (Id) VALUES (1);");
+                    if (!mappingColumns.Contains("Sig300Tag", StringComparer.OrdinalIgnoreCase))
+                        context.Database.ExecuteSqlCommand("ALTER TABLE MapPLCs ADD COLUMN Sig300Tag TEXT NULL;");
                     context.Database.ExecuteSqlCommand("CREATE UNIQUE INDEX IF NOT EXISTS UX_MapPLCs_ActiveTrigger ON MapPLCs(VisionViewId) WHERE IsTrigger = 1 AND IsDeleted = 0;");
                     context.Database.ExecuteSqlCommand(
-                        "UPDATE MapPLCs SET AccessType = @access WHERE IsTrigger = 1 AND AccessType <> @access;",
+                        "UPDATE MapPLCs SET AccessType = @access WHERE IsTrigger = 1 AND AccessType NOT IN (@read, @access);",
+                        new SQLiteParameter("@read", (int)PlcAccessTypeEnum.Read),
                         new SQLiteParameter("@access", (int)PlcAccessTypeEnum.ReadWrite));
                     tx.Commit();
                 }

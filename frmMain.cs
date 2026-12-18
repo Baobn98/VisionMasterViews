@@ -19,6 +19,10 @@ namespace VisionViewers
         private static readonly Color Muted = VisionViewers.StudioTheme.Muted;
 
         private readonly Dictionary<int, Control> _views = new Dictionary<int, Control>();
+        private readonly HashSet<int> _hiddenVisionViewIds = new HashSet<int>();
+        private Button _showHiddenViewsButton;
+        private ContextMenuStrip _hiddenViewsMenu;
+        private readonly ToolTip _hiddenViewsToolTip = new ToolTip();
         private IList<VisionViewModel> _visionViewModels = new List<VisionViewModel>();
         private Control _focusedView;
         private const int StationPanelWidth = 294;
@@ -37,28 +41,62 @@ namespace VisionViewers
         private DateTime _lastConnectRead = DateTime.MinValue;
         private readonly System.Windows.Forms.Timer _timerPlc = new System.Windows.Forms.Timer();
         private readonly NumericUpDown _historyRowCount = new NumericUpDown { Minimum = 1, Maximum = 10000, Value = 100, Width = 90, BackColor = Inset, ForeColor = Ink, ThousandsSeparator = true };
+        private Button _resetAllLogsButton;
+        private bool _resetInProgress;
 
         internal bool RestartRequested { get; private set; }
 
         public frmMain()
         {
             InitializeComponent();
+            Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             ConfigureHistoryGrid();
             InitializeHistoryRowCount();
             ApplyStudioAppearance();
+            InitializeResetControls();
             if (System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) return;
             _timerPlc.Tick += async (sender, e) => await PlcTimerTickAsync();
             resultsFilterComboBox.SelectedIndex = 0;
-            Load += async (sender, e) =>
+            Shown += async (sender, e) =>
             {
-                var prefs = AppSettingsService.Read();
-                _language = prefs.Language;
-                ApplyMainLanguage();
-                SetRightPanel(!prefs.IsHiddenRightPanel);
-                SetFooter(!prefs.IsHiddenFooter);
-                ReloadVisionViews();
-                await ConnectPlcAsync();
-                ConfigurePlcTimer();
+                try
+                {
+                    var prefs = AppSettingsService.Read();
+                    _language = prefs.Language;
+                    ApplyMainLanguage();
+                    var machineId = LicenseService.GetMachineId();
+                    if (!LicenseService.IsLicensed(prefs.LicenseKey, machineId))
+                    {
+                        using (var activation = new LicenseActivationForm(machineId))
+                        {
+                            if (activation.ShowDialog(this) != DialogResult.OK ||
+                                !LicenseService.IsLicensed(AppSettingsService.Read().LicenseKey, machineId))
+                            {
+                                Close();
+                                return;
+                            }
+                        }
+                        prefs = AppSettingsService.Read();
+                    }
+
+                    VisionRuntime.Initialize(prefs.SolutionPath);
+                    SetRightPanel(!prefs.IsHiddenRightPanel);
+                    SetFooter(!prefs.IsHiddenFooter);
+                    ReloadVisionViews();
+                    await ConnectPlcAsync();
+                    ConfigurePlcTimer();
+                }
+                catch (Exception ex)
+                {
+                    VisionRuntime.Log(ex);
+                    if (IsDisposed || Disposing) return;
+                    MessageBox.Show(this,
+                        Localize("Startup did not complete. Check Settings, then restart the app.",
+                            "Khởi động chưa hoàn tất. Kiểm tra Cài đặt rồi khởi động lại ứng dụng.",
+                            "시작이 완료되지 않았습니다. 설정을 확인한 후 앱을 다시 시작하세요.") + "\r\n\r\n" + ex.Message,
+                        "HANTEC", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    Close();
+                }
             };
             _toggleFooter.FlatAppearance.BorderColor = VisionViewers.StudioTheme.Border;
             _toggleFooter.Click += (sender, e) => SaveLayout(() =>
@@ -82,12 +120,17 @@ namespace VisionViewers
             };
             resultsDatePicker.ValueChanged += (sender, e) => RefreshHistory();
             _historyRowCount.ValueChanged += (sender, e) => RefreshHistory();
-            reconnectPlcButton.Click += async (sender, e) => await ConnectPlcAsync();
+            reconnectPlcButton.Click += async (sender, e) =>
+            {
+                try { await ConnectPlcAsync(); }
+                catch (Exception ex) { ReportActionFailure(ex); }
+            };
             settingsButton.Click += OpenSettings;
             exportButton.Click += ExportHistory;
             exportButton.Enabled = false;
             togglePanelButton.Click += ToggleStationPanel;
             restoreGridButton.Click += (sender, e) => FocusView(null);
+            _showHiddenViewsButton.Click += ShowHiddenViewsMenu;
             resultsFilterComboBox.SelectedIndexChanged += (sender, e) =>
             {
                 dateFilterPanel.Visible = resultsFilterComboBox.SelectedIndex == 1;
@@ -98,6 +141,14 @@ namespace VisionViewers
             {
                 _timerPlc.Stop();
                 _timerPlc.Dispose();
+                if (_hiddenViewsMenu != null)
+                {
+                    _hiddenViewsMenu.Dispose();
+                    _hiddenViewsMenu = null;
+                }
+                _hiddenViewsToolTip.Dispose();
+                foreach (var view in _views.Values.ToArray()) view.Dispose();
+                _views.Clear();
                 DisposePlcClient();
             };
 
@@ -115,10 +166,11 @@ namespace VisionViewers
 
         private void ApplyMainLanguage()
         {
-            Text = "VisionViewers";
-            logoPlaceholder.Text = "VisionViewers";
+            Text = "HANTEC";
             _historyTitle.Text = Localize("Result history", "Lịch sử kết quả", "결과 이력");
             verdictHeading.Text = Localize("Station results", "Kết quả theo trạm", "스테이션 결과");
+            if (_resetAllLogsButton != null)
+                _resetAllLogsButton.Text = Localize("Reset all", "Reset tất cả", "전체 초기화");
             verdictSubheading.Text = Localize("Latest run result", "Kết quả lần chạy gần nhất", "최근 실행 결과");
             connectionTitle.Text = Localize("Device connections", "Kết nối thiết bị", "장치 연결");
             reconnectPlcButton.Text = Localize("Reconnect", "Kết nối lại", "다시 연결");
@@ -138,7 +190,111 @@ namespace VisionViewers
             _toggleFooter.Text = _footerVisible ? Localize("Hide history", "Ẩn lịch sử", "이력 숨기기") : Localize("Show history", "Hiện lịch sử", "이력 표시");
             togglePanelButton.Text = _stationPanelVisible ? Localize("Hide panel", "Ẩn thông số", "패널 숨기기") : Localize("Show panel", "Hiện thông số", "패널 표시");
             restoreGridButton.Text = Localize("Restore grid", "Về lưới", "그리드로 돌아가기");
+            SetHiddenViewsButtonState();
             setPlcStatus();
+        }
+
+        private void InitializeResetControls()
+        {
+            _resetAllLogsButton = new Button
+            {
+                Name = "resetAllLogsButton",
+                Dock = DockStyle.Fill,
+                Margin = new Padding(4, 1, 0, 1),
+                FlatStyle = FlatStyle.Flat,
+                BackColor = VisionViewers.StudioTheme.Raised,
+                ForeColor = VisionViewers.StudioTheme.Text,
+                Font = new Font("Segoe UI", 8F),
+                Text = Localize("Reset all", "Reset tất cả", "전체 초기화")
+            };
+            _resetAllLogsButton.FlatAppearance.BorderColor = VisionViewers.StudioTheme.Border;
+            _resetAllLogsButton.Click += async (sender, e) => await ResetAllLogsAsync();
+
+            var header = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                Margin = Padding.Empty,
+                ColumnCount = 2,
+                RowCount = 1
+            };
+            header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 88F));
+            header.Controls.Add(verdictHeading, 0, 0);
+            header.Controls.Add(_resetAllLogsButton, 1, 0);
+            stationLayout.Controls.Remove(verdictHeading);
+            stationLayout.Controls.Add(header, 0, 0);
+        }
+
+        private async System.Threading.Tasks.Task ResetLogAsync(int viewId)
+        {
+            if (_resetInProgress) return;
+            var confirm = MessageBox.Show(this,
+                Localize("Start a new log for this VisionView? Existing history will be kept.",
+                    "Bắt đầu log mới cho VisionView này? Lịch sử cũ vẫn được giữ.",
+                    "이 VisionView의 로그를 새로 시작할까요? 기존 이력은 보존됩니다."),
+                Localize("Reset log", "Reset log", "로그 초기화"),
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (confirm != DialogResult.Yes) return;
+
+            _resetInProgress = true;
+            SetResetButtonsEnabled(false);
+            try
+            {
+                if (!await VisionRuntime.ResetDataAsync(viewId))
+                    throw new InvalidOperationException(Localize("The VisionView no longer exists.",
+                        "VisionView không còn tồn tại.", "VisionView가 더 이상 존재하지 않습니다."));
+                RefreshResults();
+            }
+            catch (Exception ex) { ReportResetFailure(ex); }
+            finally
+            {
+                _resetInProgress = false;
+                SetResetButtonsEnabled(true);
+            }
+        }
+
+        private async System.Threading.Tasks.Task ResetAllLogsAsync()
+        {
+            if (_resetInProgress) return;
+            var confirm = MessageBox.Show(this,
+                Localize("Start new logs for all VisionViews? Existing history will be kept.",
+                    "Bắt đầu log mới cho tất cả VisionView? Lịch sử cũ vẫn được giữ.",
+                    "모든 VisionView의 로그를 새로 시작할까요? 기존 이력은 보존됩니다."),
+                Localize("Reset all logs", "Reset toàn bộ log", "모든 로그 초기화"),
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (confirm != DialogResult.Yes) return;
+
+            _resetInProgress = true;
+            SetResetButtonsEnabled(false);
+            try
+            {
+                await VisionRuntime.ResetAllDataAsync();
+                RefreshResults();
+            }
+            catch (Exception ex) { ReportResetFailure(ex); }
+            finally
+            {
+                _resetInProgress = false;
+                SetResetButtonsEnabled(true);
+            }
+        }
+
+        private void SetResetButtonsEnabled(bool enabled)
+        {
+            if (_resetAllLogsButton != null) _resetAllLogsButton.Enabled = enabled;
+            foreach (Control card in verdictList.Controls)
+                foreach (Control control in card.Controls)
+                    if (control is Button button && button.Name == "resetLogButton") button.Enabled = enabled;
+        }
+
+        private void ReportResetFailure(Exception ex)
+        {
+            VisionRuntime.Log(ex);
+            MessageBox.Show(this,
+                Localize("Could not reset the log. Details were written to the application log.",
+                    "Không thể reset log. Chi tiết lỗi đã được ghi vào log ứng dụng.",
+                    "로그를 초기화하지 못했습니다. 자세한 내용은 앱 로그에 기록되었습니다.") + "\r\n\r\n" + ex.Message,
+                "VisionViewers", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
         private void ConfigurePlcTimer()
@@ -355,23 +511,38 @@ namespace VisionViewers
             }
             using (var settings = new FormSetting())
             {
-                settings.ShowDialog(this);
-                if (settings.RestartRequested)
+                try
                 {
-                    RestartRequested = true;
-                    Close();
-                    return;
+                    settings.ShowDialog(this);
+                    if (settings.RestartRequested)
+                    {
+                        RestartRequested = true;
+                        Close();
+                        return;
+                    }
+                    var languageSettings = AppSettingsService.Read();
+                    _language = languageSettings.Language;
+                    ApplyMainLanguage();
+                    if (settings.SettingsSaved)
+                    {
+                        ReloadVisionViews();
+                        await ConnectPlcAsync();
+                    }
+                    ConfigurePlcTimer();
                 }
-                var languageSettings = AppSettingsService.Read();
-                _language = languageSettings.Language;
-                ApplyMainLanguage();
-                if (settings.SettingsSaved)
-                {
-                    ReloadVisionViews();
-                    await ConnectPlcAsync();
-                }
-                ConfigurePlcTimer();
+                catch (Exception ex) { ReportActionFailure(ex); }
             }
+        }
+
+        private void ReportActionFailure(Exception ex)
+        {
+            VisionRuntime.Log(ex);
+            if (IsDisposed || Disposing) return;
+            MessageBox.Show(this,
+                Localize("The action failed. Details were written to the log.",
+                    "Thao tác không thành công. Chi tiết đã được ghi vào log.",
+                    "작업에 실패했습니다. 자세한 내용은 로그에 기록되었습니다.") + "\r\n\r\n" + ex.Message,
+                "VisionViewers", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
         private void ReloadVisionViews()
@@ -379,6 +550,7 @@ namespace VisionViewers
             var selectedId = (visionViewComboBox.SelectedItem as VisionViewModel)?.Id;
             _visionViewModels = VisionViewService.GetVisionViewModels();
             var ids = new HashSet<int>(_visionViewModels.Select(solution => solution.Id));
+            _hiddenVisionViewIds.RemoveWhere(id => !ids.Contains(id));
             renderGrid.SuspendLayout();
             try
             {
@@ -556,40 +728,105 @@ namespace VisionViewers
             // Its own gesture forwards double-clicks from the renderer to this event.
             visionView.ToggleFocusRequested += (sender, e) =>
                 FocusView(_focusedView == visionView ? null : visionView);
+            visionView.HideViewRequested += (sender, e) => HideVisionView(visionView);
+        }
+
+        private void HideVisionView(UserControlls.VisionView view)
+        {
+            if (view?.Info == null) return;
+            _hiddenVisionViewIds.Add(view.Info.Id);
+            if (ReferenceEquals(_focusedView, view)) _focusedView = null;
+            LayoutVisionViews();
+        }
+
+        private void ShowHiddenViewsMenu(object sender, EventArgs e)
+        {
+            var hidden = _visionViewModels.Where(solution => _hiddenVisionViewIds.Contains(solution.Id)).ToList();
+            if (hidden.Count == 0) return;
+
+            if (_hiddenViewsMenu != null)
+            {
+                _hiddenViewsMenu.Dispose();
+                _hiddenViewsMenu = null;
+            }
+
+            var menu = new ContextMenuStrip();
+            _hiddenViewsMenu = menu;
+            foreach (var solution in hidden)
+            {
+                int viewId = solution.Id;
+                var item = new ToolStripMenuItem(solution.Name + " — " + Localize("Show", "Hiện", "표시"));
+                item.Click += (menuSender, menuEvent) => ShowVisionView(viewId);
+                menu.Items.Add(item);
+            }
+            if (hidden.Count > 1)
+            {
+                menu.Items.Add(new ToolStripSeparator());
+                var showAll = new ToolStripMenuItem(Localize("Show all", "Hiện tất cả", "모두 표시"));
+                showAll.Click += (menuSender, menuEvent) => ShowAllVisionViews();
+                menu.Items.Add(showAll);
+            }
+            menu.Show(_showHiddenViewsButton, new Point(0, _showHiddenViewsButton.Height));
+        }
+
+        private void ShowVisionView(int viewId)
+        {
+            if (!_hiddenVisionViewIds.Remove(viewId)) return;
+            _focusedView = null;
+            LayoutVisionViews();
+        }
+
+        private void ShowAllVisionViews()
+        {
+            if (_hiddenVisionViewIds.Count == 0) return;
+            _hiddenVisionViewIds.Clear();
+            _focusedView = null;
+            LayoutVisionViews();
+        }
+
+        private void SetHiddenViewsButtonState()
+        {
+            if (_showHiddenViewsButton == null) return;
+            int hiddenCount = _hiddenVisionViewIds.Count;
+            _showHiddenViewsButton.Enabled = hiddenCount != 0;
+            string accessibleName = Localize("Show hidden VisionViews", "Hiện VisionView đã ẩn", "숨긴 VisionView 표시") + " (" + hiddenCount + ")";
+            _showHiddenViewsButton.AccessibleName = accessibleName;
+            _hiddenViewsToolTip.SetToolTip(_showHiddenViewsButton, accessibleName);
         }
 
         private void LayoutVisionViews()
         {
-            var visible = _focusedView == null
-                ? _visionViewModels.Select(solution => _views[solution.Id]).ToList()
-                : new List<Control>
-                {
-                    _focusedView
-                };
-            noViewsLabel.Visible = visible.Count == 0;
-            noViewsLabel.Text = Localize("No VisionView. Add a view in Settings.", "Chưa có VisionView. Thêm view trong Cài đặt.", "VisionView가 없습니다. 설정에서 뷰를 추가하세요.");
-            renderGrid.Visible = visible.Count != 0;
+            var available = _visionViewModels
+                .Where(solution => !_hiddenVisionViewIds.Contains(solution.Id) && _views.ContainsKey(solution.Id))
+                .Select(solution => _views[solution.Id]).ToList();
+            if (_focusedView != null && !available.Contains(_focusedView)) _focusedView = null;
+            var visible = _focusedView == null ? available : new List<Control> { _focusedView };
+            noViewsLabel.Text = _visionViewModels.Count == 0
+                ? Localize("No VisionView. Add a view in Settings.", "Chưa có VisionView. Thêm view trong Cài đặt.", "VisionView가 없습니다. 설정에서 뷰를 추가하세요.")
+                : Localize("All VisionViews are hidden. Use the grid button to show one.", "Tất cả VisionView đang ẩn. Dùng nút lưới để hiện lại.", "모든 VisionView가 숨겨져 있습니다. 그리드 버튼으로 다시 표시하세요.");
             restoreGridButton.Visible = _focusedView != null;
             restoreGridButton.Text = Localize("Restore grid", "Về lưới", "그리드로 돌아가기");
-            if (visible.Count == 0) return;
+            SetHiddenViewsButtonState();
 
-            int columns = visible.Count <= 4
-                ? Math.Min(visible.Count, 2)
-                : Math.Min(visible.Count, Math.Max(1, Math.Min(3, (cameraArea.Width - 18) / 315)));
-            int rows = (visible.Count + columns - 1) / columns;
             renderGrid.SuspendLayout();
             try
             {
-                // Detach the old layout before rebuilding it. Repositioning hidden
-                // controls to (-1, -1) lets TableLayoutPanel auto-place them and can
-                // leave children (or stale cells) behind after focus mode is closed.
+                // Detach all controls before rebuilding the grid, including when all views are hidden.
                 foreach (var view in _views.Values)
                 {
                     view.Visible = false;
-                    if (ReferenceEquals(view.Parent, renderGrid))
-                        renderGrid.Controls.Remove(view);
+                    if (ReferenceEquals(view.Parent, renderGrid)) renderGrid.Controls.Remove(view);
                 }
 
+                noViewsLabel.Visible = visible.Count == 0;
+                renderGrid.Visible = visible.Count != 0;
+                renderGrid.Height = Math.Max(cameraArea.ClientSize.Height, 164);
+                if (visible.Count == 0) return;
+
+                int columns = visible.Count <= 4
+                    ? Math.Min(visible.Count, 2)
+                    : Math.Min(visible.Count, Math.Max(1, Math.Min(3, (cameraArea.Width - 18) / 315)));
+                int rows = (visible.Count + columns - 1) / columns;
                 renderGrid.ColumnCount = columns;
                 renderGrid.RowCount = rows;
                 renderGrid.ColumnStyles.Clear();
@@ -600,9 +837,11 @@ namespace VisionViewers
                 {
                     var view = visible[i];
                     if (view is UserControlls.VisionView visionView)
-                        visionView.SetFocusedLayout(ReferenceEquals(_focusedView, visionView));
-                    if (view.Parent != renderGrid) renderGrid.Controls.Add(view, i % columns, i / columns);
-                    else renderGrid.SetCellPosition(view, new TableLayoutPanelCellPosition(i % columns, i / columns));
+                        visionView.SetFocusedLayout(ReferenceEquals(_focusedView, visionView),
+                            Localize("Expand view", "Phóng to view", "뷰 확대"),
+                            Localize("Restore view", "Thu nhỏ view", "뷰 복원"),
+                            Localize("Hide VisionView", "Ẩn VisionView", "VisionView 숨기기"));
+                    renderGrid.Controls.Add(view, i % columns, i / columns);
                     view.Visible = true;
                 }
                 renderGrid.Height = Math.Max(cameraArea.ClientSize.Height, rows * 164);
@@ -623,7 +862,7 @@ namespace VisionViewers
                 verdictList.RowCount = Math.Max(1, _visionViewModels.Count);
                 for (int i = 0; i < _visionViewModels.Count; i++)
                 {
-                    verdictList.RowStyles.Add(new RowStyle(SizeType.Absolute, 88));
+                    verdictList.RowStyles.Add(new RowStyle(SizeType.Absolute, 94));
                     verdictList.Controls.Add(CreateVerdictCard(_visionViewModels[i]), 0, i);
                 }
             }
@@ -796,32 +1035,59 @@ namespace VisionViewers
             }
             catch (Exception ex) { VisionRuntime.Log(ex); }
         }
-        private static Control CreateVerdictCard(VisionViewModel solution)
+        private Control CreateVerdictCard(VisionViewModel solution)
         {
-            var card = CreateLayout(2, 2);
+            var card = CreateLayout(2, 3);
             card.Margin = new Padding(0, 0, 0, 7);
             card.Padding = new Padding(9, 7, 9, 5);
             card.BackColor = StudioTheme.Raised;
             card.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            card.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 54));
-            card.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            card.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 72));
             card.RowStyles.Add(new RowStyle(SizeType.Absolute, 24));
-            card.Controls.Add(TextLabel(solution.Name, 9, true), 0, 0);
+            card.RowStyles.Add(new RowStyle(SizeType.Absolute, 27));
+            card.RowStyles.Add(new RowStyle(SizeType.Absolute, 24));
+            var title = TextLabel(solution.Name, 9, true);
+            card.Controls.Add(title, 0, 0);
+            card.SetColumnSpan(title, 2);
+
             var verdict = TextLabel("—", 11, true, Muted);
             verdict.TextAlign = ContentAlignment.MiddleCenter;
             verdict.Margin = new Padding(0, 2, 0, 3);
             var results = ResultService.GetCurrentVersion(solution.Id);
             StyleVerdict(verdict, results.FirstOrDefault()?.IsOk);
-            card.Controls.Add(verdict, 1, 0);
+            card.Controls.Add(verdict, 0, 1);
+
+            var resetButton = new Button
+            {
+                Name = "resetLogButton",
+                Dock = DockStyle.Fill,
+                Margin = new Padding(3, 2, 0, 2),
+                FlatStyle = FlatStyle.Flat,
+                BackColor = StudioTheme.Surface,
+                ForeColor = StudioTheme.Text,
+                Font = new Font("Segoe UI", 8F),
+                Tag = solution.Id,
+                Text = Localize("Reset log", "Reset log", "로그 초기화")
+            };
+            resetButton.FlatAppearance.BorderColor = StudioTheme.Border;
+            resetButton.Click += async (sender, e) => await ResetLogAsync(solution.Id);
+            resetButton.Enabled = !_resetInProgress;
+            card.Controls.Add(resetButton, 1, 1);
+
             var counts = CreateLayout(3, 1);
-            var captions = new[] { "Total", "OK", "NG" };
+            var captions = new[]
+            {
+                Localize("Total", "Tổng", "전체"),
+                Localize("OK", "OK", "OK"),
+                Localize("NG", "NG", "NG")
+            };
             for (int i = 0; i < captions.Length; i++)
             {
                 counts.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / 3));
                 int count = i == 0 ? results.Count : results.Count(r => r.IsOk == (i == 1));
                 counts.Controls.Add(TextLabel(captions[i] + "  " + count.ToString("N0"), 8, false, Muted), i, 0);
             }
-            card.Controls.Add(counts, 0, 1);
+            card.Controls.Add(counts, 0, 2);
             card.SetColumnSpan(counts, 2);
             return card;
         }

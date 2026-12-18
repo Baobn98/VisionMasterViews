@@ -30,11 +30,36 @@ namespace VisionViewers
 
             var fieldBackground = VisionViewers.StudioTheme.Input;
             var page = new TabPage { BackColor = visionViewPage.BackColor, ForeColor = visionViewPage.ForeColor };
+            var sig300Page = new TabPage { BackColor = visionViewPage.BackColor, ForeColor = visionViewPage.ForeColor };
+            var sig300Layout = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill, Padding = new Padding(16), AutoScroll = true,
+                FlowDirection = FlowDirection.TopDown, WrapContents = false
+            };
             var layout = new FlowLayoutPanel
             {
                 Dock = DockStyle.Fill, Padding = new Padding(16), AutoScroll = true,
                 FlowDirection = FlowDirection.TopDown, WrapContents = false
             };
+            var machineIdLabel = new Label { AutoSize = true, Margin = new Padding(3, 3, 3, 3) };
+            var machineIdText = new TextBox
+            {
+                Name = "machineId",
+                ReadOnly = true,
+                Width = 620,
+                TabStop = false,
+                BackColor = fieldBackground,
+                ForeColor = page.ForeColor
+            };
+            var copyMachineId = new Button { AutoSize = true, MinimumSize = new Size(130, 31), Padding = new Padding(8, 0, 8, 0) };
+            StudioTheme.Button(copyMachineId);
+            try { machineIdText.Text = LicenseService.GetMachineId(); }
+            catch (Exception ex)
+            {
+                machineIdText.Text = "Unavailable";
+                machineIdText.ForeColor = VisionViewers.StudioTheme.Danger;
+                machineIdText.AccessibleDescription = ex.Message;
+            }
             var solutionLabel = new Label { AutoSize = true };
             var path = new TextBox
             {
@@ -78,8 +103,62 @@ namespace VisionViewers
                 BackColor = fieldBackground, ForeColor = page.ForeColor, ThousandsSeparator = true
             };
             var intervalStatus = new Label { AutoSize = true, ForeColor = runtime.ForeColor };
-            layout.Controls.AddRange(new Control[] { solutionLabel, path, browse, runtime, languageLabel, languagePicker, languageStatus,
-                triggerIntervalLabel, triggerInterval, connectIntervalLabel, connectInterval, intervalStatus });
+            var gatewayTitle = new Label { AutoSize = true, Margin = new Padding(3, 18, 3, 3), Font = new Font(Font, FontStyle.Bold) };
+            var gatewayEnabled = new CheckBox { AutoSize = true, Checked = _session.Gateway.Enabled };
+            var gatewayFields = new Dictionary<string, TextBox>();
+            var gatewayFieldLabels = new Dictionary<string, Label>();
+            TextBox GatewayInput(string key, string value, bool secret = false)
+            {
+                var input = new TextBox { Name = "sig300" + key, Width = 620, Text = value ?? "", BackColor = fieldBackground, ForeColor = page.ForeColor, UseSystemPasswordChar = secret, MaxLength = 2048 };
+                gatewayFields.Add(key, input);
+                var fieldLabel = new Label { AutoSize = true, Margin = new Padding(3, 8, 3, 2) };
+                gatewayFieldLabels.Add(key, fieldLabel);
+                sig300Layout.Controls.Add(fieldLabel);
+                sig300Layout.Controls.Add(input);
+                return input;
+            }
+            var restBase = GatewayInput("RestBaseUrl", _session.Gateway.RestBaseUrl);
+            var restPath = GatewayInput("RestPath", _session.Gateway.RestPath);
+            var restMethod = GatewayInput("RestMethod", _session.Gateway.RestMethod);
+            var restTimeout = GatewayInput("RestTimeoutMs", _session.Gateway.RestTimeoutMs.ToString());
+            var restUser = GatewayInput("RestUsername", _session.Gateway.RestUsername);
+            var restPass = GatewayInput("RestPassword", _session.Gateway.RestPassword, true);
+            var mqttHost = GatewayInput("MqttHost", _session.Gateway.MqttHost);
+            var mqttPort = GatewayInput("MqttPort", _session.Gateway.MqttPort.ToString());
+            var mqttClient = GatewayInput("MqttClientId", _session.Gateway.MqttClientId);
+            var mqttTopic = GatewayInput("MqttTopic", _session.Gateway.MqttTopic);
+            var mqttQos = GatewayInput("MqttQos", _session.Gateway.MqttQos.ToString());
+            var mqttKeepAlive = GatewayInput("MqttKeepAliveSeconds", _session.Gateway.MqttKeepAliveSeconds.ToString());
+            var mqttUser = GatewayInput("MqttUsername", _session.Gateway.MqttUsername);
+            var mqttPass = GatewayInput("MqttPassword", _session.Gateway.MqttPassword, true);
+            sig300Layout.Controls.AddRange(new Control[] { gatewayTitle, gatewayEnabled });
+            sig300Layout.Controls.SetChildIndex(gatewayEnabled, 0);
+            sig300Layout.Controls.SetChildIndex(gatewayTitle, 0);
+            gatewayTitle.Text = Localize("SIG300 gateway configuration", "Cấu hình gateway SIG300", "SIG300 게이트웨이 설정");
+            gatewayEnabled.Text = Localize("Enable gateway configuration", "Bật cấu hình gateway", "게이트웨이 설정 사용");
+            gatewayEnabled.CheckedChanged += (_, __) => { _session.Gateway.Enabled = gatewayEnabled.Checked; UpdateDirty(); };
+            foreach (var field in gatewayFields)
+                field.Value.TextChanged += (_, __) => { UpdateGatewayDraft(gatewayFields); };
+            // Inputs are appended in REST then MQTT order; localized accessible labels describe each setting.
+            var gatewayLabels = new[]
+            {
+                new[] { "REST base URL", "URL gốc REST", "REST 기본 URL" }, new[] { "REST path", "Đường dẫn REST", "REST 경로" },
+                new[] { "REST method", "Phương thức REST", "REST 메서드" }, new[] { "REST timeout (ms)", "Timeout REST (ms)", "REST 시간 제한 (ms)" },
+                new[] { "REST username", "Tên đăng nhập REST", "REST 사용자 이름" }, new[] { "REST password", "Mật khẩu REST", "REST 비밀번호" },
+                new[] { "MQTT broker host", "Máy chủ broker MQTT", "MQTT 브로커 호스트" }, new[] { "MQTT port", "Cổng MQTT", "MQTT 포트" },
+                new[] { "MQTT client ID", "Client ID MQTT", "MQTT 클라이언트 ID" }, new[] { "MQTT topic", "Topic MQTT", "MQTT 토픽" },
+                new[] { "MQTT QoS (0–2)", "MQTT QoS (0–2)", "MQTT QoS (0–2)" }, new[] { "MQTT keep alive (seconds)", "Keep alive MQTT (giây)", "MQTT keep alive (초)" },
+                new[] { "MQTT username", "Tên đăng nhập MQTT", "MQTT 사용자 이름" }, new[] { "MQTT password", "Mật khẩu MQTT", "MQTT 비밀번호" }
+            };
+            for (int i = 0; i < gatewayFields.Count; i++)
+            {
+                var languageIndex = language == LanguageType.Vietnamese ? 1 : language == LanguageType.Korean ? 2 : 0;
+                gatewayFields.ElementAt(i).Value.AccessibleName = gatewayLabels[i][languageIndex];
+                gatewayFieldLabels[gatewayFields.ElementAt(i).Key].Text = gatewayLabels[i][languageIndex];
+            }
+            var logHistoryButton = new Button { AutoSize = true, MinimumSize = new Size(150, 31), Padding = new Padding(8, 0, 8, 0) };
+            layout.Controls.AddRange(new Control[] { machineIdLabel, machineIdText, copyMachineId, solutionLabel, path, browse, runtime, languageLabel, languagePicker, languageStatus,
+                triggerIntervalLabel, triggerInterval, connectIntervalLabel, connectInterval, intervalStatus, logHistoryButton });
             InitializePlcMultiplierControls(layout);
             plcMultiplierEditor.Value = prefs.PlcResultMultiplier;
             plcMultiplierEditor.ValueChanged += (_, __) =>
@@ -88,18 +167,36 @@ namespace VisionViewers
                 catch (Exception ex) { ReportFailure("Could not save PLC result multiplier.", ex); }
             };
             page.Controls.Add(layout);
+            sig300Page.Controls.Add(sig300Layout);
             settingsTabs.TabPages.Insert(0, page);
+            settingsTabs.TabPages.Add(sig300Page);
             languagePicker.SelectedValue = language;
 
             void RefreshText()
             {
+                Text = Localize("HANTEC \u2014 Settings", "HANTEC \u2014 C\u00e0i \u0111\u1eb7t", "HANTEC \u2014 \uc124\uc815");
                 page.Text = Localize("General settings", "Cài đặt chung", "일반 설정");
+                sig300Page.Text = Localize("SIG300", "SIG300", "SIG300");
+                machineIdLabel.Text = "Machine ID";
+                machineIdText.AccessibleName = machineIdLabel.Text;
+                copyMachineId.Text = Localize("Copy Machine ID", "Sao chép Machine ID", "Machine ID 복사");
+                visionViewResetTrigger.Text = Localize("Reset register", "Reset thanh ghi", "레지스터 리셋");
+                logHistoryButton.Text = Localize("View system logs", "Xem log hệ thống", "시스템 로그 보기");
                 solutionLabel.Text = Localize("Shared Solution for all VisionViews", "Solution dùng chung cho tất cả VisionView", "모든 VisionView에서 공유하는 솔루션");
                 path.AccessibleName = solutionLabel.Text;
                 browse.Text = Localize("Choose and save Solution (.solw)…", "Chọn và lưu Solution (.solw)…", "솔루션 선택 및 저장 (.solw)…");
                 languageLabel.Text = Localize("Language", "Ngôn ngữ", "언어");
                 languagePicker.AccessibleName = languageLabel.Text;
                 languageStatus.Text = Localize("Language is saved immediately.", "Ngôn ngữ được lưu ngay.", "언어 설정은 즉시 저장됩니다.");
+                gatewayTitle.Text = Localize("SIG300 gateway configuration", "Cấu hình gateway SIG300", "SIG300 게이트웨이 설정");
+                gatewayEnabled.Text = Localize("Enable gateway configuration", "Bật cấu hình gateway", "게이트웨이 설정 사용");
+                var languageIndex = language == LanguageType.Vietnamese ? 1 : language == LanguageType.Korean ? 2 : 0;
+                for (int i = 0; i < gatewayFields.Count; i++)
+                {
+                    var key = gatewayFields.ElementAt(i).Key;
+                    gatewayFields[key].AccessibleName = gatewayLabels[i][languageIndex];
+                    gatewayFieldLabels[key].Text = gatewayLabels[i][languageIndex];
+                }
                 triggerIntervalLabel.Text = Localize("PLC trigger polling interval (ms)", "Chu kỳ đọc trigger PLC (ms)", "PLC 트리거 읽기 주기 (ms)");
                 connectIntervalLabel.Text = Localize("PLC connection check interval (ms)", "Chu kỳ kiểm tra kết nối PLC (ms)", "PLC 연결 확인 주기 (ms)");
                 intervalStatus.Text = Localize("Intervals are saved immediately; trigger timer reads the configured trigger register.",
@@ -122,6 +219,17 @@ namespace VisionViewers
             }
 
             RefreshText();
+            copyMachineId.Click += (_, __) =>
+            {
+                if (string.IsNullOrWhiteSpace(machineIdText.Text) || machineIdText.Text == "Unavailable") return;
+                try { Clipboard.SetText(machineIdText.Text); }
+                catch (Exception ex) { ReportFailure("Could not copy the Machine ID.", ex); }
+            };
+            logHistoryButton.Click += (_, __) =>
+            {
+                using (var form = new LogHistoryForm(language)) form.ShowDialog(this);
+            };
+
             triggerInterval.ValueChanged += (_, __) =>
             {
                 try { AppSettingsService.SaveTriggerReadInterval((int)triggerInterval.Value); }
@@ -141,6 +249,7 @@ namespace VisionViewers
                         AppSettingsService.SaveLanguage(selected);
                         language = selected;
                         RefreshText();
+
                     }
                     catch (Exception ex)
                     {
@@ -166,6 +275,7 @@ namespace VisionViewers
                         path.Text = chosen;
                         pendingRestart = true;
                         RefreshText();
+
                         if (MessageBox.Show(this, Localize("Saved. Restart the app now?", "Đã lưu. Khởi động lại App ngay?", "저장했습니다. 지금 앱을 다시 시작하시겠습니까?"), title,
                             MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
                         RestartRequested = true;
@@ -364,6 +474,8 @@ namespace VisionViewers
             }
             plcMappings.AutoGenerateColumns = false;
             plcMappings.Columns[0].DataPropertyName = nameof(PlcMappingDraft.Address);
+            var sigTagColumn = new DataGridViewTextBoxColumn { Name = "sig300TagColumn", HeaderText = "SIG300 key / tag", DataPropertyName = nameof(PlcMappingDraft.Sig300Tag), MaxInputLength = 512, FillWeight = 100 };
+            plcMappings.Columns.Insert(2, sigTagColumn);
             var accessColumn = (DataGridViewComboBoxColumn)plcMappings.Columns[1];
             accessColumn.DataPropertyName = nameof(PlcMappingDraft.Access);
             columnNameColumn.DataPropertyName = nameof(PlcMappingDraft.ColumnName);
@@ -423,6 +535,7 @@ namespace VisionViewers
                 visionViewName.Enabled = hasVisionView;
                 visionViewFlow.Enabled = hasVisionView && visionViewFlow.Items.Count > 0;
                 visionViewTriggerAddress.Enabled = hasVisionView;
+                visionViewResetTrigger.Enabled = hasVisionView;
                 visionViewPlc.Enabled = hasVisionView;
                 visionViewController.Enabled = hasVisionView;
                 plcMappings.Enabled = hasVisionView;
@@ -432,6 +545,7 @@ namespace VisionViewers
                 _errors.SetError(visionViewFlow, selected != null && visionViewFlow.SelectedIndex < 0
                     ? (string.IsNullOrEmpty(selected.Flow) ? "Chọn Flow cho VisionView." : "Không tìm thấy Flow: " + selected.Flow) : "");
                 visionViewTriggerAddress.Text = selected?.TriggerAddress ?? "";
+                visionViewResetTrigger.Checked = selected?.ResetTrigger ?? false;
                 visionViewPlc.SelectedItem = (object)selected?.Plc ?? "None";
                 visionViewController.SelectedItem = (object)selected?.Controller ?? "None";
                 columnNameColumn.Items.Clear();
@@ -485,6 +599,12 @@ namespace VisionViewers
                 selected.TriggerAddress = visionViewTriggerAddress.Text;
                 UpdateDirty();
             };
+            visionViewResetTrigger.CheckedChanged += (_, __) =>
+            {
+                if (loading || selected == null) return;
+                selected.ResetTrigger = visionViewResetTrigger.Checked;
+                UpdateDirty();
+            };
             visionViewPlc.SelectionChangeCommitted += (_, __) => { if (!loading && selected != null) { selected.Plc = visionViewPlc.SelectedItem as DeviceDraft; UpdateDirty(); } };
             visionViewController.SelectedIndexChanged += (_, __) => { if (!loading && selected != null) { selected.Controller = visionViewController.SelectedItem as DeviceDraft; UpdateDirty(); } };
             lightMappingCom.TextChanged += (_, __) => { if (!loading && selected?.HasLightMapping == true) { selected.Com = lightMappingCom.Text; UpdateDirty(); } };
@@ -509,6 +629,20 @@ namespace VisionViewers
             visionViewList.DisplayMember = nameof(VisionViewDraft.DisplayName);
             visionViewList.DataSource = source;
             ShowVisionView();
+        }
+
+        private void UpdateGatewayDraft(Dictionary<string, TextBox> fields)
+        {
+            if (_session == null) return;
+            var g = _session.Gateway;
+            g.RestBaseUrl = fields["RestBaseUrl"].Text; g.RestPath = fields["RestPath"].Text; g.RestMethod = fields["RestMethod"].Text;
+            int.TryParse(fields["RestTimeoutMs"].Text, out var timeout); g.RestTimeoutMs = timeout;
+            g.RestUsername = fields["RestUsername"].Text; g.RestPassword = fields["RestPassword"].Text; g.MqttHost = fields["MqttHost"].Text;
+            int.TryParse(fields["MqttPort"].Text, out var port); g.MqttPort = port;
+            g.MqttClientId = fields["MqttClientId"].Text; g.MqttTopic = fields["MqttTopic"].Text;
+            int.TryParse(fields["MqttQos"].Text, out var qos); g.MqttQos = qos;
+            int.TryParse(fields["MqttKeepAliveSeconds"].Text, out var keepAlive); g.MqttKeepAliveSeconds = keepAlive;
+            g.MqttUsername = fields["MqttUsername"].Text; g.MqttPassword = fields["MqttPassword"].Text; UpdateDirty();
         }
 
         private void BindPlcTab()

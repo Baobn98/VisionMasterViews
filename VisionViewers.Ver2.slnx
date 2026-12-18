@@ -1,1 +1,3 @@
-<Solution><Project Path="VisionViewers.csproj" Id="a363b1b0-b2d6-46d6-8edc-e7ff2768201a" /></Solution>
+<Solution><Project Path="VisionViewers.csproj" Id="a363b1b0-b2d6-46d6-8edc-e7ff2768201a" />
+  <Project Path="GetLicense/GetLicense.csproj" Id="bac2d59f-2b28-45b4-ab66-9ad719f2d8af" />
+</Solution>

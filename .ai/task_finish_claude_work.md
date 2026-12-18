@@ -1,0 +1,17 @@
+### Task: Hoàn tất phần Claude còn dở trong review
+- Mục tiêu: Hoàn tất Task 3 còn ở trạng thái IN_REVIEW: bảo đảm callback ghi kết quả từ VisionView không chạy sai UI thread khi handle chưa tạo hoặc control đã dispose.
+- Bối cảnh / lý do: `.ai/task.md` ghi Task 3 là phần Claude triển khai nhưng chưa được đưa vào nhánh dev; `RequestResultWriteAsync` vẫn gọi trực tiếp handler khi `InvokeRequired` trả `false`, trường hợp này có thể xảy ra khi handle chưa tồn tại.
+- Nhánh gốc để so sánh: `codex/log-history-form` (đang chứa phần log history đã bàn giao và là HEAD hiện tại)
+- Trong phạm vi: `UserControlls/VisionView.cs`, `RequestResultWriteAsync`; cập nhật `.ai/review.md` và task card này.
+- Ngoài phạm vi: sửa PLC/DB, thay đổi `frmMain.WriteMappedResultsAsync`, các backlog baseline khác chưa có tiêu chí hoặc xác nhận thiết bị.
+- Tiêu chí nghiệm thu:
+  - Không gọi callback trực tiếp chỉ vì `InvokeRequired` trả `false` khi handle chưa tồn tại.
+  - Khi handle đã tạo và caller ở thread khác, callback được marshal bằng `BeginInvoke` về UI thread.
+  - Khi handle chưa tạo hoặc control đang dispose, Task hoàn tất ở trạng thái faulted để caller quan sát và log được lỗi.
+  - Giữ C# 7.3 / .NET Framework 4.7.2, không thêm dependency.
+- Ràng buộc: Diff nhỏ nhất; giữ `VisionRuntime.RunGate`; không sửa line ending ngoài file cần đổi.
+- Verify: `C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe VisionViewers.Ver2.slnx /t:Build /p:Configuration=Debug /v:m` → PASS, build Debug thành công, không có warning trong output; `git diff --check` → PASS. Review tĩnh xác nhận hai trạng thái handle và đường marshal. Không chạy smoke test UI vì app kết nối PLC khi khởi động; không tác động PLC theo giới hạn AGENTS.md.
+- Ưu tiên: Cao.
+- Trạng thái: APPROVED
+- Branch: `ai/finish-claude-review`
+- Commit code: `6651aceb99d512909a455ef2d71bcc3fb4462855`

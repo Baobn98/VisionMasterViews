@@ -18,6 +18,7 @@ namespace VisionViewers.UserControlls
         private bool _plcTriggerInProgress;
         private bool _plcTriggerLatched;
         private string _plcTriggerLatchAddress;
+        private Button _hideViewButton;
 
         public VisionView()
         {
@@ -39,11 +40,17 @@ namespace VisionViewers.UserControlls
             toolbarLayout.Controls.Remove(cmbTool);
             toolbarLayout.Controls.Remove(btnTrigger);
             toolbarLayout.ColumnStyles.Clear();
-            toolbarLayout.ColumnCount = 3;
+            toolbarLayout.ColumnCount = 4;
             toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 7));
             toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 30));
+            toolbarLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 30));
             toolbarLayout.SetCellPosition(btnToggleView, new TableLayoutPanelCellPosition(2, 0));
+            _hideViewButton = new Button { Name = "btnHideView", Dock = DockStyle.Fill, Margin = new Padding(2, 0, 0, 0) };
+            StudioTheme.Button(_hideViewButton);
+            StudioIcons.Set(_hideViewButton, "x", 14);
+            _hideViewButton.Click += (sender, e) => HideViewRequested?.Invoke(this, EventArgs.Empty);
+            toolbarLayout.Controls.Add(_hideViewButton, 3, 0);
             toolbarLayout.BackColor = StudioTheme.Raised;
             toolbarLayout.Padding = new Padding(8, 4, 8, 4);
             lblTitle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
@@ -85,6 +92,7 @@ namespace VisionViewers.UserControlls
         }
 
         public event EventHandler ToggleFocusRequested;
+        public event EventHandler HideViewRequested;
         public event EventHandler RunCompleted;
         public event Func<int, IList<ResultValue>, System.Threading.Tasks.Task<string>> ResultWriteRequested;
 
@@ -163,11 +171,16 @@ namespace VisionViewers.UserControlls
             Info.SelectedTool = key;
         }
 
-        private async void btnTrigger_Click(object sender, EventArgs e) => await RunOneAsync();
+        private async void btnTrigger_Click(object sender, EventArgs e)
+        {
+            try { await RunOneAsync(); }
+            catch (Exception ex) { VisionRuntime.Log(ex); SetStatus("Lỗi chạy/đọc kết quả: " + ex.Message); }
+        }
 
         public async System.Threading.Tasks.Task PollPlcTriggerAsync(IPlcClient plc)
         {
             var address = Info?.PLCTriggerAddress;
+            var resetTrigger = Info?.PLCTriggerAccessType == Enum.PlcAccessTypeEnum.ReadWrite;
             if (!string.Equals(address, _plcTriggerLatchAddress, StringComparison.OrdinalIgnoreCase))
             {
                 _plcTriggerLatchAddress = address;
@@ -196,7 +209,8 @@ namespace VisionViewers.UserControlls
             try
             {
                 await RunOneAsync();
-                await System.Threading.Tasks.Task.Run(() => plc.ResetTrigger(address));
+                if (resetTrigger)
+                    await System.Threading.Tasks.Task.Run(() => plc.ResetTrigger(address));
             }
             catch (Exception ex)
             {
@@ -228,6 +242,9 @@ namespace VisionViewers.UserControlls
         {
             var handler = ResultWriteRequested;
             if (handler == null) return System.Threading.Tasks.Task.FromResult<string>(null);
+            if (IsDisposed || Disposing || !IsHandleCreated)
+                return System.Threading.Tasks.Task.FromException<string>(new InvalidOperationException(
+                    "VisionView is unavailable for result writing."));
             if (!InvokeRequired) return handler(Info.Id, values);
             var completion = new System.Threading.Tasks.TaskCompletionSource<string>();
             try
@@ -258,14 +275,16 @@ namespace VisionViewers.UserControlls
             ToggleFocusRequested?.Invoke(this, EventArgs.Empty);
         }
 
-        internal void SetFocusedLayout(bool focused)
+        internal void SetFocusedLayout(bool focused, string expandText, string restoreText, string hideText)
         {
-            string action = focused ? "Thu nhỏ view" : "Phóng to view";
+            string action = focused ? restoreText : expandText;
             btnToggleView.Text = string.Empty;
             StudioIcons.Set(btnToggleView, focused ? "minimize-2" : "maximize-2", 14);
             btnToggleView.ImageAlign = System.Drawing.ContentAlignment.MiddleCenter;
             btnToggleView.AccessibleName = action;
             viewToolTip.SetToolTip(btnToggleView, action);
+            _hideViewButton.AccessibleName = hideText;
+            viewToolTip.SetToolTip(_hideViewButton, hideText);
         }
 
         private void WireFocusGesture(Control control)

@@ -62,6 +62,7 @@ namespace VisionViewers
             this.solutionTriggerField = new System.Windows.Forms.TableLayoutPanel();
             this.solutionTriggerLabel = new System.Windows.Forms.Label();
             this.visionViewTriggerAddress = new System.Windows.Forms.TextBox();
+            this.visionViewResetTrigger = new System.Windows.Forms.CheckBox();
             this.deleteVisionViewButton = new System.Windows.Forms.Button();
             this.plcMappingGroup = new System.Windows.Forms.TableLayoutPanel();
             this.plcMappingGroupTitle = new System.Windows.Forms.Label();
@@ -407,7 +408,7 @@ namespace VisionViewers
             this.solutionListGroupTitle.Name = "solutionListGroupTitle";
             this.solutionListGroupTitle.Size = new System.Drawing.Size(112, 40);
             this.solutionListGroupTitle.TabIndex = 0;
-            this.solutionListGroupTitle.Text = "VisionViews";
+            this.solutionListGroupTitle.Text = "HANTEC";
             this.solutionListGroupTitle.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // solutionListLayout
@@ -529,6 +530,7 @@ namespace VisionViewers
             this.solutionFields.Controls.Add(this.solutionPlcField, 0, 1);
             this.solutionFields.Controls.Add(this.solutionControllerField, 1, 1);
             this.solutionFields.Controls.Add(this.solutionTriggerField, 0, 2);
+            this.solutionFields.Controls.Add(this.visionViewResetTrigger, 1, 2);
             this.solutionFields.Dock = System.Windows.Forms.DockStyle.Fill;
             this.solutionFields.Location = new System.Drawing.Point(0, 0);
             this.solutionFields.Margin = new System.Windows.Forms.Padding(0);
@@ -738,6 +740,17 @@ namespace VisionViewers
             this.visionViewTriggerAddress.Name = "visionViewTriggerAddress";
             this.visionViewTriggerAddress.Size = new System.Drawing.Size(324, 23);
             this.visionViewTriggerAddress.TabIndex = 1;
+            //
+            // visionViewResetTrigger
+            //
+            this.visionViewResetTrigger.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.visionViewResetTrigger.AutoSize = true;
+            this.visionViewResetTrigger.FlatStyle = System.Windows.Forms.FlatStyle.Standard;
+            this.visionViewResetTrigger.ForeColor = System.Drawing.Color.WhiteSmoke;
+            this.visionViewResetTrigger.Margin = new System.Windows.Forms.Padding(3, 21, 7, 0);
+            this.visionViewResetTrigger.Name = "visionViewResetTrigger";
+            this.visionViewResetTrigger.TabIndex = 5;
+            this.visionViewResetTrigger.UseVisualStyleBackColor = false;
             // 
             // deleteVisionViewButton
             // 
@@ -2182,7 +2195,7 @@ namespace VisionViewers
             this.Name = "FormSetting";
             this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Text = "VisionViewers — Settings";
+            this.Text = "HANTEC — Settings";
             this.settingsLayout.ResumeLayout(false);
             this.settingsHeading.ResumeLayout(false);
             this.settingsTabs.ResumeLayout(false);
@@ -2288,6 +2301,7 @@ namespace VisionViewers
         private TableLayoutPanel solutionTriggerField;
         private Label solutionTriggerLabel;
         private TextBox visionViewTriggerAddress;
+        private CheckBox visionViewResetTrigger;
         private TextBox visionViewName;
         private ComboBox visionViewFlow;
         private ComboBox visionViewPlc;
