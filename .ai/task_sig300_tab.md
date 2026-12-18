@@ -15,4 +15,4 @@
 - Thay đổi: cập nhật `AGENTS.md` giao Codex vai developer + reviewer; chuyển gateway title, enable checkbox, REST/MQTT inputs sang tab riêng `SIG300` trong `FormSetting.cs`. General settings không còn chứa control SIG300.
 - Verify: `dotnet msbuild VisionViewers.Ver2.slnx /t:Build /p:Configuration=Debug /p:OutputPath=<%TEMP%\sig300-tab-build> /v:m` — build đạt; warning MSB3245 về tham chiếu `System.Numerics.Vectors` không resolve. `git diff --check` đạt sau khi bỏ dòng trắng cuối file.
 - Chưa kiểm: mở app thực tế, bố cục trực quan, đổi ngôn ngữ và lưu/reload UI; không thay persistence nên kiểm logic tĩnh.
-- Commit: ghi sau commit triển khai.
+- Commit: 43f98d9.

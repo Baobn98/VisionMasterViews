@@ -390,7 +390,7 @@ Diff đã review lại: thay đổi vòng đời menu giải quyết được đ
 Baseline hiện đặt cấu hình SIG300 chung tab General. Sửa cục bộ UI, không đổi schema hay persistence.
 
 # Review — tách tab SIG300 — vòng 1
-- Branch / commit: ai/sig300-settings-tab / working tree (baseline dev bd35f16)
+- Branch / commit: ai/sig300-settings-tab / 43f98d9 (baseline dev bd35f16)
 - Verdict: PASS
 - Đã kiểm: SIG300 inputs, title và enable checkbox đều chỉ thuộc layout/tab `SIG300`; tab General chỉ nhận layout General; tab riêng được gắn vào `settingsTabs`; nhãn tab và labels vẫn cập nhật theo ngôn ngữ; event handlers vẫn cập nhật cùng `_session.Gateway`/`UpdateGatewayDraft`, giữ nguyên dirty snapshot và Save; trường password tiếp tục che ký tự; build Debug output tạm thành công; `git diff --check`.
 - Chưa kiểm được: chạy app và xác nhận layout bằng mắt, smoke test thao tác đổi ngôn ngữ/save/reopen. Build có warning MSB3245 không resolve `System.Numerics.Vectors`, chưa xác nhận warning baseline.
