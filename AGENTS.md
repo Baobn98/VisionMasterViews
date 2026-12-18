@@ -1,6 +1,6 @@
-# AGENTS.md — Quy trình phối hợp Claude Code × Codex
+# AGENTS.md — Quy trình làm việc mặc định của Codex
 
-Một nguồn luật duy nhất cho mọi AI agent làm việc trong repo này. Codex đọc trực tiếp file này; Claude Code đọc qua `CLAUDE.md` (chỉ chứa dòng import `@AGENTS.md`). Không nhân bản nội dung sang file khác.
+Đây là nguồn luật duy nhất cho Codex làm việc trong repo. Codex trực tiếp đọc file này. Claude Code không thuộc quy trình mặc định; chỉ tham gia khi người dùng yêu cầu rõ ràng. Không nhân bản nội dung sang file khác.
 
 Thứ tự ưu tiên khi mâu thuẫn: yêu cầu mới nhất của người > file này > tài liệu khác trong repo.
 
@@ -18,7 +18,7 @@ Chỉ một agent được sửa source tại một thời điểm. Codex thực
 
 ## 2. Quy trình
 
-1. **Giao việc** — người gửi task card (mẫu §6) trong chat hoặc ghi vào `.ai/task.md`.
+1. **Giao việc** — người gửi task card (mẫu §6) trong chat hoặc tạo file riêng `.ai/task_<name>.md`. Mỗi task có một file card riêng; nếu yêu cầu được gửi trong chat, Codex vẫn tạo file card tương ứng.
 2. **Review baseline** — Codex đọc task card, kiểm tra trạng thái repo, diff nhiễu bằng `git diff --ignore-all-space --stat`, đọc source liên quan và ghi review ban đầu vào `.ai/review.md`.
 3. **Triển khai** — Codex tạo/chuyển sang branch `ai/<slug>`, sửa diff nhỏ nhất đủ đáp ứng task, tự build/verify và cập nhật `.ai/task_<name>.md` kèm branch, commit, thay đổi và kết quả verify.
 4. **Review cuối** — Codex đọc lại diff sau triển khai, kiểm tra finding cũ và đường đi bị ảnh hưởng, chạy verify cần thiết, ghi `.ai/review.md` theo mẫu §7 với verdict `PASS` hoặc `CHANGES_REQUESTED`.
@@ -107,13 +107,13 @@ Trọng tâm review của repo này: đường đi lỗi và null; `async void`;
 ## 10. Định nghĩa hoàn thành
 
 - Build pass, không còn BLOCKER/MAJOR mở; MINOR/NIT hoặc đã xử lý hoặc được người chấp nhận.
-- `.ai/task.md` và `.ai/review.md` khớp trạng thái cuối.
+- File `.ai/task_<name>.md` tương ứng và `.ai/review.md` khớp trạng thái cuối.
 - Diff chỉ chứa thay đổi trong phạm vi.
 - Người đã xem và đồng ý merge.
 
 ## 11. Bắt đầu phiên
 
-- **Codex**: đọc `AGENTS.md` và task card, review baseline, tạo branch riêng, triển khai, build/verify, review cuối và cập nhật hồ sơ task. Không merge.
-- **Claude Code**: chỉ tham gia khi người giao việc riêng hoặc yêu cầu phối hợp cụ thể.
+- **Codex (mặc định)**: đọc `AGENTS.md` và task card, review baseline, tạo branch riêng, triển khai, build/verify, review cuối và cập nhật hồ sơ task. Không merge.
+- **Claude Code (không mặc định)**: chỉ tham gia khi người dùng giao việc riêng hoặc yêu cầu phối hợp cụ thể.
 
 Không muốn dùng thư mục `.ai/` thì dán task card và review vào chat; các luật còn lại giữ nguyên.

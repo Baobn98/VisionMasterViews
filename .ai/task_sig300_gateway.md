@@ -45,3 +45,6 @@
 - Commit: `43f98d9`, `b109ff7`.
 - Thay đổi: chuyển gateway title, enable và toàn bộ trường REST/MQTT khỏi General settings sang tab `SIG300`; giữ nguyên draft, dirty state, localization, password masking và Save.
 - Verify: Debug build vào `%TEMP%\sig300-tab-build` đạt; warning MSB3245 về `System.Numerics.Vectors` chưa resolve. `git diff --check` đạt. Chưa mở app để kiểm UI trực quan.
+
+## Quy tắc repo mặc định
+- Theo yêu cầu người dùng ngày 2026-12-18, `AGENTS.md` quy định Codex là Developer + Reviewer mặc định cho toàn repo; Claude Code chỉ tham gia khi được yêu cầu riêng. Task card, baseline/final review, build/verify, branch riêng và không merge được ghi rõ thành quy trình chung.
