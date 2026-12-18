@@ -1,4 +1,4 @@
-# Review — 12 тэмдэгт лицензийн key — vòng 1
+﻿# Review — 12 тэмдэгт лицензийн key — vòng 1
 - Branch / commit: ai/mac-license / f437392
 - Verdict: PASS
 - Đã kiểm: 12 тэмдэгт key гаргалт; issuer-ээс үүссэн key verifier дээр зөв Machine ID-тай зөвшөөрөгдөх; өөр Machine ID болон өөрчилсөн key татгалзагдах; Debug build анхааруулгагүй; Release build амжилттай (MSB3245 System.Numerics.Vectors warning); `git diff --check`.
@@ -377,7 +377,7 @@ Nguyên nhân trực tiếp đã được loại bỏ: `ContextMenuStrip` không
 
 ## Kết luận
 Diff đã review lại: thay đổi vòng đời menu giải quyết được đường dispose đồng bộ tại `Closed`, còn các luồng restore/focus/layout giữ nguyên ý đồ. Không thấy lỗi mới trong diff; xác nhận cuối cùng vẫn cần thao tác trên app đang chạy để tái kiểm lỗi người dùng báo.
-# Review — tách tab SIG300 — vòng 0
+# Review — SIG300 gateway (bổ sung tách tab) — vòng 0
 - Branch / commit: dev / bd35f16
 - Verdict: CHANGES_REQUESTED
 - Đã kiểm: trạng thái repo và `git diff --ignore-all-space --stat`; `AGENTS.md`; task card SIG300 hiện hữu; `FormSetting.BindAppSettings`, cách tạo tab General động, control SIG300 hiện được thêm vào cùng layout General, `UpdateGatewayDraft`, `SettingsEditorService.SaveSettings` dirty snapshot và Save; tab setup Designer.
@@ -389,7 +389,7 @@ Diff đã review lại: thay đổi vòng đời menu giải quyết được đ
 ## Kết luận
 Baseline hiện đặt cấu hình SIG300 chung tab General. Sửa cục bộ UI, không đổi schema hay persistence.
 
-# Review — tách tab SIG300 — vòng 1
+# Review — SIG300 gateway (bổ sung tách tab) — vòng 2
 - Branch / commit: ai/sig300-settings-tab / 43f98d9 (baseline dev bd35f16)
 - Verdict: PASS
 - Đã kiểm: SIG300 inputs, title và enable checkbox đều chỉ thuộc layout/tab `SIG300`; tab General chỉ nhận layout General; tab riêng được gắn vào `settingsTabs`; nhãn tab và labels vẫn cập nhật theo ngôn ngữ; event handlers vẫn cập nhật cùng `_session.Gateway`/`UpdateGatewayDraft`, giữ nguyên dirty snapshot và Save; trường password tiếp tục che ký tự; build Debug output tạm thành công; `git diff --check`.
