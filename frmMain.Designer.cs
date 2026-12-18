@@ -127,7 +127,7 @@ namespace VisionViewers
             this.logoPlaceholder.Name = "logoPlaceholder";
             this.logoPlaceholder.Size = new System.Drawing.Size(978, 48);
             this.logoPlaceholder.TabIndex = 0;
-            this.logoPlaceholder.Text = "LOGO CÔNG TY   /   VisionViewers";
+            this.logoPlaceholder.Text = "HANTEC";
             this.logoPlaceholder.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // companyLogo
@@ -766,7 +766,7 @@ namespace VisionViewers
             this.MinimumSize = new System.Drawing.Size(1010, 665);
             this.Name = "frmMain";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "VisionViewers";
+            this.Text = "HANTEC";
             this.rootLayout.ResumeLayout(false);
             this.headerPanel.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.companyLogo)).EndInit();

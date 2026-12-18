@@ -8,6 +8,7 @@
     <OutputType>WinExe</OutputType>
     <RootNamespace>VisionViewers</RootNamespace>
     <AssemblyName>VisionViewers.Ver2</AssemblyName>
+    <ApplicationIcon>Logo\hantec_app.ico</ApplicationIcon>
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
@@ -233,6 +234,9 @@
   </ItemGroup>
   <ItemGroup />
   <ItemGroup>
+    <EmbeddedResource Include="Logo\hantec_logo_no_korean.png">
+      <LogicalName>VisionViewers.Brand.hantec_logo.png</LogicalName>
+    </EmbeddedResource>
     <EmbeddedResource Include="Assets\Icons\Lucide\settings-2-normal.png"><LogicalName>VisionViewers.Icons.settings-2-normal.png</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="Assets\Icons\Lucide\settings-2-accent.png"><LogicalName>VisionViewers.Icons.settings-2-accent.png</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="Assets\Icons\Lucide\settings-2-muted.png"><LogicalName>VisionViewers.Icons.settings-2-muted.png</LogicalName></EmbeddedResource>

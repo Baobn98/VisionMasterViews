@@ -408,7 +408,7 @@ namespace VisionViewers
             this.solutionListGroupTitle.Name = "solutionListGroupTitle";
             this.solutionListGroupTitle.Size = new System.Drawing.Size(112, 40);
             this.solutionListGroupTitle.TabIndex = 0;
-            this.solutionListGroupTitle.Text = "VisionViews";
+            this.solutionListGroupTitle.Text = "HANTEC";
             this.solutionListGroupTitle.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // solutionListLayout
@@ -2195,7 +2195,7 @@ namespace VisionViewers
             this.Name = "FormSetting";
             this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Text = "VisionViewers — Settings";
+            this.Text = "HANTEC — Settings";
             this.settingsLayout.ResumeLayout(false);
             this.settingsHeading.ResumeLayout(false);
             this.settingsTabs.ResumeLayout(false);
