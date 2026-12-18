@@ -1,4 +1,4 @@
-﻿# Review — 12 тэмдэгт лицензийн key — vòng 1
+# Review — 12 тэмдэгт лицензийн key — vòng 1
 - Branch / commit: ai/mac-license / f437392
 - Verdict: PASS
 - Đã kiểm: 12 тэмдэгт key гаргалт; issuer-ээс үүссэн key verifier дээр зөв Machine ID-тай зөвшөөрөгдөх; өөр Machine ID болон өөрчилсөн key татгалзагдах; Debug build анхааруулгагүй; Release build амжилттай (MSB3245 System.Numerics.Vectors warning); `git diff --check`.
@@ -400,3 +400,26 @@ Baseline hiện đặt cấu hình SIG300 chung tab General. Sửa cục bộ UI
 
 ## Kết luận
 Cấu hình SIG300 đã tách khỏi General settings thành tab riêng mà không đổi đường lưu cấu hình hay mapping. Build thành công; cần người kiểm tra UI thực tế trước khi merge.
+# Review — thiết kế REST SIG300 từ ví dụ và OpenAPI — vòng 0
+- Branch / commit: ai/sig300-rest-design / 123298b
+- Verdict: CHANGES_REQUESTED
+- Đã kiểm: trạng thái repo và `git diff --ignore-all-space --stat`; task card gateway; ví dụ `RestAPISig300/Program.cs`, model JSON `OD200_IOLink.cs`, project .NET 8; file `SIG300 OpenAPI.json` và endpoint GET/response schema cho process data; ZIP xác nhận chứa bản OpenAPI giống file ngoài.
+- Chưa kiểm được: chưa có tài liệu thiết kế, chưa chạy HTTP request tới gateway thật; không kiểm tra thiết bị.
+
+## Findings
+- [MAJOR] Tài liệu SIG300 gateway chưa mô tả đường đi REST, endpoint/JSON shape, bảng liên kết tag và cách kết nối — chưa đủ để lên implementation/đối chiếu payload — thêm design note có flowchart, sequence/architecture diagram và mapping table, nêu giới hạn của sample so với OpenAPI.
+
+## Kết luận
+Ví dụ đọc process value bằng HTTP GET và deserializes response riêng cho OD200; OpenAPI cho response IODD động và cờ validity. Tài liệu cần phân biệt dữ liệu demo với contract API trước khi dùng làm chuẩn.
+
+# Review — thiết kế REST SIG300 từ ví dụ và OpenAPI — vòng 1
+- Branch / commit: ai/sig300-rest-design / working tree (baseline 123298b)
+- Verdict: PASS
+- Đã kiểm: tài liệu mô tả đúng OpenAPI 3.0.1 endpoint GET, query `format`, JSON `getData.iolink.valid/value`, dynamic IODD/byte-array; đối chiếu sample endpoint aliases, JSON model và scale conversion; flowchart, sequence, ER/table diagram, config mapping, HTTP errors, security/auth caveat, connection steps và sample client code; xác nhận không chỉnh sửa repo sample hoặc kết nối thiết bị. Markdown/code fences/diagram markers và `git diff --check`.
+- Chưa kiểm được: không có gateway để gọi thử; chưa validate Mermaid bằng renderer; chưa kiểm model tag và scale trên OD200 thật.
+
+## Findings
+- Không còn BLOCKER/MAJOR/MINOR/NIT mở trong tài liệu design. Thiếu `deviceAlias` riêng cho từng mapping được nêu thành quyết định cần chốt trước runtime, không che lấp như thể đã có implementation.
+
+## Kết luận
+Tài liệu phân biệt rõ hợp đồng API chính thức với assumptions/quirks trong sample. Hướng dẫn connection và mapping có thể dùng làm đầu vào cho task runtime tiếp theo; chưa mở rộng implementation REST/PLC của task cấu hình hiện tại.
