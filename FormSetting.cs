@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -30,6 +30,12 @@ namespace VisionViewers
 
             var fieldBackground = VisionViewers.StudioTheme.Input;
             var page = new TabPage { BackColor = visionViewPage.BackColor, ForeColor = visionViewPage.ForeColor };
+            var sig300Page = new TabPage { BackColor = visionViewPage.BackColor, ForeColor = visionViewPage.ForeColor };
+            var sig300Layout = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill, Padding = new Padding(16), AutoScroll = true,
+                FlowDirection = FlowDirection.TopDown, WrapContents = false
+            };
             var layout = new FlowLayoutPanel
             {
                 Dock = DockStyle.Fill, Padding = new Padding(16), AutoScroll = true,
@@ -100,13 +106,15 @@ namespace VisionViewers
             var gatewayTitle = new Label { AutoSize = true, Margin = new Padding(3, 18, 3, 3), Font = new Font(Font, FontStyle.Bold) };
             var gatewayEnabled = new CheckBox { AutoSize = true, Checked = _session.Gateway.Enabled };
             var gatewayFields = new Dictionary<string, TextBox>();
+            var gatewayFieldLabels = new Dictionary<string, Label>();
             TextBox GatewayInput(string key, string value, bool secret = false)
             {
                 var input = new TextBox { Name = "sig300" + key, Width = 620, Text = value ?? "", BackColor = fieldBackground, ForeColor = page.ForeColor, UseSystemPasswordChar = secret, MaxLength = 2048 };
                 gatewayFields.Add(key, input);
-                var fieldLabel = new Label { AutoSize = true, Margin = new Padding(3, 8, 3, 2), Text = Localize(key, key, key) };
-                layout.Controls.Add(fieldLabel);
-                layout.Controls.Add(input);
+                var fieldLabel = new Label { AutoSize = true, Margin = new Padding(3, 8, 3, 2) };
+                gatewayFieldLabels.Add(key, fieldLabel);
+                sig300Layout.Controls.Add(fieldLabel);
+                sig300Layout.Controls.Add(input);
                 return input;
             }
             var restBase = GatewayInput("RestBaseUrl", _session.Gateway.RestBaseUrl);
@@ -123,9 +131,9 @@ namespace VisionViewers
             var mqttKeepAlive = GatewayInput("MqttKeepAliveSeconds", _session.Gateway.MqttKeepAliveSeconds.ToString());
             var mqttUser = GatewayInput("MqttUsername", _session.Gateway.MqttUsername);
             var mqttPass = GatewayInput("MqttPassword", _session.Gateway.MqttPassword, true);
-            layout.Controls.AddRange(new Control[] { gatewayTitle, gatewayEnabled });
-            layout.Controls.SetChildIndex(gatewayEnabled, 0);
-            layout.Controls.SetChildIndex(gatewayTitle, 0);
+            sig300Layout.Controls.AddRange(new Control[] { gatewayTitle, gatewayEnabled });
+            sig300Layout.Controls.SetChildIndex(gatewayEnabled, 0);
+            sig300Layout.Controls.SetChildIndex(gatewayTitle, 0);
             gatewayTitle.Text = Localize("SIG300 gateway configuration", "Cấu hình gateway SIG300", "SIG300 게이트웨이 설정");
             gatewayEnabled.Text = Localize("Enable gateway configuration", "Bật cấu hình gateway", "게이트웨이 설정 사용");
             gatewayEnabled.CheckedChanged += (_, __) => { _session.Gateway.Enabled = gatewayEnabled.Checked; UpdateDirty(); };
@@ -146,7 +154,7 @@ namespace VisionViewers
             {
                 var languageIndex = language == LanguageType.Vietnamese ? 1 : language == LanguageType.Korean ? 2 : 0;
                 gatewayFields.ElementAt(i).Value.AccessibleName = gatewayLabels[i][languageIndex];
-                layout.Controls.OfType<Label>().First(x => x.Text == gatewayFields.ElementAt(i).Key).Text = gatewayLabels[i][languageIndex];
+                gatewayFieldLabels[gatewayFields.ElementAt(i).Key].Text = gatewayLabels[i][languageIndex];
             }
             var logHistoryButton = new Button { AutoSize = true, MinimumSize = new Size(150, 31), Padding = new Padding(8, 0, 8, 0) };
             layout.Controls.AddRange(new Control[] { machineIdLabel, machineIdText, copyMachineId, solutionLabel, path, browse, runtime, languageLabel, languagePicker, languageStatus,
@@ -159,13 +167,16 @@ namespace VisionViewers
                 catch (Exception ex) { ReportFailure("Could not save PLC result multiplier.", ex); }
             };
             page.Controls.Add(layout);
+            sig300Page.Controls.Add(sig300Layout);
             settingsTabs.TabPages.Insert(0, page);
+            settingsTabs.TabPages.Add(sig300Page);
             languagePicker.SelectedValue = language;
 
             void RefreshText()
             {
                 Text = Localize("HANTEC \u2014 Settings", "HANTEC \u2014 C\u00e0i \u0111\u1eb7t", "HANTEC \u2014 \uc124\uc815");
                 page.Text = Localize("General settings", "Cài đặt chung", "일반 설정");
+                sig300Page.Text = Localize("SIG300", "SIG300", "SIG300");
                 machineIdLabel.Text = "Machine ID";
                 machineIdText.AccessibleName = machineIdLabel.Text;
                 copyMachineId.Text = Localize("Copy Machine ID", "Sao chép Machine ID", "Machine ID 복사");
@@ -177,6 +188,15 @@ namespace VisionViewers
                 languageLabel.Text = Localize("Language", "Ngôn ngữ", "언어");
                 languagePicker.AccessibleName = languageLabel.Text;
                 languageStatus.Text = Localize("Language is saved immediately.", "Ngôn ngữ được lưu ngay.", "언어 설정은 즉시 저장됩니다.");
+                gatewayTitle.Text = Localize("SIG300 gateway configuration", "Cấu hình gateway SIG300", "SIG300 게이트웨이 설정");
+                gatewayEnabled.Text = Localize("Enable gateway configuration", "Bật cấu hình gateway", "게이트웨이 설정 사용");
+                var languageIndex = language == LanguageType.Vietnamese ? 1 : language == LanguageType.Korean ? 2 : 0;
+                for (int i = 0; i < gatewayFields.Count; i++)
+                {
+                    var key = gatewayFields.ElementAt(i).Key;
+                    gatewayFields[key].AccessibleName = gatewayLabels[i][languageIndex];
+                    gatewayFieldLabels[key].Text = gatewayLabels[i][languageIndex];
+                }
                 triggerIntervalLabel.Text = Localize("PLC trigger polling interval (ms)", "Chu kỳ đọc trigger PLC (ms)", "PLC 트리거 읽기 주기 (ms)");
                 connectIntervalLabel.Text = Localize("PLC connection check interval (ms)", "Chu kỳ kiểm tra kết nối PLC (ms)", "PLC 연결 확인 주기 (ms)");
                 intervalStatus.Text = Localize("Intervals are saved immediately; trigger timer reads the configured trigger register.",
