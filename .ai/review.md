@@ -423,3 +423,29 @@ Ví dụ đọc process value bằng HTTP GET và deserializes response riêng c
 
 ## Kết luận
 Tài liệu phân biệt rõ hợp đồng API chính thức với assumptions/quirks trong sample. Hướng dẫn connection và mapping có thể dùng làm đầu vào cho task runtime tiếp theo; chưa mở rộng implementation REST/PLC của task cấu hình hiện tại.
+
+# Review — Reset trigger ngay khi nhận PLC — vòng 0
+- Branch / commit: ai/trigger-reset-on-receive / baseline dfa4c4f4550f69bfa3d53242291bd70ea1a22091
+- Verdict: CHANGES_REQUESTED
+- Đã kiểm: AGENTS.md; task card trigger/reset trước đây; git status và git diff --ignore-all-space --stat; PollPlcTriggerAsync/RunOneAsync, PlcTimerTickAsync, VisionRuntime.RunOnceAsync/RunGate, Mc3EClient.ReadTrigger/ResetTrigger, quyền AccessType/checkbox.
+- Chưa kiểm được: build baseline/final, fake PLC harness, smoke test UI và thiết bị thật.
+
+## Findings
+- [MAJOR] UserControlls/VisionView.cs:211-213 — reset thanh ghi nằm sau await RunOneAsync — PLC phải chờ camera/lưu/ghi kết quả mới nhận acknowledge — chuyển reset lên trước RunOneAsync, rearm latch sau reset thành công và giữ chống chạy trùng.
+
+## Kết luận
+Sửa cục bộ trong VisionView, giữ quyền Read/ReadWrite và RunGate tuần tự. Không đụng PLC hoặc DB thật; các diff có sẵn ở project/SIG300 và file tạm được giữ nguyên, không đưa vào commit task.
+
+# Review — Reset trigger ngay khi nhận PLC — vòng 1
+- Branch / commit: ai/trigger-reset-on-receive / 65da0ccc1faacd535d12e0a8441790fe008f184b (baseline dfa4c4f)
+- Verdict: PASS
+- Đã kiểm: diff source cục bộ; ResetTrigger await trước RunOneAsync, đúng address và chỉ với ReadWrite; latch rearm sau reset thành công, không late reset; guard manual/concurrent poll; đường read/reset/run error và finally; RunGate/lưu kết quả không đổi; build baseline và rebuild final bằng VS2022 MSBuild đều exit 0, không warning/error; harness C# 7.3 /warnaserror+ trích phương thức thật PASS 27 assertions; git diff --check.
+- Chưa kiểm được: app/Settings/trigger tay/lịch sử/export Excel, VisionMaster SDK/camera/PLC thật. Harness dùng fake run/control và PLC, không xác nhận tích hợp phần cứng. Output verify: C:\Users\USER\AppData\Local\Temp\VisionTriggerReceive-2c2a7e8a731841b8939795b7915e9b73.
+
+## Findings
+- Không còn BLOCKER/MAJOR/MINOR/NIT mở trong phạm vi diff task.
+- [NGOÀI PHẠM VI] Giữ nguyên polling nhiều VisionView tuần tự và chính sách latch khi reset lỗi (cần PLC hạ rồi lên lại); chưa thêm queue, retry hoặc nhận trigger trong khi view bận.
+
+## Kết luận
+Đã chuyển acknowledge của trigger được chấp nhận lên trước camera, không chờ kết quả và không xóa nhầm ON mới ở cuối lượt chạy. Chế độ Read và RunGate giữ nguyên; chống trigger tay chen vào khoảng await reset mới.
+Code review PASS, task IN_REVIEW chờ người smoke test/xác nhận; chưa merge. Các thay đổi SIG300/project và file tạm có sẵn không thuộc commit task.
