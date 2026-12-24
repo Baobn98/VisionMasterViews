@@ -94,7 +94,7 @@ namespace VisionViewers.UserControlls
         public event EventHandler ToggleFocusRequested;
         public event EventHandler HideViewRequested;
         public event EventHandler RunCompleted;
-        public event Func<int, IList<ResultValue>, System.Threading.Tasks.Task<string>> ResultWriteRequested;
+        public event Func<int, IList<ResultValue>, bool?, string, System.Threading.Tasks.Task<string>> ResultWriteRequested;
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -244,20 +244,20 @@ namespace VisionViewers.UserControlls
             finally { _busy = false; RefreshControls(); }
         }
 
-        private System.Threading.Tasks.Task<string> RequestResultWriteAsync(IList<ResultValue> values)
+        private System.Threading.Tasks.Task<string> RequestResultWriteAsync(IList<ResultValue> values, bool? verdict, string verdictAddress)
         {
             var handler = ResultWriteRequested;
             if (handler == null) return System.Threading.Tasks.Task.FromResult<string>(null);
             if (IsDisposed || Disposing || !IsHandleCreated)
                 return System.Threading.Tasks.Task.FromException<string>(new InvalidOperationException(
                     "VisionView is unavailable for result writing."));
-            if (!InvokeRequired) return handler(Info.Id, values);
+            if (!InvokeRequired) return handler(Info.Id, values, verdict, verdictAddress);
             var completion = new System.Threading.Tasks.TaskCompletionSource<string>();
             try
             {
                 BeginInvoke(new Action(async () =>
                 {
-                    try { completion.TrySetResult(await handler(Info.Id, values)); }
+                    try { completion.TrySetResult(await handler(Info.Id, values, verdict, verdictAddress)); }
                     catch (Exception ex) { completion.TrySetException(ex); }
                 }));
             }

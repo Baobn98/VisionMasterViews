@@ -16,6 +16,8 @@ namespace VisionViewers.Models
         public bool IsDeleted { get; set; }
         public bool IsLoad { get; set; }
         public int ResultVersion { get; set; }
+        public string OkNgOutputKey { get; set; }
+        public string OkNgPlcAddress { get; set; }
         public string PLCTriggerAddress { get; set; }
         public Enum.PlcAccessTypeEnum PLCTriggerAccessType { get; set; } = Enum.PlcAccessTypeEnum.ReadWrite;
         public long CreateDateTime { get; set; }
