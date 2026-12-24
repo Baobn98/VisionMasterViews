@@ -10,3 +10,4 @@
 - Thay đổi: Entity/model/schema, Settings editor, runtime capture/verdict, VisionView callback, PLC write path.
 - Branch: `ai/tool-ok-ng-in-place`.
 - Trạng thái: IN_REVIEW.
+- Commit: `0d131faa02db72c39167fe5dc0c434f194fa872b`.
