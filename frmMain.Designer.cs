@@ -34,6 +34,7 @@ namespace VisionViewers
             this.controllerStatusLabel = new System.Windows.Forms.Label();
             this.reconnectControllerButton = new System.Windows.Forms.Button();
             this.settingsButton = new System.Windows.Forms.Button();
+            this.editVisionJobButton = new System.Windows.Forms.Button();
             this.historyLayout = new System.Windows.Forms.TableLayoutPanel();
             this.historyFilters = new System.Windows.Forms.TableLayoutPanel();
             this.visionViewField = new System.Windows.Forms.Panel();
@@ -385,8 +386,9 @@ namespace VisionViewers
             // settingsButtonHost
             //
             this.settingsButtonHost.Dock = System.Windows.Forms.DockStyle.Right;
-            this.settingsButtonHost.Width = 228;
+            this.settingsButtonHost.Width = 404;
             this.settingsButtonHost.Controls.Add(this.tableLayoutPanel1);
+            this.settingsButtonHost.Controls.Add(this.editVisionJobButton);
             this.settingsButtonHost.Controls.Add(this.settingsButton);
             this.settingsButtonHost.Name = "settingsButtonHost";
             //
@@ -400,7 +402,7 @@ namespace VisionViewers
             this.settingsButton.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.settingsButton.ForeColor = VisionViewers.StudioTheme.Text;
             this.settingsButton.ImageAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            this.settingsButton.Location = new System.Drawing.Point(128, 9);
+            this.settingsButton.Location = new System.Drawing.Point(276, 9);
             this.settingsButton.Margin = System.Windows.Forms.Padding.Empty;
             this.settingsButton.Name = "settingsButton";
             this.settingsButton.Padding = new System.Windows.Forms.Padding(8, 0, 8, 0);
@@ -410,6 +412,22 @@ namespace VisionViewers
             this.settingsButton.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             this.settingsButton.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.settingsButton.UseVisualStyleBackColor = false;
+            //
+            // editVisionJobButton
+            //
+            this.editVisionJobButton.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            this.editVisionJobButton.BackColor = VisionViewers.StudioTheme.Surface;
+            this.editVisionJobButton.FlatAppearance.BorderColor = VisionViewers.StudioTheme.Border;
+            this.editVisionJobButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.editVisionJobButton.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.editVisionJobButton.ForeColor = VisionViewers.StudioTheme.Text;
+            this.editVisionJobButton.Location = new System.Drawing.Point(168, 9);
+            this.editVisionJobButton.Margin = System.Windows.Forms.Padding.Empty;
+            this.editVisionJobButton.Name = "editVisionJobButton";
+            this.editVisionJobButton.Size = new System.Drawing.Size(100, 34);
+            this.editVisionJobButton.TabIndex = 5;
+            this.editVisionJobButton.Text = "Sửa job";
+            this.editVisionJobButton.UseVisualStyleBackColor = false;
             // 
             // historyLayout
             // 
@@ -834,6 +852,7 @@ namespace VisionViewers
         private System.Windows.Forms.Label controllerStatusLabel;
         private System.Windows.Forms.Button reconnectControllerButton;
         private System.Windows.Forms.Button settingsButton;
+        private System.Windows.Forms.Button editVisionJobButton;
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel1;
         private System.Windows.Forms.Button togglePanelButton;
         private System.Windows.Forms.Button restoreGridButton;

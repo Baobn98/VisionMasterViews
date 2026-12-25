@@ -64,8 +64,37 @@ namespace VisionViewers.Services
             try { _solution?.Dispose(); }
             catch (Exception ex) { Log(ex); }
             _solution = null;
+            _initialized = false;
+            ActivePath = null;
+            LoadError = null;
+            Status = "Chưa cấu hình Solution chung.";
         }
 
+        public static bool RefreshFlows()
+        {
+            if (_solution == null) return false;
+            try
+            {
+                var refreshedFlows = new Dictionary<string, VmProcedure>(StringComparer.Ordinal);
+                var processes = _solution.GetAllProcedureList();
+                foreach (var item in (processes.astProcessInfo ?? Array.Empty<ProcessInfo>()).Take((int)processes.nNum))
+                    if (_solution[item.strProcessName] is VmProcedure procedure)
+                        refreshedFlows[item.strProcessName] = procedure;
+
+                Flows.Clear();
+                foreach (var flow in refreshedFlows) Flows.Add(flow.Key, flow.Value);
+                LoadError = null;
+                Status = Flows.Count == 0 ? "Solution không có Flow." : null;
+                return Flows.Count != 0;
+            }
+            catch (Exception ex)
+            {
+                LoadError = ex.Message;
+                Status = "Không thể làm mới Flow: " + LoadError;
+                Log(ex);
+                return false;
+            }
+        }
         public static bool TryGetFlow(string name, out VmProcedure procedure) => Flows.TryGetValue(name ?? "", out procedure);
 
         internal sealed class OutputChoice
