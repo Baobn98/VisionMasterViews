@@ -400,7 +400,6 @@ Baseline hiện đặt cấu hình SIG300 chung tab General. Sửa cục bộ UI
 
 ## Kết luận
 Cấu hình SIG300 đã tách khỏi General settings thành tab riêng mà không đổi đường lưu cấu hình hay mapping. Build thành công; cần người kiểm tra UI thực tế trước khi merge.
-<<<<<<< HEAD
 # Review — thiết kế REST SIG300 từ ví dụ và OpenAPI — vòng 0
 - Branch / commit: ai/sig300-rest-design / 123298b
 - Verdict: CHANGES_REQUESTED
@@ -462,91 +461,6 @@ Code review PASS, task IN_REVIEW chờ người smoke test/xác nhận; chưa me
 
 ## Kết luận
 Chỉ đưa phần marshal còn thiếu lên `dev`; không cherry-pick lại commit cũ có signature trước OK/NG.
-=======
-
-# Review — Mở job VisionMaster đang load — vòng 0 (baseline)
-- Branch / commit: `dev` / `123298b`; task card chưa commit.
-- Verdict: CHANGES_REQUESTED (baseline; chưa triển khai)
-- Đã kiểm: trạng thái Git và `git diff --ignore-all-space --stat`; `FormSetting.BindAppSettings` và nơi chọn `.solw`; `VisionRuntime.Initialize`, `RunOnceAsync`, `Shutdown`; tham chiếu DLL và XML docs; metadata public của `VMControls.Winform.Release.dll`; sample chính thức `PlatformSDKSampleCS` của VisionMaster 4.4.0.
-- Chưa kiểm được: chưa xác định được cách khởi chạy VisionMaster desktop kèm solution; chưa xác nhận file-lock/đồng bộ Save giữa app runtime và editor; chưa có thao tác mở/sửa/lưu job thực tế. Cần chốt lifecycle trước khi viết code.
-
-## Findings
-- [MAJOR] Services/VisionRuntime.cs:37 — runtime load `.solw` vào `VmSolution` và giữ `VmProcedure` dùng để trigger, nhưng chưa có trạng thái pause/unload/reload editor — nếu desktop sửa cùng file trong khi runtime đang dùng thì có thể gây xung đột hoặc runtime tiếp tục dùng Flow cũ — cần quyết định cách tạm dừng/đóng runtime, mở editor, rồi nạp lại sau khi chỉnh.
-- [MINOR] FormSetting.cs:23 — tab General hiện chỉ hiển thị path Solution và nút chọn `.solw`; chưa có Flow selector/action sửa job — cần thêm điểm vào theo Flow được chọn và trạng thái job đang load.
-- Không có finding nào về API editor: public metadata của SDK `VMControls.Winform.Release.dll` chỉ có `VmProcedureConfigControl` liên quan, dùng cấu hình tham số; sample SDK 4.4.0 dùng control này cùng `VmMainViewConfigControl`, không đưa ra graph editor. Chưa xác minh được command line được hỗ trợ của VisionMaster desktop.
-
-## Kết luận
-Có thể xác định app và SDK đang dùng solution runtime; máy có VisionMaster 4.4.0 chính thức. Chưa đủ an toàn để mở file đang load cho chỉnh sửa đến khi chốt app runtime có được dừng/đóng trong thời gian edit và cách khôi phục sau đó.
-
-# Review — Sửa job VisionMaster đang load — vòng 1
-- Branch / commit: `ai/edit-loaded-visionmaster-job` / baseline `123298b` (chưa commit)
-- Verdict: CHANGES_REQUESTED (cần smoke test để chốt command line editor)
-- Đã kiểm: SDK XML/public metadata và sample; tìm VisionMaster.exe; file association `.solw`; diff UI button/localization; dừng timer và PLC; dispose renderer trước `VmSolution.CloseSolution/Dispose`; reset trạng thái để `Initialize` có thể nạp lại; `finally` khởi tạo runtime, rebuild views và reconnect PLC; build Debug solution.
-- Chưa kiểm được: chạy VisionMaster qua tham số `.solw`, chỉnh/lưu/đóng job; tương tác UI và PLC thật. Tài liệu VisionMaster 4.4.0 trên máy không xác nhận command-line behavior.
-
-## Findings
-- [MAJOR] frmMain.cs:563 — việc truyền `.solw` bằng command-line chưa được tài liệu cài đặt trên máy xác nhận — nếu VisionMaster bỏ qua tham số thì người vận hành có thể chỉnh nhầm solution trong khi VisionViewers tự nạp lại file khác — smoke test trực tiếp với Solution đang dùng; nếu không được hỗ trợ thì dùng cơ chế launch vendor-documented trước khi merge.
-
-## Kết luận
-Đã triển khai nút và vòng đời unload/reload để tránh runtime giữ Flow cũ trong lúc chỉnh sửa. Build Debug thành công. Chưa thể verdict PASS cho tới khi xác minh desktop mở đúng `.solw`; giữ finding MAJOR mở để không khẳng định an toàn khi chưa có bằng chứng.
-
-# Review — Tìm control nhúng sửa job VisionMaster — vòng 1
-- Branch / commit: `ai/edit-loaded-visionmaster-job` / baseline `123298b` (chưa commit)
-- Verdict: PASS (kết luận khảo sát; chưa có implementation)
-- Đã kiểm: XML public SDK 4.4.0 của `VMControls.Winform.Release` và `VMControls.WPF.Release`; control `VmProcedureConfigControl`/`VmMainViewConfigControl`, bind procedure và lock work area; sample SDK `PlatformSDKSampleCS`; trạng thái worktree.
-- Chưa kiểm được: xác nhận từ Hikrobot về editor control có cấp phép/phân phối riêng ngoài SDK public hiện cài; chưa có control graph editor để chạy thử.
-
-## Findings
-- Không tìm thấy control/API public được tài liệu hóa để chỉnh sửa graph/job. Các control tìm được phục vụ cấu hình procedure/tham số và main view. Không đưa implementation mở desktop vào phạm vi sau khi người dùng làm rõ yêu cầu.
-
-## Kết luận
-Hướng mở VisionMaster desktop trước đó không đáp ứng yêu cầu và đã được gỡ toàn bộ khỏi source. Theo bộ SDK public/sample hiện có, chưa có bằng chứng về control nhúng để sửa cấu trúc Flow. Cần xác nhận từ nhà cung cấp nếu họ có SDK/editor package riêng; chưa thể triển khai chức năng editor nhúng trên bằng chứng hiện tại.
-
-# Review — Thử bind hai config controls với test1.solw — vòng 2
-- Branch / commit: `ai/edit-loaded-visionmaster-job` / baseline `123298b` (chưa commit)
-- Verdict: CHANGES_REQUESTED (thử nghiệm bị chặn trước khi bind)
-- Đã kiểm: file `E:\Job VisionMaster\test1.solw` tồn tại (201,548 bytes); dựng và build harness WinForms x64 ngoài repo; dùng đúng SDK DLL 4.4.0 và cách bind `BindMultiProcedure()` theo sample; xác nhận lỗi qua Windows Application log.
-- Chưa kiểm được: UI của `VmProcedureConfigControl` và `VmMainViewConfigControl`; nguyên nhân sâu hơn của service load failure/license; thao tác chỉnh/saving. File job không bị sửa.
-
-## Findings
-- [MAJOR] Harness — `VmSolution.Load` ném `IMVS_EC_SERVICE_LOAD_LIBRARY` (`-536869369`) trước khi controls được tạo/bind — chưa thể đánh giá khả năng hiển thị/chỉnh sửa với job chỉ định — cần môi trường VisionMaster Server/runtime và license chạy được, rồi chạy lại harness; không cài hoặc thay đổi Windows service nếu chưa có chỉ định.
-
-## Kết luận
-Harness đã xác nhận được đường thử theo SDK sample nhưng runtime VisionMaster trên máy không load được service library, nên cả hai control chưa tới bước bind. Chưa có bằng chứng thực nghiệm rằng chúng sửa được graph/job; không thay đổi source app hoặc file `.solw`.
-
-#### Xác định nguyên nhân lỗi harness (2026-12-24)
-- `sc query VisionMasterServer` trả lỗi 1060: service chưa được cài.
-- `C:\Program Files\VisionMaster4.4.0\Applications\Server\ServerInstall.bat` gọi `VisionMasterServer.exe -i`, nhưng file `VisionMasterServer.exe` không tồn tại trong bộ cài hiện tại.
-- `VisionMaster.exe` và `ServerApp\vServerApp.exe` đang chạy không thay thế được service library mà `VmSolution.Load` yêu cầu.
-- Vì vậy lỗi `IMVS_EC_SERVICE_LOAD_LIBRARY` xảy ra trước khi `VmProcedureConfigControl`/`VmMainViewConfigControl` được bind. Cần repair/reinstall VisionMaster với Server component hoặc chạy trên máy có đủ component; sau đó chạy lại harness.
-
-
-# Review — Nhúng VmMainViewConfigControl — vòng 1
-- Branch / commit: `ai/edit-loaded-visionmaster-job` / chưa commit (baseline `123298b`).
-- Verdict: CHANGES_REQUESTED
-- Đã kiểm: nút UI/localization; bind `VmMainViewConfigControl` theo Flow hiện chọn; `SetParamTabEditable(true)`; lời gọi `VmSolution.Save`; polling PLC dừng; renderer được dispose trước khi hiển thị control; reload runtime/view/PLC trong `finally`; build Debug solution pass không warning; `git diff --check`.
-- Chưa kiểm được: SDK runtime load/bind/save/reload và smoke test tương tác vì VisionMaster Server component thiếu trên máy; khả năng chỉnh graph không được XML SDK/sample xác nhận.
-
-## Findings
-- [MAJOR] VisionJobEditorForm.cs: — `VmMainViewConfigControl` được tài liệu hóa cho main-view/procedure và tham số; chưa có bằng chứng public rằng nó chỉnh được graph Flow — nếu tiêu chí “sửa job” yêu cầu thêm/xóa/nối module thì implementation hiện tại không đáp ứng — cần xác nhận giới hạn chấp nhận là chỉnh cấu hình/tham số, hoặc cung cấp SDK graph editor chính thức.
-- [MAJOR] VisionJobEditorForm.cs: — bind/save chưa chạy được do `VmSolution.Load` lỗi `IMVS_EC_SERVICE_LOAD_LIBRARY` trong harness, nguyên nhân môi trường thiếu VisionMaster Server component — không thể xác nhận control hoạt động end-to-end — chạy smoke test trên môi trường đủ Server/runtime/license trước merge.
-
-## Kết luận
-Phần tích hợp compile thành công, nhưng chưa thể khẳng định chức năng sửa graph hoặc thao tác control runtime. Giữ CHANGES_REQUESTED cho tới khi người dùng chấp nhận phạm vi cấu hình tham số của control và có smoke test trên môi trường VisionMaster đầy đủ.
-
-
-# Review — Khắc phục lỗi sau khi đóng form sửa job — vòng 1
-- Branch / commit: `ai/edit-loaded-visionmaster-job` / chưa commit (baseline `123298b`).
-- Verdict: CHANGES_REQUESTED
-- Đã kiểm: log SQLite của app cho thấy `VmSolution.Save` lưu `E:\Job VisionMaster\test1.solw` thành công lúc 08:27:37.439; lỗi sau đó là `VmException` tại `VmSolution.Load` trong `VisionRuntime.Initialize`; đường gọi trước sửa là `VisionRuntime.Reload` → `Shutdown` → `Initialize`; thay bằng `RefreshFlows` trên session SDK hiện tại; renderer được dispose trước modal và dựng lại sau modal; Debug build pass không warning; `git diff --check` pass.
-- Chưa kiểm được: chạy lại UI thật sau bản sửa; xác nhận `GetAllProcedureList` và bind lại renderer sau Save trên job người dùng.
-
-## Findings
-- [MAJOR] Services/VisionRuntime.cs:70 — cần xác nhận việc `VmMainViewConfigControl` Save cập nhật object `VmProcedure` trong session hiện tại đủ để renderer chạy cấu hình mới — nếu SDK giữ cache cũ thì cần cơ chế refresh vendor-supported — kiểm runtime bằng cách Save thay đổi rồi trigger lại.
-
-## Kết luận
-Ảnh lỗi khớp với lỗi load lại Solution sau khi SDK đã Save và đóng session. Đã bỏ chu trình teardown/load lại gây lỗi và chuyển sang làm mới danh sách Flow trong session còn mở. Build đạt; cần smoke test trên máy để xác nhận SDK/control cập nhật object procedure như mong đợi.
->>>>>>> 4593352 (feat: embed VisionMaster job configuration editor)
 
 # Review — Nhúng VmMainViewConfigControl — vòng 1
 - Branch / commit: `ai/edit-loaded-visionmaster-job-pr` / commit được cherry-pick `4593352` (baseline `dbbe8a5`).
@@ -555,11 +469,11 @@ Phần tích hợp compile thành công, nhưng chưa thể khẳng định ch�
 - Chưa kiểm được: SDK runtime load/bind/save/reload và smoke test tương tác vì VisionMaster Server component thiếu trên máy; khả năng chỉnh graph không được XML SDK/sample xác nhận.
 
 ## Findings
-- [MAJOR] VisionJobEditorForm.cs: — `VmMainViewConfigControl` được tài liệu hóa cho main-view/procedure và tham số; chưa có bằng chứng public rằng nó chỉnh được graph Flow — nếu tiêu chí “sửa job” yêu cầu thêm/xóa/nối module thì implementation hiện tại không đáp ứng — cần xác nhận giới hạn chấp nhận là chỉnh cấu hình/tham số, hoặc cung cấp SDK graph editor chính thức.
+- [NGOÀI PHẠM VI] SDK docs/sample không xác nhận `VmMainViewConfigControl` chỉnh graph Flow (thêm/xóa/nối module); ticket triển khai control cấu hình main-view/procedure và tham số theo lựa chọn của người dùng.
 - [NGOÀI PHẠM VI VERIFY] Bind/save/runtime chưa chạy được do `VmSolution.Load` lỗi `IMVS_EC_SERVICE_LOAD_LIBRARY` trong harness (thiếu VisionMaster Server component); cần smoke test sau merge trên môi trường SDK đầy đủ.
 
 ## Kết luận
-Phần tích hợp compile thành công, nhưng chưa thể khẳng định chức năng sửa graph hoặc thao tác control runtime. Giữ CHANGES_REQUESTED cho tới khi người dùng chấp nhận phạm vi cấu hình tham số của control và có smoke test trên môi trường VisionMaster đầy đủ.
+Code review PASS và Debug build đạt. Người dùng yêu cầu merge ticket; giới hạn graph editor và thiếu môi trường VisionMaster Server được ghi rõ. Cần smoke test bind/save/trigger trên máy có đủ SDK Server component sau merge.
 
 
 # Review — Khắc phục lỗi sau khi đóng form sửa job — vòng 1
