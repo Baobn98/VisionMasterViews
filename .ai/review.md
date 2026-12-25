@@ -449,3 +449,15 @@ Sửa cục bộ trong VisionView, giữ quyền Read/ReadWrite và RunGate tu�
 ## Kết luận
 Đã chuyển acknowledge của trigger được chấp nhận lên trước camera, không chờ kết quả và không xóa nhầm ON mới ở cuối lượt chạy. Chế độ Read và RunGate giữ nguyên; chống trigger tay chen vào khoảng await reset mới.
 Code review PASS, task IN_REVIEW chờ người smoke test/xác nhận; chưa merge. Các thay đổi SIG300/project và file tạm có sẵn không thuộc commit task.
+
+# Review — Marshal ghi kết quả PLC — vòng 1
+- Branch: `ai/finish-result-write-marshalling`; baseline `dbbe8a5`.
+- Verdict: PASS.
+- Đã kiểm: phần còn thiếu từ `d7cb09f`/`83cba88`; bỏ đường gọi trực tiếp dựa trên `InvokeRequired`, giữ xử lý lỗi và payload OK/NG; Debug build pass không warning; `git diff --check`; harness WinForms STA chạy phương thức thật với callback giả: đúng UI thread, đúng payload OK/NG, lỗi nếu thiếu handle hoặc đã dispose.
+- Chưa kiểm được: ghi PLC thật; không cần thiết bị để kiểm dispatch.
+
+## Findings
+- Không còn finding mở trong phạm vi thay đổi này.
+
+## Kết luận
+Chỉ đưa phần marshal còn thiếu lên `dev`; không cherry-pick lại commit cũ có signature trước OK/NG.
