@@ -48,3 +48,9 @@
 
 ## Quy tắc repo mặc định
 - Theo yêu cầu người dùng ngày 2026-12-18, `AGENTS.md` quy định Codex là Developer + Reviewer mặc định cho toàn repo; Claude Code chỉ tham gia khi được yêu cầu riêng. Task card, baseline/final review, build/verify, branch riêng và không merge được ghi rõ thành quy trình chung.
+
+## Phân tích ví dụ REST và OpenAPI (2026-12-18)
+- Đã đọc `RestAPISig300/Program.cs`, `OD200_IOLink.cs`, `SIG300 OpenAPI.json` (OpenAPI 3.0.1, SICK IO-Link Master 1.0.2) và kiểm ZIP cùng chứa OpenAPI.
+- Tài liệu kiến trúc: `docs/SIG300_REST_Integration_Design.md` gồm flowchart, sequence diagram, ER/table diagram, bảng cấu hình REST/mapping, JSON shape, ví dụ GET, hướng dẫn kết nối và hạn chế sample.
+- Kết luận quan trọng: GET `/devices/{deviceAlias}/processdata/value?format=iodd`; cần kiểm `getData.iolink.valid`; IODD value/key phụ thuộc thiết bị; sample gửi GET body rỗng không cần thiết và phép chia integer có thể làm mất độ chính xác.
+- Chưa triển khai REST client, polling hoặc ghi PLC; tài liệu ghi rõ đây là design cho task runtime sau. Chưa kết nối SIG300 thật.

@@ -1,4 +1,4 @@
-﻿# Review — 12 тэмдэгт лицензийн key — vòng 1
+# Review — 12 тэмдэгт лицензийн key — vòng 1
 - Branch / commit: ai/mac-license / f437392
 - Verdict: PASS
 - Đã kiểm: 12 тэмдэгт key гаргалт; issuer-ээс үүссэн key verifier дээр зөв Machine ID-тай зөвшөөрөгдөх; өөр Machine ID болон өөрчилсөн key татгалзагдах; Debug build анхааруулгагүй; Release build амжилттай (MSB3245 System.Numerics.Vectors warning); `git diff --check`.
@@ -400,3 +400,52 @@ Baseline hiện đặt cấu hình SIG300 chung tab General. Sửa cục bộ UI
 
 ## Kết luận
 Cấu hình SIG300 đã tách khỏi General settings thành tab riêng mà không đổi đường lưu cấu hình hay mapping. Build thành công; cần người kiểm tra UI thực tế trước khi merge.
+# Review — thiết kế REST SIG300 từ ví dụ và OpenAPI — vòng 0
+- Branch / commit: ai/sig300-rest-design / 123298b
+- Verdict: CHANGES_REQUESTED
+- Đã kiểm: trạng thái repo và `git diff --ignore-all-space --stat`; task card gateway; ví dụ `RestAPISig300/Program.cs`, model JSON `OD200_IOLink.cs`, project .NET 8; file `SIG300 OpenAPI.json` và endpoint GET/response schema cho process data; ZIP xác nhận chứa bản OpenAPI giống file ngoài.
+- Chưa kiểm được: chưa có tài liệu thiết kế, chưa chạy HTTP request tới gateway thật; không kiểm tra thiết bị.
+
+## Findings
+- [MAJOR] Tài liệu SIG300 gateway chưa mô tả đường đi REST, endpoint/JSON shape, bảng liên kết tag và cách kết nối — chưa đủ để lên implementation/đối chiếu payload — thêm design note có flowchart, sequence/architecture diagram và mapping table, nêu giới hạn của sample so với OpenAPI.
+
+## Kết luận
+Ví dụ đọc process value bằng HTTP GET và deserializes response riêng cho OD200; OpenAPI cho response IODD động và cờ validity. Tài liệu cần phân biệt dữ liệu demo với contract API trước khi dùng làm chuẩn.
+
+# Review — thiết kế REST SIG300 từ ví dụ và OpenAPI — vòng 1
+- Branch / commit: ai/sig300-rest-design / working tree (baseline 123298b)
+- Verdict: PASS
+- Đã kiểm: tài liệu mô tả đúng OpenAPI 3.0.1 endpoint GET, query `format`, JSON `getData.iolink.valid/value`, dynamic IODD/byte-array; đối chiếu sample endpoint aliases, JSON model và scale conversion; flowchart, sequence, ER/table diagram, config mapping, HTTP errors, security/auth caveat, connection steps và sample client code; xác nhận không chỉnh sửa repo sample hoặc kết nối thiết bị. Markdown/code fences/diagram markers và `git diff --check`.
+- Chưa kiểm được: không có gateway để gọi thử; chưa validate Mermaid bằng renderer; chưa kiểm model tag và scale trên OD200 thật.
+
+## Findings
+- Không còn BLOCKER/MAJOR/MINOR/NIT mở trong tài liệu design. Thiếu `deviceAlias` riêng cho từng mapping được nêu thành quyết định cần chốt trước runtime, không che lấp như thể đã có implementation.
+
+## Kết luận
+Tài liệu phân biệt rõ hợp đồng API chính thức với assumptions/quirks trong sample. Hướng dẫn connection và mapping có thể dùng làm đầu vào cho task runtime tiếp theo; chưa mở rộng implementation REST/PLC của task cấu hình hiện tại.
+
+# Review — Reset trigger ngay khi nhận PLC — vòng 0
+- Branch / commit: ai/trigger-reset-on-receive / baseline dfa4c4f4550f69bfa3d53242291bd70ea1a22091
+- Verdict: CHANGES_REQUESTED
+- Đã kiểm: AGENTS.md; task card trigger/reset trước đây; git status và git diff --ignore-all-space --stat; PollPlcTriggerAsync/RunOneAsync, PlcTimerTickAsync, VisionRuntime.RunOnceAsync/RunGate, Mc3EClient.ReadTrigger/ResetTrigger, quyền AccessType/checkbox.
+- Chưa kiểm được: build baseline/final, fake PLC harness, smoke test UI và thiết bị thật.
+
+## Findings
+- [MAJOR] UserControlls/VisionView.cs:211-213 — reset thanh ghi nằm sau await RunOneAsync — PLC phải chờ camera/lưu/ghi kết quả mới nhận acknowledge — chuyển reset lên trước RunOneAsync, rearm latch sau reset thành công và giữ chống chạy trùng.
+
+## Kết luận
+Sửa cục bộ trong VisionView, giữ quyền Read/ReadWrite và RunGate tuần tự. Không đụng PLC hoặc DB thật; các diff có sẵn ở project/SIG300 và file tạm được giữ nguyên, không đưa vào commit task.
+
+# Review — Reset trigger ngay khi nhận PLC — vòng 1
+- Branch / commit: ai/trigger-reset-on-receive / 65da0ccc1faacd535d12e0a8441790fe008f184b (baseline dfa4c4f)
+- Verdict: PASS
+- Đã kiểm: diff source cục bộ; ResetTrigger await trước RunOneAsync, đúng address và chỉ với ReadWrite; latch rearm sau reset thành công, không late reset; guard manual/concurrent poll; đường read/reset/run error và finally; RunGate/lưu kết quả không đổi; build baseline và rebuild final bằng VS2022 MSBuild đều exit 0, không warning/error; harness C# 7.3 /warnaserror+ trích phương thức thật PASS 27 assertions; git diff --check.
+- Chưa kiểm được: app/Settings/trigger tay/lịch sử/export Excel, VisionMaster SDK/camera/PLC thật. Harness dùng fake run/control và PLC, không xác nhận tích hợp phần cứng. Output verify: C:\Users\USER\AppData\Local\Temp\VisionTriggerReceive-2c2a7e8a731841b8939795b7915e9b73.
+
+## Findings
+- Không còn BLOCKER/MAJOR/MINOR/NIT mở trong phạm vi diff task.
+- [NGOÀI PHẠM VI] Giữ nguyên polling nhiều VisionView tuần tự và chính sách latch khi reset lỗi (cần PLC hạ rồi lên lại); chưa thêm queue, retry hoặc nhận trigger trong khi view bận.
+
+## Kết luận
+Đã chuyển acknowledge của trigger được chấp nhận lên trước camera, không chờ kết quả và không xóa nhầm ON mới ở cuối lượt chạy. Chế độ Read và RunGate giữ nguyên; chống trigger tay chen vào khoảng await reset mới.
+Code review PASS, task IN_REVIEW chờ người smoke test/xác nhận; chưa merge. Các thay đổi SIG300/project và file tạm có sẵn không thuộc commit task.

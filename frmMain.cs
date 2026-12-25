@@ -643,12 +643,13 @@ namespace VisionViewers
             if (view != null) view.Info = solution;
         }
 
-        private async System.Threading.Tasks.Task<string> WriteMappedResultsAsync(int viewId, IList<ResultValue> values)
+        private async System.Threading.Tasks.Task<string> WriteMappedResultsAsync(int viewId, IList<ResultValue> values, bool? verdict, string verdictAddress)
         {
             var mappings = MapPLCService.GetByVisionViewId(viewId)
                 .Where(mapping => !mapping.IsTrigger && (mapping.AccessType & VisionViewers.Enum.PlcAccessTypeEnum.Write) == VisionViewers.Enum.PlcAccessTypeEnum.Write &&
                     !string.IsNullOrWhiteSpace(mapping.ColumnName)).ToList();
-            if (mappings.Count == 0) return LogPlcResultWrite(viewId, "Không có mapping Write với Result column; không ghi PLC.");
+            if (mappings.Count == 0 && (!verdict.HasValue || string.IsNullOrWhiteSpace(verdictAddress)))
+                return LogPlcResultWrite(viewId, "Không có mapping Write hoặc OK/NG address; không ghi PLC.");
 
             var client = _plcClient;
             if (!_plcConnected || client == null || !client.IsConnected)
@@ -698,6 +699,32 @@ namespace VisionViewers
                         _plcConnected = false;
                         setPlcStatus();
                         break;
+                    }
+                }
+            }
+            if (verdict.HasValue && !string.IsNullOrWhiteSpace(verdictAddress))
+            {
+                try
+                {
+                    var address = Mc3EClient.ParseRegisterAddress(verdictAddress);
+                    await System.Threading.Tasks.Task.Run(() =>
+                    {
+                        if (Mc3EClient.IsBitDevice(address.Device))
+                            client.WriteBits(address.Device, address.Address, new[] { verdict.Value });
+                        else
+                            client.WriteWords(address.Device, address.Address, new ushort[] { verdict.Value ? (ushort)1 : (ushort)0 });
+                    });
+                    messages.Add("Tool Boolean OK/NG = " + (verdict.Value ? "OK (1)" : "NG (0)") + " → đã ghi " + verdictAddress + ".");
+                }
+                catch (Exception ex)
+                {
+                    VisionRuntime.Log(ex);
+                    messages.Add("Ghi OK/NG vào " + verdictAddress + " thất bại: " + ex.Message);
+                    if (!client.IsConnected)
+                    {
+                        _plcConnectionError = ex.Message;
+                        _plcConnected = false;
+                        setPlcStatus();
                     }
                 }
             }

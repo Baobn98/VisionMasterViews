@@ -89,6 +89,17 @@ namespace VisionViewers.Services
             return outputs;
         }
 
+        public static IList<OutputChoice> GetBooleanOutputs(string flow)
+        {
+            return GetTools(flow).SelectMany(tool => GetOutputs(tool.Module))
+                .Where(output => IsBooleanTypeName(output.IO?.TypeName)).ToList();
+        }
+
+        private static bool IsBooleanTypeName(string typeName) =>
+            string.Equals(typeName?.Trim(), "Boolean", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(typeName?.Trim(), "bool", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(typeName?.Trim(), "System.Boolean", StringComparison.OrdinalIgnoreCase);
+
         public static IList<Tool> GetTools(string flow)
         {
             var tools = new List<Tool>();
@@ -113,10 +124,12 @@ namespace VisionViewers.Services
         {
             public string Status { get; set; }
             public IList<ResultValue> Values { get; set; }
+            public bool? Verdict { get; set; }
+            public string VerdictAddress { get; set; }
         }
 
         public static async Task<string> RunOnceAsync(int viewId, string flow, VmProcedure procedure, IList<Tool> tools,
-            Action started, Func<IList<ResultValue>, Task<string>> resultAvailable)
+            Action started, Func<IList<ResultValue>, bool?, string, Task<string>> resultAvailable)
         {
             PendingRuns++;
             try
@@ -132,7 +145,7 @@ namespace VisionViewers.Services
                         var result = SaveToolResult(viewId, flow, tools, procedure.IsRunOK == true);
                         if (result.Values != null && resultAvailable != null)
                         {
-                            var writeStatus = await resultAvailable(result.Values).ConfigureAwait(false);
+                            var writeStatus = await resultAvailable(result.Values, result.Verdict, result.VerdictAddress).ConfigureAwait(false);
                             if (!string.IsNullOrWhiteSpace(writeStatus)) result.Status += " " + writeStatus;
                         }
                         return result.Status;
@@ -171,16 +184,32 @@ namespace VisionViewers.Services
         {
             using (var db = new VisionDbContext())
             {
-                if (!db.VisionViews.Any(x => x.Id == viewId && x.Flow == flow && !x.IsDeleted))
-                    return new ToolRunResult { Status = "View đã đổi cấu hình." };
+                var view = db.VisionViews.SingleOrDefault(x => x.Id == viewId && x.Flow == flow && !x.IsDeleted);
+                if (view == null) return new ToolRunResult { Status = "View đã đổi cấu hình." };
+                bool? verdict = null;
+                var verdictAddress = view.OkNgPlcAddress?.Trim();
+                var hasOutput = !string.IsNullOrWhiteSpace(view.OkNgOutputKey);
+                var hasAddress = !string.IsNullOrWhiteSpace(verdictAddress);
+                if (hasOutput != hasAddress)
+                    return new ToolRunResult { Status = "Cấu hình OK/NG chưa đủ output hoặc địa chỉ; không ghi PLC." };
+                if (hasOutput)
+                {
+                    var choice = GetBooleanOutputs(flow).FirstOrDefault(x => x.Key == view.OkNgOutputKey);
+                    var rawVerdict = choice?.IO?.GetCurValue();
+                    if (!(rawVerdict is bool))
+                        return new ToolRunResult { Status = "Không đọc được Boolean OK/NG output; không ghi PLC." };
+                    verdict = (bool)rawVerdict;
+                }
                 var config = db.VisionViewSettings.SingleOrDefault(x => x.VisionViewId == viewId && !x.IsDeleted);
                 var module = config == null ? null : tools.FirstOrDefault(x => x.Key == config.ToolName)?.Module;
-                if (module == null) return new ToolRunResult { Status = "Chưa có Tool Result hợp lệ; không lưu kết quả." };
-                var columns = config.ColumnsJson.JsonDeserialize<List<GridColumnSetting>>();
-                if (columns == null || columns.Count == 0) return new ToolRunResult { Status = "Tool Result chưa có cột; không lưu kết quả." };
+                if (module == null && !verdict.HasValue) return new ToolRunResult { Status = "Chưa có Tool Result hợp lệ; không lưu kết quả." };
+                var columns = config == null ? new List<GridColumnSetting>() : config.ColumnsJson.JsonDeserialize<List<GridColumnSetting>>();
+                if (columns == null) return new ToolRunResult { Status = "Tool Result chứa cấu hình cột không hợp lệ; không lưu kết quả." };
+                if (columns.Count == 0 && !verdict.HasValue) return new ToolRunResult { Status = "Tool Result chưa có cột; không lưu kết quả." };
                 var values = new List<ResultValue>();
                 foreach (var column in columns.OrderBy(x => x.Order))
                 {
+                    if (module == null) break;
                     var prefix = (module.FullName ?? module.Name ?? "") + "::";
                     var ioKey = column.Output != null && column.Output.StartsWith(prefix, StringComparison.Ordinal)
                         ? column.Output.Substring(prefix.Length) : column.Output;
@@ -188,15 +217,18 @@ namespace VisionViewers.Services
                         (string.IsNullOrEmpty(x.UniqueName) && x.Name == ioKey));
                     if (io == null) io = module.Outputs.FirstOrDefault(x => x.Name == column.Name);
                     var raw = io?.GetCurValue();
-                    if (raw == null) return new ToolRunResult { Status = "Không đọc được output '" + column.Output + "'; không lưu kết quả." };
+                    if (raw == null)
+                        return verdict.HasValue
+                            ? new ToolRunResult { Status = "Không đọc được output '" + column.Output + "'; không lưu Tool Result.", Values = new List<ResultValue>(), Verdict = verdict, VerdictAddress = verdictAddress }
+                            : new ToolRunResult { Status = "Không đọc được output '" + column.Output + "'; không lưu kết quả." };
                     string value = raw is System.Collections.IEnumerable sequence && !(raw is string)
                         ? string.Join(", ", sequence.Cast<object>().Select(x => Convert.ToString(x, CultureInfo.InvariantCulture)))
                         : Convert.ToString(raw, CultureInfo.InvariantCulture);
                     values.Add(new ResultValue { ColumnName = column.Name, Value = value });
                 }
-                if (!ResultService.Add(new ResultModel { VisionViewId = viewId, IsOk = isOk, Value = values }))
+                if (!ResultService.Add(new ResultModel { VisionViewId = viewId, IsOk = verdict ?? isOk, Value = values }))
                     return new ToolRunResult { Status = "Không lưu được kết quả." };
-                return new ToolRunResult { Status = "Đã lưu kết quả.", Values = values };
+                return new ToolRunResult { Status = "Đã lưu kết quả.", Values = values, Verdict = verdict, VerdictAddress = verdictAddress };
             }
         }
         public static void Log(Exception ex)

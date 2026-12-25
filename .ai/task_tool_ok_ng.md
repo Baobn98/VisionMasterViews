@@ -1,0 +1,13 @@
+### Task: Phán định OK/NG từ output Boolean và ghi PLC
+- Mục tiêu: Cấu hình theo từng VisionView một output Boolean cụ thể từ Tool và địa chỉ PLC; true ghi 1 (OK), false ghi 0 (NG).
+- Bối cảnh / lý do: Operator cần lấy verdict trực tiếp từ kết quả Tool thay vì trạng thái chạy Flow.
+- Nhánh gốc để so sánh: `606f4c0a9ce57f01082a3e437160b42c6b8ca206` (`ai/trigger-reset-on-receive`).
+- Trong phạm vi: Cấu hình output/address per VisionView, lưu qua SettingsEditorService; migration SQLite idempotent; đọc sau Flow thành công; dùng Boolean làm verdict lịch sử và ghi 1/0 qua Mc3EClient.
+- Ngoài phạm vi: Ghi PLC khi Flow lỗi hoặc output không đọc được; PLC thật; thay đổi mapping PLC numeric; dependency mới.
+- Tiêu chí nghiệm thu: Có UI chọn đúng Boolean output và nhập địa chỉ; cấu hình lưu qua restart; true/false -> 1/0; Flow/output lỗi không ghi PLC; mapping cũ hoạt động.
+- Ràng buộc: C# 7.3/.NET Framework 4.7.2; RunGate; SettingsEditorService draft/validate/transaction; schema migration idempotent; localize UI strings; không tương tác thiết bị thật.
+- Verify: `dotnet msbuild VisionViewers.Ver2.slnx /t:Build /p:Configuration=Debug /v:m` PASS; `git diff --check` PASS. Build trước đó ghi nhận warning MSB3245 trong sibling checkout; ở checkout này không có warning trong output. Migration SQLite legacy + chạy lặp đã PASS trong kiểm thử trước đó ở sibling checkout, chưa tái chạy trên DB production.
+- Thay đổi: Entity/model/schema, Settings editor, runtime capture/verdict, VisionView callback, PLC write path.
+- Branch: `ai/tool-ok-ng-in-place`.
+- Trạng thái: IN_REVIEW.
+- Commit: `0d131faa02db72c39167fe5dc0c434f194fa872b`.

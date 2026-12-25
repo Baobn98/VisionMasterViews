@@ -46,6 +46,8 @@ namespace VisionViewers.Data
             modelBuilder.Entity<VisionView>().ToTable("VisionViews").HasKey(x => x.Id);
             modelBuilder.Entity<VisionView>().Property(x => x.Flow).IsRequired().HasMaxLength(2048);
             modelBuilder.Entity<VisionView>().Property(x => x.Name).IsRequired().HasMaxLength(256);
+            modelBuilder.Entity<VisionView>().Property(x => x.OkNgOutputKey).HasMaxLength(2048);
+            modelBuilder.Entity<VisionView>().Property(x => x.OkNgPlcAddress).HasMaxLength(256);
             modelBuilder.Entity<VisionView>().HasOptional(x => x.PLC).WithMany(x => x.VisionViews).HasForeignKey(x => x.PLCId).WillCascadeOnDelete(false);
             modelBuilder.Entity<VisionView>().HasOptional(x => x.LightController).WithMany(x => x.VisionViews).HasForeignKey(x => x.LightControllerId).WillCascadeOnDelete(false);
 
@@ -136,11 +138,22 @@ namespace VisionViewers.Data
                     IsDeleted INTEGER NOT NULL DEFAULT 0,
                     IsLoad INTEGER NOT NULL DEFAULT 0,
                     ResultVersion INTEGER NOT NULL DEFAULT 1,
+                    OkNgOutputKey TEXT NULL,
+                    OkNgPlcAddress TEXT NULL,
                     CreateDateTime TEXT NOT NULL,
                     UpdateDateTime TEXT NOT NULL,
                     FOREIGN KEY (PLCId) REFERENCES PLCs(Id),
                     FOREIGN KEY (LightControllerId) REFERENCES LightControllers(Id)
                 );");
+                using (var tx = context.Database.BeginTransaction())
+                {
+                    var viewColumns = context.Database.SqlQuery<string>("SELECT name FROM pragma_table_info('VisionViews');").ToList();
+                    if (!viewColumns.Contains("OkNgOutputKey", StringComparer.OrdinalIgnoreCase))
+                        context.Database.ExecuteSqlCommand("ALTER TABLE VisionViews ADD COLUMN OkNgOutputKey TEXT NULL;");
+                    if (!viewColumns.Contains("OkNgPlcAddress", StringComparer.OrdinalIgnoreCase))
+                        context.Database.ExecuteSqlCommand("ALTER TABLE VisionViews ADD COLUMN OkNgPlcAddress TEXT NULL;");
+                    tx.Commit();
+                }
                 context.Database.ExecuteSqlCommand("CREATE UNIQUE INDEX IF NOT EXISTS UX_VisionViews_ActiveFlow ON VisionViews(Flow) WHERE IsDeleted = 0;");
                 context.Database.ExecuteSqlCommand(@"CREATE TABLE IF NOT EXISTS MapPLCs (
                     Id INTEGER PRIMARY KEY AUTOINCREMENT,
