@@ -251,7 +251,7 @@ namespace VisionViewers.UserControlls
             if (IsDisposed || Disposing || !IsHandleCreated)
                 return System.Threading.Tasks.Task.FromException<string>(new InvalidOperationException(
                     "VisionView is unavailable for result writing."));
-            if (!InvokeRequired) return handler(Info.Id, values, verdict, verdictAddress);
+            // Always dispatch: InvokeRequired can return false if the handle disappears.
             var completion = new System.Threading.Tasks.TaskCompletionSource<string>();
             try
             {
