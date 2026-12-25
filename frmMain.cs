@@ -126,6 +126,7 @@ namespace VisionViewers
                 catch (Exception ex) { ReportActionFailure(ex); }
             };
             settingsButton.Click += OpenSettings;
+            editVisionJobButton.Click += OpenVisionJobEditor;
             exportButton.Click += ExportHistory;
             exportButton.Enabled = false;
             togglePanelButton.Click += ToggleStationPanel;
@@ -176,6 +177,7 @@ namespace VisionViewers
             reconnectPlcButton.Text = Localize("Reconnect", "Kết nối lại", "다시 연결");
             reconnectControllerButton.Text = Localize("Reconnect", "Kết nối lại", "다시 연결");
             settingsButton.Text = Localize("Settings", "Cài đặt", "설정");
+            editVisionJobButton.Text = Localize("Edit job", "Sửa job", "작업 편집");
             solutionFieldLabel.Text = "VisionView";
             filterFieldLabel.Text = Localize("Filter", "Kiểu lọc", "필터");
             dateFilterPanelLabel.Text = Localize("Date", "Ngày kiểm tra", "검사 날짜");
@@ -502,6 +504,46 @@ namespace VisionViewers
             catch (Exception ex) { VisionRuntime.Log(ex); }
         }
 
+        private async void OpenVisionJobEditor(object sender, EventArgs e)
+        {
+            if (VisionRuntime.PendingRuns != 0 || _plcTimerTickBusy || _plcConnecting)
+            {
+                MessageBox.Show(this, Localize("Wait for the current runtime and PLC operation to finish before editing the job.", "Vui lòng đợi lượt runtime và thao tác PLC hiện tại hoàn tất trước khi sửa job.", "작업을 편집하기 전에 현재 런타임 및 PLC 작업이 완료될 때까지 기다려 주세요."));
+                return;
+            }
+
+            var selectedView = visionViewComboBox.SelectedItem as VisionViewModel;
+            var flowName = selectedView == null ? null : selectedView.Flow;
+            if (string.IsNullOrWhiteSpace(flowName) || !VisionRuntime.FlowNames.Contains(flowName))
+                flowName = VisionRuntime.FlowNames.FirstOrDefault();
+            if (string.IsNullOrWhiteSpace(flowName) || VM.Core.VmSolution.Instance == null)
+            {
+                MessageBox.Show(this, Localize("No loaded VisionMaster Flow is available.", "Không có Flow VisionMaster đang được nạp.", "로드된 VisionMaster Flow가 없습니다."));
+                return;
+            }
+
+            _timerPlc.Stop();
+            DisposePlcClient();
+            editVisionJobButton.Enabled = false;
+            DisposeVisionViews();
+            try
+            {
+                using (var editor = new VisionJobEditorForm(flowName, _language))
+                    editor.ShowDialog(this);
+            }
+            catch (Exception ex) { ReportActionFailure(ex); }
+            finally
+            {
+                if (!VisionRuntime.RefreshFlows())
+                    ReportActionFailure(new InvalidOperationException(VisionRuntime.LoadError ?? VisionRuntime.Status ?? "Không thể làm mới Flow."));
+                ReloadVisionViews();
+                try { await ConnectPlcAsync(); }
+                catch (Exception ex) { ReportActionFailure(ex); }
+                ConfigurePlcTimer();
+                editVisionJobButton.Enabled = true;
+            }
+        }
+
         private async void OpenSettings(object sender, EventArgs e)
         {
             if (VisionRuntime.PendingRuns != 0)
@@ -543,6 +585,17 @@ namespace VisionViewers
                     "Thao tác không thành công. Chi tiết đã được ghi vào log.",
                     "작업에 실패했습니다. 자세한 내용은 로그에 기록되었습니다.") + "\r\n\r\n" + ex.Message,
                 "VisionViewers", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+
+        private void DisposeVisionViews()
+        {
+            _focusedView = null;
+            foreach (var view in _views.Values.ToArray())
+            {
+                renderGrid.Controls.Remove(view);
+                view.Dispose();
+            }
+            _views.Clear();
         }
 
         private void ReloadVisionViews()
@@ -643,12 +696,13 @@ namespace VisionViewers
             if (view != null) view.Info = solution;
         }
 
-        private async System.Threading.Tasks.Task<string> WriteMappedResultsAsync(int viewId, IList<ResultValue> values)
+        private async System.Threading.Tasks.Task<string> WriteMappedResultsAsync(int viewId, IList<ResultValue> values, bool? verdict, string verdictAddress)
         {
             var mappings = MapPLCService.GetByVisionViewId(viewId)
                 .Where(mapping => !mapping.IsTrigger && (mapping.AccessType & VisionViewers.Enum.PlcAccessTypeEnum.Write) == VisionViewers.Enum.PlcAccessTypeEnum.Write &&
                     !string.IsNullOrWhiteSpace(mapping.ColumnName)).ToList();
-            if (mappings.Count == 0) return LogPlcResultWrite(viewId, "Không có mapping Write với Result column; không ghi PLC.");
+            if (mappings.Count == 0 && (!verdict.HasValue || string.IsNullOrWhiteSpace(verdictAddress)))
+                return LogPlcResultWrite(viewId, "Không có mapping Write hoặc OK/NG address; không ghi PLC.");
 
             var client = _plcClient;
             if (!_plcConnected || client == null || !client.IsConnected)
@@ -698,6 +752,32 @@ namespace VisionViewers
                         _plcConnected = false;
                         setPlcStatus();
                         break;
+                    }
+                }
+            }
+            if (verdict.HasValue && !string.IsNullOrWhiteSpace(verdictAddress))
+            {
+                try
+                {
+                    var address = Mc3EClient.ParseRegisterAddress(verdictAddress);
+                    await System.Threading.Tasks.Task.Run(() =>
+                    {
+                        if (Mc3EClient.IsBitDevice(address.Device))
+                            client.WriteBits(address.Device, address.Address, new[] { verdict.Value });
+                        else
+                            client.WriteWords(address.Device, address.Address, new ushort[] { verdict.Value ? (ushort)1 : (ushort)0 });
+                    });
+                    messages.Add("Tool Boolean OK/NG = " + (verdict.Value ? "OK (1)" : "NG (0)") + " → đã ghi " + verdictAddress + ".");
+                }
+                catch (Exception ex)
+                {
+                    VisionRuntime.Log(ex);
+                    messages.Add("Ghi OK/NG vào " + verdictAddress + " thất bại: " + ex.Message);
+                    if (!client.IsConnected)
+                    {
+                        _plcConnectionError = ex.Message;
+                        _plcConnected = false;
+                        setPlcStatus();
                     }
                 }
             }

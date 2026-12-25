@@ -62,6 +62,8 @@ namespace VisionViewers.Services
             public int TriggerMappingId { get; set; }
             public string TriggerAddress { get; set; } = "";
             public bool ResetTrigger { get; set; } = true;
+            public string OkNgOutputKey { get; set; } = "";
+            public string OkNgPlcAddress { get; set; } = "";
             public int LightMappingId { get; set; }
             public bool HasLightMapping { get; set; }
             public string Com { get; set; } = "";
@@ -143,7 +145,9 @@ namespace VisionViewers.Services
                 {
                     Id = solution.Id, Name = solution.Name, Flow = solution.Flow,
                     Plc = ResolveDevice(session.Plcs, solution.PLCId),
-                    Controller = ResolveDevice(session.Controllers, solution.LightControllerId)
+                    Controller = ResolveDevice(session.Controllers, solution.LightControllerId),
+                    OkNgOutputKey = solution.OkNgOutputKey ?? "",
+                    OkNgPlcAddress = solution.OkNgPlcAddress ?? ""
                 };
                 foreach (var map in mappings[solution.Id])
                 {
@@ -222,6 +226,19 @@ namespace VisionViewers.Services
                     throw new ValidationError("Select an active controller or None.", "visionViewController", solution);
                 if (solution.TriggerAddress?.Trim().Length > 256)
                     throw new ValidationError("Enter a PLC trigger address of up to 256 characters.", "visionViewTriggerAddress", solution);
+                if (string.IsNullOrWhiteSpace(solution.OkNgOutputKey) != string.IsNullOrWhiteSpace(solution.OkNgPlcAddress) ||
+                    solution.OkNgOutputKey?.Length > 2048 || solution.OkNgPlcAddress?.Trim().Length > 256)
+                    throw new ValidationError("Select a Boolean output and enter its PLC address, or clear both fields.", "okNgOutput", solution);
+                if (!string.IsNullOrWhiteSpace(solution.OkNgOutputKey))
+                {
+                    try { Mc3EClient.ParseRegisterAddress(solution.OkNgPlcAddress); }
+                    catch (Exception ex) when (ex is ArgumentException || ex is NotSupportedException)
+                    { throw new ValidationError("Enter a valid PLC register address for the OK/NG output.", "okNgAddress", solution); }
+                    var booleanOutputExists = VisionRuntime.GetBooleanOutputs(solution.Flow).Any(x => x.Key == solution.OkNgOutputKey);
+                    var unchangedOutput = previous?.Flow == solution.Flow && previous.OkNgOutputKey == solution.OkNgOutputKey;
+                    if (!booleanOutputExists && !unchangedOutput)
+                        throw new ValidationError("Select a Boolean output from this VisionView’s Flow.", "okNgOutput", solution);
+                }
                 if (solution.Mappings.Any(x => string.IsNullOrWhiteSpace(x.Address) || x.Address.Trim().Length > 256 || x.Sig300Tag?.Length > 512 ||
                     (x.Access != nameof(PlcAccessTypeEnum.Read) && x.Access != nameof(PlcAccessTypeEnum.Write))))
                     throw new ValidationError("Enter an address and select Read or Write for every PLC mapping.", "plcMappings", solution);
@@ -340,12 +357,15 @@ namespace VisionViewers.Services
                         db.VisionViews.Add(entity);
                         newVisionViews.Add(new KeyValuePair<VisionViewDraft, VisionView>(draft, entity));
                     }
-                    if (old == null || draft.Name != old.Name || draft.Flow != old.Flow || draft.Plc?.Id != old.Plc?.Id || draft.Controller?.Id != old.Controller?.Id)
+                    if (old == null || draft.Name != old.Name || draft.Flow != old.Flow || draft.Plc?.Id != old.Plc?.Id || draft.Controller?.Id != old.Controller?.Id || draft.OkNgOutputKey != old.OkNgOutputKey || draft.OkNgPlcAddress != old.OkNgPlcAddress)
                     {
                         if (old == null || draft.Flow != old.Flow)
                             entity.SelectedTool = VisionRuntime.GetTools(draft.Flow).FirstOrDefault()?.Key;
                         entity.Name = draft.Name.Trim(); entity.Flow = draft.Flow; entity.PLCId = draft.Plc?.Id;
-                        entity.LightControllerId = draft.Controller?.Id; entity.UpdateDateTime = now;
+                        entity.LightControllerId = draft.Controller?.Id;
+                        entity.OkNgOutputKey = string.IsNullOrWhiteSpace(draft.OkNgOutputKey) ? null : draft.OkNgOutputKey.Trim();
+                        entity.OkNgPlcAddress = string.IsNullOrWhiteSpace(draft.OkNgPlcAddress) ? null : draft.OkNgPlcAddress.Trim();
+                        entity.UpdateDateTime = now;
                     }
                     foreach (var row in mapRows[draft.Id].Where(x => !x.IsTrigger && draft.Mappings.All(m => m.Id != x.Id)))
                     { row.IsDeleted = true; row.UpdateDateTime = now; }

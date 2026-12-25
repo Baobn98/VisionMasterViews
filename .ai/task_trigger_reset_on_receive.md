@@ -1,0 +1,30 @@
+### Task: Reset thanh ghi PLC ngay khi nhận trigger
+- Mục tiêu: Ghi 0 vào thanh ghi trigger của đúng VisionView ngay khi nhận/chấp nhận tín hiệu PLC, trước khi chạy camera hoặc chờ kết quả.
+- Bối cảnh / lý do: Hiện PollPlcTriggerAsync đợi RunOneAsync (camera, lưu và ghi kết quả) rồi mới reset trigger.
+- Nhánh gốc để so sánh: ai/sig300-rest-design / dfa4c4f4550f69bfa3d53242291bd70ea1a22091; giữ nguyên các thay đổi có sẵn chưa commit.
+- Trong phạm vi: Thứ tự reset/chạy trong VisionView; latch và chống trigger trùng khi reset/chạy; giữ checkbox Reset register hiện có.
+- Ngoài phạm vi: Đổi schema/dependency/kiến trúc polling; hàng đợi trigger hoặc chạy camera song song; SIG300; thiết bị và dữ liệu thật.
+- Tiêu chí nghiệm thu:
+  - ReadWrite: đọc thấy ON và view sẵn sàng thì await ghi 0 đúng địa chỉ trước RunOneAsync; không ghi 0 sau kết quả.
+  - Read: không ghi PLC, giữ latch theo cạnh lên như hiện tại.
+  - Sau reset thành công có thể nhận tín hiệu ON mới ở lượt poll tiếp theo mà không bắt buộc đọc được mức 0 trung gian.
+  - Reset lỗi được log/hiển thị, không chạy camera với trigger chưa acknowledge; không chạy trùng khi đang reset/chạy.
+  - Giữ VisionRuntime.RunGate và luồng lưu/ghi kết quả hiện có.
+- Ràng buộc: C# 7.3/.NET Framework 4.7.2; không kết nối PLC/camera/DB thật; không thay đổi diff có sẵn.
+- Verify: Build baseline/final vào output tạm; harness fake PLC trích phương thức thật để kiểm thứ tự, pending reset/run, reset/read failure, Read và guard; git diff --check.
+- Ưu tiên: Cao.
+- Branch: ai/trigger-reset-on-receive.
+- Trạng thái: IN_REVIEW — code review PASS; chờ smoke test và người xác nhận merge.
+## Bàn giao ngày 2026-12-19
+- Commit source: 65da0ccc1faacd535d12e0a8441790fe008f184b.
+- Review cuối: PASS, vòng 1; không còn finding BLOCKER/MAJOR trong diff task. Chưa merge/push.
+- Thay đổi duy nhất ở source: UserControlls/VisionView.cs chuyển ResetTrigger trước RunOneAsync; rearm latch sau acknowledge thành công để không cần poll được mức 0; khóa nút Trigger/guard click trong lúc reset/chạy.
+- ReadWrite: Read ON → await ResetTrigger(address) ghi 0 → chạy/lưu/ghi kết quả; không reset lần nữa khi có kết quả. Read vẫn không ghi và đợi cạnh lên sau mức 0.
+- Khi reset lỗi: log/hiển thị lỗi, không chạy camera; giữ latch tới khi PLC hạ tín hiệu rồi lên lại. Không thêm retry/queue hoặc thay đổi polling tuần tự nhiều VisionView.
+- Build baseline: MSBuild VS2022 VisionViewers.Ver2.slnx /t:Build /p:Configuration=Debug /p:OutputPath=<verify>/baseline/ /v:m /nologo — exit 0, không warning/error.
+- Build final: MSBuild VS2022 VisionViewers.Ver2.slnx /t:Rebuild /p:Configuration=Debug /p:OutputPath=<verify>/final/ /v:m /nologo — exit 0, không warning/error. Không sửa tham chiếu DLL/project.
+- Harness: Verify.ps1 trích nguyên PollPlcTriggerAsync, btnTrigger_Click và RefreshControls từ source; biên dịch C# 7.3 /warnaserror+ với IPlcClient thật và fake PLC/RunOneAsync/control; Verify.exe PASS 27 assertions. Kiểm reset pending/run pending, thứ tự và địa chỉ, không late reset, latch next ON/Read, concurrent poll/manual click, read/reset/run failure và null/binding/busy guards.
+- git diff --check trên các file task đạt.
+- Verify artifacts ngoài repo: C:\Users\USER\AppData\Local\Temp\VisionTriggerReceive-2c2a7e8a731841b8939795b7915e9b73 (baseline-build.log, final-build.log, Verify.ps1, Verify.cs, Verify.exe, verify.log).
+- Chưa kiểm: UI smoke test mở app/Settings/trigger tay/lịch sử/export Excel; VisionMaster/camera/PLC thật; không dùng DB thật. Harness không thay thế integration test SDK/UI/PLC.
+- Working tree có sẵn .ai/review.md (review SIG300), .ai/task_sig300_gateway.md, VisionViewers.csproj và thư mục %TEMP%; giữ nguyên, loại khỏi commit task (review.md chỉ stage các section task mới).

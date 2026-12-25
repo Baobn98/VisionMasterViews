@@ -18,6 +18,8 @@ namespace VisionViewers
     {
         private Action RefreshToolChoices;
         private TextBox toolResultNameEditor;
+        private ComboBox okNgOutputPicker;
+        private TextBox okNgAddressEditor;
         public bool RestartRequested { get; private set; }
 
         private void BindAppSettings()
@@ -793,6 +795,12 @@ namespace VisionViewers
             }
         }
 
+        private static string LocalizeCurrent(string en, string vi, string ko)
+        {
+            var language = AppSettingsService.Read().Language;
+            return language == LanguageType.Vietnamese ? vi : language == LanguageType.Korean ? ko : en;
+        }
+
         private void BindToolTab()
         {
             toolVisionView.DisplayMember = nameof(VisionViewDraft.DisplayName);
@@ -813,24 +821,41 @@ namespace VisionViewers
                 BorderStyle = BorderStyle.FixedSingle,
                 Margin = new Padding(0)
             };
-            var toolResultNameLabel = new Label
+            okNgOutputPicker = new ComboBox
             {
-                AutoSize = false, Dock = DockStyle.Fill, Text = "Tool Result Name",
-                ForeColor = Color.WhiteSmoke, TextAlign = ContentAlignment.MiddleLeft,
-                Margin = new Padding(0)
+                Name = "okNgOutput", AccessibleName = "Boolean OK/NG output", Dock = DockStyle.Fill,
+                DropDownStyle = ComboBoxStyle.DropDownList, BackColor = VisionViewers.StudioTheme.Input,
+                ForeColor = Color.WhiteSmoke, FlatStyle = FlatStyle.Flat, Margin = new Padding(0)
+            };
+            okNgAddressEditor = new TextBox
+            {
+                Name = "okNgAddress", AccessibleName = "OK/NG PLC address", Dock = DockStyle.Fill,
+                MaxLength = 256, BackColor = VisionViewers.StudioTheme.Input, ForeColor = Color.WhiteSmoke,
+                BorderStyle = BorderStyle.FixedSingle, Margin = new Padding(0)
             };
             toolNameField.Controls.Clear();
+            toolNameField.ColumnCount = 2;
+            toolNameField.ColumnStyles.Clear();
+            toolNameField.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            toolNameField.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
             toolNameField.RowStyles.Clear();
-            toolNameField.RowCount = 4;
-            toolNameField.RowStyles.Add(new RowStyle(SizeType.Absolute, 21F));
-            toolNameField.RowStyles.Add(new RowStyle(SizeType.Absolute, 27F));
-            toolNameField.RowStyles.Add(new RowStyle(SizeType.Absolute, 21F));
-            toolNameField.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            toolNameField.Controls.Add(toolResultNameLabel, 0, 0);
-            toolNameField.Controls.Add(toolResultNameEditor, 0, 1);
-            toolNameField.Controls.Add(toolNameLabel, 0, 2);
-            toolNameField.Controls.Add(toolName, 0, 3);
-            toolDetails.RowStyles[0].Height = 175F;
+            toolNameField.RowCount = 2;
+            toolNameField.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+            toolNameField.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+            TableLayoutPanel BuildSettingField(string labelText, Control editor)
+            {
+                var field = new TableLayoutPanel { ColumnCount = 1, RowCount = 2, Dock = DockStyle.Fill, Margin = new Padding(3, 1, 7, 1) };
+                field.RowStyles.Add(new RowStyle(SizeType.Absolute, 21F));
+                field.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+                field.Controls.Add(new Label { Text = labelText, Dock = DockStyle.Fill, ForeColor = Color.WhiteSmoke, TextAlign = ContentAlignment.MiddleLeft, Margin = Padding.Empty }, 0, 0);
+                field.Controls.Add(editor, 0, 1);
+                return field;
+            }
+            toolNameField.Controls.Add(BuildSettingField(LocalizeCurrent("Tool Result Name", "Tên Tool Result", "Tool Result 이름"), toolResultNameEditor), 0, 0);
+            toolNameField.Controls.Add(BuildSettingField(LocalizeCurrent("Tool Result", "Tool Result", "Tool Result"), toolName), 1, 0);
+            toolNameField.Controls.Add(BuildSettingField(LocalizeCurrent("Boolean OK/NG output", "Output Boolean OK/NG", "Boolean OK/NG 출력"), okNgOutputPicker), 0, 1);
+            toolNameField.Controls.Add(BuildSettingField(LocalizeCurrent("PLC address (OK=1, NG=0)", "Địa chỉ PLC (OK=1, NG=0)", "PLC 주소 (OK=1, NG=0)"), okNgAddressEditor), 1, 1);
+            toolDetails.RowStyles[0].Height = 176F;
             toolName.FlatStyle = FlatStyle.Flat;
 
             void RenderColumns()
@@ -872,6 +897,16 @@ namespace VisionViewers
                 toolName.Items.AddRange(choices.Cast<object>().ToArray());
                 toolResultNameEditor.Text = selected?.ToolResultName ?? "";
                 toolName.SelectedItem = choices.FirstOrDefault(x => x.Key == selected?.Name);
+                var currentView = toolVisionView.SelectedItem as VisionViewDraft;
+                var booleanOutputs = VisionRuntime.GetBooleanOutputs(currentView?.Flow).ToList();
+                booleanOutputs.Insert(0, new VisionRuntime.OutputChoice { Key = "", Label = LocalizeCurrent("(Not configured)", "(Chưa cấu hình)", "(설정 안 됨)") });
+                if (currentView != null && !string.IsNullOrWhiteSpace(currentView.OkNgOutputKey) && !booleanOutputs.Any(x => x.Key == currentView.OkNgOutputKey))
+                    booleanOutputs.Add(new VisionRuntime.OutputChoice { Key = currentView.OkNgOutputKey, Label = LocalizeCurrent("Unavailable output: ", "Output không khả dụng: ", "사용할 수 없는 출력: ") + currentView.OkNgOutputKey });
+                okNgOutputPicker.Items.Clear();
+                okNgOutputPicker.Items.AddRange(booleanOutputs.Cast<object>().ToArray());
+                okNgOutputPicker.SelectedItem = booleanOutputs.FirstOrDefault(x => x.Key == (currentView?.OkNgOutputKey ?? ""));
+                okNgAddressEditor.Text = currentView?.OkNgPlcAddress ?? "";
+                okNgOutputPicker.Enabled = okNgAddressEditor.Enabled = currentView != null;
                 addToolButton.Enabled = shownViewHasCapacity();
                 deleteToolButton.Enabled = selected != null;
                 toolResultNameEditor.Enabled = toolName.Enabled = addColumnButton.Enabled = selected != null && selected.InvalidJson == null;
@@ -907,6 +942,18 @@ namespace VisionViewers
                 loading = true;
                 toolSource.ResetItem(toolList.SelectedIndex);
                 loading = false;
+                UpdateDirty();
+            };
+            okNgOutputPicker.SelectedIndexChanged += (_, __) =>
+            {
+                if (loading || !(toolVisionView.SelectedItem is VisionViewDraft view)) return;
+                view.OkNgOutputKey = (okNgOutputPicker.SelectedItem as VisionRuntime.OutputChoice)?.Key ?? "";
+                UpdateDirty();
+            };
+            okNgAddressEditor.TextChanged += (_, __) =>
+            {
+                if (loading || !(toolVisionView.SelectedItem is VisionViewDraft view)) return;
+                view.OkNgPlcAddress = okNgAddressEditor.Text;
                 UpdateDirty();
             };
             toolName.SelectedIndexChanged += (_, __) =>

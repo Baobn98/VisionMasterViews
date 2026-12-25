@@ -139,6 +139,7 @@
     <Compile Include="FormSetting.Designer.cs">
       <DependentUpon>FormSetting.cs</DependentUpon>
     </Compile>
+    <Compile Include="VisionJobEditorForm.cs"><SubType>Form</SubType></Compile>
     <Compile Include="frmMain.cs">
       <SubType>Form</SubType>
     </Compile>

@@ -17,6 +17,8 @@ namespace VisionViewers.Entities
         public bool IsDeleted { get; set; }
         public bool IsLoad { get; set; }
         public int ResultVersion { get; set; }
+        public string OkNgOutputKey { get; set; }
+        public string OkNgPlcAddress { get; set; }
         public DateTime CreateDateTime { get; set; }
         public DateTime UpdateDateTime { get; set; }
         public virtual PLC PLC { get; set; }

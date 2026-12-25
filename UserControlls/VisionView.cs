@@ -94,7 +94,7 @@ namespace VisionViewers.UserControlls
         public event EventHandler ToggleFocusRequested;
         public event EventHandler HideViewRequested;
         public event EventHandler RunCompleted;
-        public event Func<int, IList<ResultValue>, System.Threading.Tasks.Task<string>> ResultWriteRequested;
+        public event Func<int, IList<ResultValue>, bool?, string, System.Threading.Tasks.Task<string>> ResultWriteRequested;
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -173,6 +173,7 @@ namespace VisionViewers.UserControlls
 
         private async void btnTrigger_Click(object sender, EventArgs e)
         {
+            if (_plcTriggerInProgress) return;
             try { await RunOneAsync(); }
             catch (Exception ex) { VisionRuntime.Log(ex); SetStatus("Lỗi chạy/đọc kết quả: " + ex.Message); }
         }
@@ -206,18 +207,23 @@ namespace VisionViewers.UserControlls
 
             _plcTriggerLatched = true;
             _plcTriggerInProgress = true;
+            RefreshControls();
             try
             {
-                await RunOneAsync();
                 if (resetTrigger)
+                {
                     await System.Threading.Tasks.Task.Run(() => plc.ResetTrigger(address));
+                    // The successful reset acknowledges this trigger; the next ON is a new request.
+                    _plcTriggerLatched = false;
+                }
+                await RunOneAsync();
             }
             catch (Exception ex)
             {
                 VisionRuntime.Log(ex);
                 SetStatus("Lỗi reset PLC trigger " + address + ": " + ex.Message);
             }
-            finally { _plcTriggerInProgress = false; }
+            finally { _plcTriggerInProgress = false; RefreshControls(); }
         }
 
         private async System.Threading.Tasks.Task RunOneAsync()
@@ -238,20 +244,20 @@ namespace VisionViewers.UserControlls
             finally { _busy = false; RefreshControls(); }
         }
 
-        private System.Threading.Tasks.Task<string> RequestResultWriteAsync(IList<ResultValue> values)
+        private System.Threading.Tasks.Task<string> RequestResultWriteAsync(IList<ResultValue> values, bool? verdict, string verdictAddress)
         {
             var handler = ResultWriteRequested;
             if (handler == null) return System.Threading.Tasks.Task.FromResult<string>(null);
             if (IsDisposed || Disposing || !IsHandleCreated)
                 return System.Threading.Tasks.Task.FromException<string>(new InvalidOperationException(
                     "VisionView is unavailable for result writing."));
-            if (!InvokeRequired) return handler(Info.Id, values);
+            // Always dispatch: InvokeRequired can return false if the handle disappears.
             var completion = new System.Threading.Tasks.TaskCompletionSource<string>();
             try
             {
                 BeginInvoke(new Action(async () =>
                 {
-                    try { completion.TrySetResult(await handler(Info.Id, values)); }
+                    try { completion.TrySetResult(await handler(Info.Id, values, verdict, verdictAddress)); }
                     catch (Exception ex) { completion.TrySetException(ex); }
                 }));
             }
@@ -260,7 +266,7 @@ namespace VisionViewers.UserControlls
         }
         private void RefreshControls()
         {
-            btnTrigger.Enabled = !_busy && _procedure != null;
+            btnTrigger.Enabled = !_busy && !_plcTriggerInProgress && _procedure != null;
             cmbTool.Enabled = !_busy && cmbTool.Items.Count > 0;
         }
 
