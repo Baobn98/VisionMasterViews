@@ -461,3 +461,29 @@ Code review PASS, task IN_REVIEW chờ người smoke test/xác nhận; chưa me
 
 ## Kết luận
 Chỉ đưa phần marshal còn thiếu lên `dev`; không cherry-pick lại commit cũ có signature trước OK/NG.
+
+# Review — Nhúng VmMainViewConfigControl — vòng 1
+- Branch / commit: `ai/edit-loaded-visionmaster-job-pr` / commit được cherry-pick `4593352` (baseline `dbbe8a5`).
+- Verdict: PASS (code review; SDK runtime smoke test pending)
+- Đã kiểm: nút UI/localization; bind `VmMainViewConfigControl` theo Flow hiện chọn; `SetParamTabEditable(true)`; lời gọi `VmSolution.Save`; polling PLC dừng; renderer được dispose trước khi hiển thị control; reload runtime/view/PLC trong `finally`; build Debug solution pass không warning; `git diff --check`.
+- Chưa kiểm được: SDK runtime load/bind/save/reload và smoke test tương tác vì VisionMaster Server component thiếu trên máy; khả năng chỉnh graph không được XML SDK/sample xác nhận.
+
+## Findings
+- [NGOÀI PHẠM VI] SDK docs/sample không xác nhận `VmMainViewConfigControl` chỉnh graph Flow (thêm/xóa/nối module); ticket triển khai control cấu hình main-view/procedure và tham số theo lựa chọn của người dùng.
+- [NGOÀI PHẠM VI VERIFY] Bind/save/runtime chưa chạy được do `VmSolution.Load` lỗi `IMVS_EC_SERVICE_LOAD_LIBRARY` trong harness (thiếu VisionMaster Server component); cần smoke test sau merge trên môi trường SDK đầy đủ.
+
+## Kết luận
+Code review PASS và Debug build đạt. Người dùng yêu cầu merge ticket; giới hạn graph editor và thiếu môi trường VisionMaster Server được ghi rõ. Cần smoke test bind/save/trigger trên máy có đủ SDK Server component sau merge.
+
+
+# Review — Khắc phục lỗi sau khi đóng form sửa job — vòng 1
+- Branch / commit: `ai/edit-loaded-visionmaster-job-pr` / commit được cherry-pick `4593352` (baseline `dbbe8a5`).
+- Verdict: PASS (code review; SDK runtime smoke test pending)
+- Đã kiểm: log SQLite của app cho thấy `VmSolution.Save` lưu `E:\Job VisionMaster\test1.solw` thành công lúc 08:27:37.439; lỗi sau đó là `VmException` tại `VmSolution.Load` trong `VisionRuntime.Initialize`; đường gọi trước sửa là `VisionRuntime.Reload` → `Shutdown` → `Initialize`; thay bằng `RefreshFlows` trên session SDK hiện tại; renderer được dispose trước modal và dựng lại sau modal; Debug build pass không warning; `git diff --check` pass.
+- Chưa kiểm được: chạy lại UI thật sau bản sửa; xác nhận `GetAllProcedureList` và bind lại renderer sau Save trên job người dùng.
+
+## Findings
+- [NGOÀI PHẠM VI VERIFY] Chưa xác nhận thực nghiệm rằng Save cập nhật `VmProcedure` cho renderer; cần smoke test Save → đóng editor → trigger lại trên môi trường VisionMaster Server đầy đủ.
+
+## Kết luận
+Ảnh lỗi khớp với lỗi load lại Solution sau khi SDK đã Save và đóng session. Đã bỏ chu trình teardown/load lại gây lỗi và chuyển sang làm mới danh sách Flow trong session còn mở. Build đạt; cần smoke test trên máy để xác nhận SDK/control cập nhật object procedure như mong đợi.

@@ -70,12 +70,12 @@ namespace VisionViewers
             historyFilters.ColumnStyles[4].Width = 130;
             historyFilters.ColumnStyles[5].Width = 44;
             _historyRowCount.BackColor = StudioTheme.Input;
-            foreach (var button in new[] { settingsButton, restoreGridButton, togglePanelButton, _toggleFooter,
+            foreach (var button in new[] { settingsButton, editVisionJobButton, restoreGridButton, togglePanelButton, _toggleFooter,
                 reconnectPlcButton, reconnectControllerButton })
                 StudioTheme.Button(button);
             StudioTheme.Button(exportButton, true);
             StudioIcons.Set(settingsButton, "settings-2", keepText: true);
-            settingsButtonHost.Width = 268;
+            settingsButtonHost.Width = 404;
             tableLayoutPanel1.ColumnCount = 4;
             tableLayoutPanel1.ColumnStyles.Clear();
             for (int i = 0; i < 4; i++) tableLayoutPanel1.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 40F));
